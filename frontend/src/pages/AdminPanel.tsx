@@ -2216,6 +2216,11 @@ export default function AdminPanel() {
                           <span className="mono tabular" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                             {s.streaks?.currentStreak ?? 0}d streak
                           </span>
+                          {s.memberRating?.averageRating && (
+                            <span className="badge badge-neutral mono tabular" title="Anonymous active-member score">
+                              ★ {s.memberRating.averageRating}/5 ({s.memberRating.ratingCount})
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td>
@@ -2575,6 +2580,23 @@ export default function AdminPanel() {
                     {viewingRecord.trainerMetrics.alerts.map((al: any) => (
                       <div key={al.id} style={{ fontSize: '0.8rem', color: 'var(--status-warn)' }}>
                         • <strong>{al.title}:</strong> {al.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {viewingRecord.trainerMetrics.memberRating && (
+                  <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                      Anonymous Active-Member Rating:{' '}
+                      <span className="mono tabular" style={{ color: 'var(--accent)' }}>
+                        {viewingRecord.trainerMetrics.memberRating.averageRating
+                          ? `${viewingRecord.trainerMetrics.memberRating.averageRating}/5 ★ (${viewingRecord.trainerMetrics.memberRating.ratingCount} active)`
+                          : 'No ratings yet'}
+                      </span>
+                    </div>
+                    {(viewingRecord.trainerMetrics.memberRating.anonymousFeedback || []).map((fb: any) => (
+                      <div key={fb.id} style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        ★ {fb.rating}/5 — &ldquo;{fb.comment}&rdquo; (Anonymous)
                       </div>
                     ))}
                   </div>

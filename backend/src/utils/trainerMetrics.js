@@ -61,7 +61,76 @@ function getIstMinutesFromIso(iso) {
   return ist.getUTCHours() * 60 + ist.getUTCMinutes();
 }
 
-function evaluateTrainerMetrics(user, allAttendance, allClasses, todayStr = toDateStr(new Date())) {
+function getActiveMemberRatingSummary(db, trainerCardId, trainerName) {
+  if (!db) {
+    return {
+      averageRating: null,
+      ratingCount: 0,
+      memberScorePercent: null,
+      anonymousFeedback: [],
+    };
+  }
+  const activeMemberIds = new Set(
+    (db.users || [])
+      .filter((u) => u.role === 'member' && u.status === 'active')
+      .map((u) => u.id)
+  );
+  const firstName = String(trainerName || '').split(' ')[0].toLowerCase();
+  const matchingCardIds = new Set(
+    (db.settings?.trainers || [])
+      .filter(
+        (t) =>
+          t.id === trainerCardId ||
+          (firstName && String(t.name || '').toLowerCase().includes(firstName))
+      )
+      .map((t) => t.id)
+  );
+  if (trainerCardId) matchingCardIds.add(trainerCardId);
+
+  const validRatings = (db.trainerRatings || []).filter(
+    (r) => matchingCardIds.has(r.trainerId) && activeMemberIds.has(r.memberId)
+  );
+
+  if (validRatings.length === 0) {
+    return {
+      averageRating: null,
+      ratingCount: 0,
+      memberScorePercent: null,
+      anonymousFeedback: [],
+    };
+  }
+
+  const avg =
+    validRatings.reduce((s, r) => s + Number(r.rating || 0), 0) / validRatings.length;
+  const averageRating = Math.round(avg * 10) / 10;
+  const memberScorePercent = Math.round((avg / 5) * 100);
+  // Strictly strip memberId so ratings & comments remain 100% anonymous
+  const anonymousFeedback = validRatings
+    .filter((r) => r.comment)
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+    .slice(0, 6)
+    .map((r) => ({
+      id: r.id,
+      rating: r.rating,
+      comment: r.comment,
+      updatedAt: r.updatedAt,
+    }));
+
+  return {
+    averageRating,
+    ratingCount: validRatings.length,
+    memberScorePercent,
+    anonymousFeedback,
+  };
+}
+
+function evaluateTrainerMetrics(
+  user,
+  allAttendance,
+  allClasses,
+  todayStr = toDateStr(new Date()),
+  db = null
+) {
   const userAttendance = (allAttendance || [])
     .filter((a) => a.userId === user.id)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -198,11 +267,14 @@ function evaluateTrainerMetrics(user, allAttendance, allClasses, todayStr = toDa
     }
   });
 
+  const memberRating = getActiveMemberRatingSummary(db, null, user.name);
+
   return {
     shift,
     streaks,
     todayRecord,
     alerts,
+    memberRating,
     score: {
       total: totalScore,
       tier,
@@ -228,13 +300,15 @@ function enrichTrainerCards(db, todayStr = toDateStr(new Date())) {
         u.name.toLowerCase().includes(firstName)
     );
     const metrics = matchedUser
-      ? evaluateTrainerMetrics(matchedUser, db.attendance, db.classes, todayStr)
+      ? evaluateTrainerMetrics(matchedUser, db.attendance, db.classes, todayStr, db)
       : null;
+    const memberRating = getActiveMemberRatingSummary(db, t.id, t.name);
     return {
       ...t,
       shiftTiming: matchedUser?.shiftTiming || t.shiftTiming || '06:00 AM – 02:00 PM',
       trainerScore: metrics?.score?.total ?? 92,
       trainerTier: metrics?.score?.tier ?? 'Elite',
+      memberRating,
     };
   });
 }

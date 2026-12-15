@@ -1,5 +1,17 @@
 import { Award, Clock, Star, UserCheck } from 'lucide-react';
 
+export interface TrainerMemberRatingSummary {
+  averageRating: number | null;
+  ratingCount: number;
+  memberScorePercent: number | null;
+  anonymousFeedback?: Array<{
+    id: string;
+    rating: number;
+    comment?: string;
+    updatedAt?: string;
+  }>;
+}
+
 export interface TrainerProfile {
   id: string;
   name: string;
@@ -11,11 +23,14 @@ export interface TrainerProfile {
   shiftTiming?: string;
   trainerScore?: number;
   trainerTier?: string;
+  memberRating?: TrainerMemberRatingSummary;
 }
 
 interface TrainerShowcaseProps {
   trainers: TrainerProfile[];
   compact?: boolean;
+  onRateTrainer?: (trainer: TrainerProfile) => void;
+  myRatings?: Record<string, { rating: number; comment?: string }>;
 }
 
 function getInitials(name: string) {
@@ -27,7 +42,12 @@ function getInitials(name: string) {
     .join('');
 }
 
-export default function TrainerShowcase({ trainers, compact = false }: TrainerShowcaseProps) {
+export default function TrainerShowcase({
+  trainers,
+  compact = false,
+  onRateTrainer,
+  myRatings,
+}: TrainerShowcaseProps) {
   if (!trainers || trainers.length === 0) return null;
 
   return (
@@ -110,7 +130,9 @@ export default function TrainerShowcase({ trainers, compact = false }: TrainerSh
                 title={`Trainer Performance Score: ${trainer.trainerScore}/100 (${trainer.trainerTier || 'Coach'})`}
               >
                 <Star size={11} />
-                {trainer.trainerScore}/100
+                {trainer.memberRating?.averageRating
+                  ? `${trainer.memberRating.averageRating}/5 ★ (${trainer.memberRating.ratingCount})`
+                  : `${trainer.trainerScore}/100`}
               </span>
             )}
           </div>
@@ -184,6 +206,22 @@ export default function TrainerShowcase({ trainers, compact = false }: TrainerSh
               >
                 {trainer.bio}
               </p>
+            )}
+
+            {onRateTrainer && (
+              <div style={{ marginTop: 'auto', paddingTop: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => onRateTrainer(trainer)}
+                  className="btn btn-secondary btn-sm"
+                  style={{ width: '100%' }}
+                >
+                  <Star size={13} color="var(--accent)" />
+                  {myRatings?.[trainer.id]
+                    ? `Your Anonymous Score: ${myRatings[trainer.id].rating}/5 ★ (Edit)`
+                    : 'Rate Coach Anonymously'}
+                </button>
+              </div>
             )}
           </div>
         </article>

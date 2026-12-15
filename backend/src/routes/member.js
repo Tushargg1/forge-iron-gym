@@ -52,6 +52,13 @@ router.get('/dashboard', (req, res) => {
   const { checkInCode, ...publicSettings } = db.settings;
   const todayAttendance = userAttendance.find((a) => a.date === today) || null;
 
+  const myTrainerRatings = {};
+  (db.trainerRatings || [])
+    .filter((r) => r.memberId === user.id)
+    .forEach((r) => {
+      myTrainerRatings[r.trainerId] = { rating: r.rating, comment: r.comment || '' };
+    });
+
   return res.json({
     user: safeUser,
     streaks,
@@ -61,10 +68,62 @@ router.get('/dashboard', (req, res) => {
     recentAttendance: userAttendance.slice(0, 14),
     reminders,
     bookedClasses,
+    myTrainerRatings,
     settings: {
       ...publicSettings,
       trainers: enrichTrainerCards(db, today),
     },
+  });
+});
+
+router.post('/trainer-ratings', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user || user.role !== 'member' || user.status !== 'active') {
+    return res.status(403).json({
+      error: 'Only active gym members can submit anonymous trainer scores.',
+    });
+  }
+
+  const { trainerId, rating, comment = '' } = req.body || {};
+  const numericRating = Number(rating);
+  if (!trainerId || !Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+    return res.status(400).json({ error: 'Trainer and a rating from 1 to 5 are required.' });
+  }
+
+  const trainerExists = (db.settings.trainers || []).some((t) => t.id === trainerId);
+  if (!trainerExists) {
+    return res.status(404).json({ error: 'Trainer not found.' });
+  }
+
+  if (!Array.isArray(db.trainerRatings)) db.trainerRatings = [];
+  const existing = db.trainerRatings.find(
+    (r) => r.trainerId === trainerId && r.memberId === user.id
+  );
+  const nowIso = new Date().toISOString();
+  const rounded = Math.round(numericRating);
+  const cleanComment = String(comment).trim().slice(0, 240);
+
+  if (existing) {
+    existing.rating = rounded;
+    existing.comment = cleanComment;
+    existing.updatedAt = nowIso;
+  } else {
+    db.trainerRatings.push({
+      id: id('trat'),
+      trainerId,
+      memberId: user.id,
+      rating: rounded,
+      comment: cleanComment,
+      updatedAt: nowIso,
+    });
+  }
+
+  saveDb(db);
+  return res.json({
+    trainers: enrichTrainerCards(db, today),
+    myRating: { trainerId, rating: rounded, comment: cleanComment },
   });
 });
 
@@ -216,7 +275,7 @@ router.get('/staff-overview', (req, res) => {
 
   const { passwordHash, ...safeUser } = user;
   const { checkInCode, ...publicSettings } = db.settings;
-  const staffMetrics = evaluateTrainerMetrics(user, db.attendance, db.classes, today);
+  const staffMetrics = evaluateTrainerMetrics(user, db.attendance, db.classes, today, db);
   const staffReminders = db.reminders
     .filter((r) => r.userId === user.id && !r.read)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -229,6 +288,7 @@ router.get('/staff-overview', (req, res) => {
     todayFloorLog,
     classes,
     trainerScore: staffMetrics.score,
+    memberRating: staffMetrics.memberRating,
     timingAlerts: staffMetrics.alerts,
     adminAlerts: staffReminders,
     settings: publicSettings,

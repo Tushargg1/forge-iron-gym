@@ -20,6 +20,7 @@ import {
   TrendingUp,
   MessageCircle,
   MessageSquareWarning,
+  Star,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -64,6 +65,10 @@ export default function MemberPortal() {
   const [checkingIn, setCheckingIn] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [qrScanMode, setQrScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
+  const [ratingTrainer, setRatingTrainer] = useState<any>(null);
+  const [ratingStars, setRatingStars] = useState(5);
+  const [ratingComment, setRatingComment] = useState('');
+  const [savingRating, setSavingRating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -291,6 +296,51 @@ export default function MemberPortal() {
       setFeedback({ type: 'err', text: err.message });
     } finally {
       setSubmittingComplaint(false);
+    }
+  }
+
+  async function handleSubmitTrainerRating(e: React.FormEvent) {
+    e.preventDefault();
+    if (!ratingTrainer) return;
+    setSavingRating(true);
+    setFeedback(null);
+    try {
+      const res = await apiFetch<{ trainers: any[]; myRating: { trainerId: string; rating: number; comment: string } }>(
+        '/member/trainer-ratings',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            trainerId: ratingTrainer.id,
+            rating: ratingStars,
+            comment: ratingComment,
+          }),
+        }
+      );
+      setDashboard((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              myTrainerRatings: {
+                ...(prev.myTrainerRatings || {}),
+                [ratingTrainer.id]: res.myRating,
+              },
+              settings: {
+                ...(prev.settings || {}),
+                trainers: res.trainers,
+              },
+            }
+          : prev
+      );
+      setFeedback({
+        type: 'ok',
+        text: `Anonymous score (${ratingStars}/5 ★) saved for ${ratingTrainer.name}.`,
+      });
+      setRatingTrainer(null);
+      setRatingComment('');
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setSavingRating(false);
     }
   }
 
@@ -1115,10 +1165,26 @@ export default function MemberPortal() {
                 <div>
                   <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Coaching Team &amp; Trainers</h2>
                   <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                    Reach out to your floor specialists for technique reviews, programming, and class coaching.
+                    {user.status === 'active'
+                      ? 'Rate your coaches anonymously — only active members can score, and scores from inactive or removed members are automatically removed.'
+                      : 'Only active members can submit anonymous coach scores.'}
                   </p>
                 </div>
-                <TrainerShowcase trainers={dashboard.settings.trainers} compact />
+                <TrainerShowcase
+                  trainers={dashboard.settings.trainers}
+                  compact
+                  myRatings={dashboard.myTrainerRatings}
+                  onRateTrainer={
+                    user.status === 'active'
+                      ? (tr) => {
+                          const existing = dashboard.myTrainerRatings?.[tr.id];
+                          setRatingTrainer(tr);
+                          setRatingStars(existing?.rating || 5);
+                          setRatingComment(existing?.comment || '');
+                        }
+                      : undefined
+                  }
+                />
               </div>
             )}
           </div>
@@ -1732,6 +1798,95 @@ export default function MemberPortal() {
           onScan={handleCheckInWithQr}
           onClose={() => setShowQrScanner(false)}
         />
+      )}
+
+      {ratingTrainer && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Anonymous Trainer Score"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 75,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+          }}
+        >
+          <form
+            onSubmit={handleSubmitTrainerRating}
+            className="panel"
+            style={{
+              width: '100%',
+              maxWidth: 440,
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+                  Rate {ratingTrainer.name}
+                </h3>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  100% Anonymous · Active Members Only
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRatingTrainer(null)}
+                className="btn btn-ghost btn-sm"
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', padding: '6px 0' }}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setRatingStars(n)}
+                  className={`btn btn-sm ${ratingStars >= n ? 'btn-primary' : 'btn-secondary'}`}
+                  aria-label={`${n} star`}
+                >
+                  <Star size={16} />
+                  {n}
+                </button>
+              ))}
+            </div>
+
+            <label className="field">
+              <span className="field-label">Anonymous Feedback (optional)</span>
+              <textarea
+                className="textarea"
+                rows={3}
+                maxLength={240}
+                value={ratingComment}
+                onChange={(e) => setRatingComment(e.target.value)}
+                placeholder="Share coaching feedback anonymously..."
+              />
+            </label>
+
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+              Your name is never displayed to coaches or admins. If a membership becomes inactive or is removed, its score is automatically deleted.
+            </div>
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="submit" disabled={savingRating} className="btn btn-primary" style={{ flex: 1 }}>
+                {savingRating ? 'Saving...' : 'Submit Anonymous Score'}
+              </button>
+              <button type="button" onClick={() => setRatingTrainer(null)} className="btn btn-ghost">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

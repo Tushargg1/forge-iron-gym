@@ -795,6 +795,49 @@ function createSeedData() {
     },
   ];
 
+  const trainerRatings = [
+    {
+      id: 'trat_1',
+      trainerId: 'trn_vikram',
+      memberId: 'usr_aarav',
+      rating: 5,
+      comment: 'Corrected my squat bracing in 10 minutes — added 15 kg safely.',
+      updatedAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+    },
+    {
+      id: 'trat_2',
+      trainerId: 'trn_vikram',
+      memberId: 'usr_priya',
+      rating: 5,
+      comment: 'Best powerlifting cues and structured peaking blocks.',
+      updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    },
+    {
+      id: 'trat_3',
+      trainerId: 'trn_ananya',
+      memberId: 'usr_elena',
+      rating: 5,
+      comment: 'Super attentive with snatch bar-path drills.',
+      updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    },
+    {
+      id: 'trat_4',
+      trainerId: 'trn_arjun',
+      memberId: 'usr_maya',
+      rating: 5,
+      comment: 'High-energy conditioning blocks with great pacing.',
+      updatedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
+    },
+    {
+      id: 'trat_5',
+      trainerId: 'trn_neha',
+      memberId: 'usr_zara',
+      rating: 4,
+      comment: 'Shoulder mobility warmups helped my overhead press.',
+      updatedAt: new Date(Date.now() - 86400000 * 4).toISOString(),
+    },
+  ];
+
   return {
     users,
     attendance,
@@ -803,6 +846,7 @@ function createSeedData() {
     reminders,
     workoutLogs,
     complaints,
+    trainerRatings,
     settings,
   };
 }
@@ -823,7 +867,17 @@ function purgeExpiredInactiveData(db) {
     }
   });
 
-  if (purgedUsers > 0) {
+  // Always remove trainer ratings belonging to inactive or deleted members
+  const activeMemberIds = new Set(
+    (db.users || [])
+      .filter((u) => u.role === 'member' && u.status === 'active')
+      .map((u) => u.id)
+  );
+  const beforeRatings = (db.trainerRatings || []).length;
+  db.trainerRatings = (db.trainerRatings || []).filter((r) => activeMemberIds.has(r.memberId));
+  const prunedRatings = db.trainerRatings.length !== beforeRatings;
+
+  if (purgedUsers > 0 || prunedRatings) {
     saveDb(db);
   }
   return purgedUsers;
@@ -846,6 +900,9 @@ function loadDb() {
     dbCache = JSON.parse(raw);
     if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
     if (!dbCache.complaints) dbCache.complaints = [];
+    if (!dbCache.trainerRatings) {
+      dbCache.trainerRatings = createSeedData().trainerRatings;
+    }
     if (dbCache.settings && !dbCache.settings.calendarOverrides) {
       dbCache.settings.calendarOverrides = {};
     }

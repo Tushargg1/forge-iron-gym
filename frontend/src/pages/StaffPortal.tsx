@@ -130,6 +130,7 @@ export default function StaffPortal() {
     todayFloorLog,
     classes,
     trainerScore,
+    memberRating,
     timingAlerts = [],
     adminAlerts = [],
     settings,
@@ -538,6 +539,41 @@ export default function StaffPortal() {
                       </div>
                     ))}
                   </div>
+
+                  {memberRating && (
+                    <div
+                      style={{
+                        padding: 12,
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                        <strong style={{ fontSize: '0.88rem' }}>
+                          Anonymous Active-Member Score
+                        </strong>
+                        <span className="badge badge-accent mono tabular">
+                          {memberRating.averageRating
+                            ? `${memberRating.averageRating}/5 ★ (${memberRating.ratingCount} active member${memberRating.ratingCount === 1 ? '' : 's'})`
+                            : 'No active member ratings yet'}
+                        </span>
+                      </div>
+                      {(memberRating.anonymousFeedback || []).length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          {memberRating.anonymousFeedback.slice(0, 3).map((fb: any) => (
+                            <div key={fb.id} style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                              ★ {fb.rating}/5 — &ldquo;{fb.comment}&rdquo;{' '}
+                              <span style={{ color: 'var(--text-muted)' }}>(Anonymous active member)</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 

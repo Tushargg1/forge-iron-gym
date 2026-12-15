@@ -150,8 +150,12 @@ router.patch('/members/:id', (req, res) => {
     user.status = String(status);
     if (user.status === 'active') {
       user.inactiveSince = null;
-    } else if (!user.inactiveSince) {
-      user.inactiveSince = toDateStr(new Date());
+    } else {
+      if (!user.inactiveSince) {
+        user.inactiveSince = toDateStr(new Date());
+      }
+      // Remove trainer ratings from inactive/paused members immediately
+      db.trainerRatings = (db.trainerRatings || []).filter((r) => r.memberId !== user.id);
     }
   }
   if (goal !== undefined) user.goal = String(goal).trim();
@@ -171,6 +175,7 @@ router.delete('/members/:id', (req, res) => {
   const removed = db.users.splice(idx, 1)[0];
   db.attendance = db.attendance.filter((a) => a.userId !== removed.id);
   db.reminders = db.reminders.filter((r) => r.userId !== removed.id);
+  db.trainerRatings = (db.trainerRatings || []).filter((r) => r.memberId !== removed.id);
   db.classes.forEach((c) => {
     c.enrolledUserIds = c.enrolledUserIds.filter((uid) => uid !== removed.id);
   });
@@ -331,7 +336,7 @@ router.get('/members/:id/record', (req, res) => {
     },
     trainerMetrics:
       user.role === 'trainer' || user.role === 'worker'
-        ? evaluateTrainerMetrics(user, db.attendance, db.classes, today)
+        ? evaluateTrainerMetrics(user, db.attendance, db.classes, today, db)
         : null,
     payments,
     enrolledClasses,
@@ -430,12 +435,13 @@ router.get('/staff', (req, res) => {
   const staff = db.users
     .filter((u) => u.role === 'trainer' || u.role === 'worker')
     .map((u) => {
-      const metrics = evaluateTrainerMetrics(u, db.attendance, db.classes, today);
+      const metrics = evaluateTrainerMetrics(u, db.attendance, db.classes, today, db);
       return {
         ...sanitizeUser(u),
         streaks: metrics.streaks,
         todayRecord: metrics.todayRecord,
         trainerScore: metrics.score,
+        memberRating: metrics.memberRating,
         timingAlerts: metrics.alerts,
       };
     })
