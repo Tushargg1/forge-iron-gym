@@ -21,6 +21,18 @@ const PLAN_OPTIONS = [
   'Custom',
 ] as const;
 
+const BODY_PART_OPTIONS = [
+  { label: 'Chest', muscles: ['Chest'] },
+  { label: 'Back', muscles: ['Back', 'Rear Delts'] },
+  { label: 'Shoulders', muscles: ['Shoulders', 'Rear Delts'] },
+  { label: 'Biceps', muscles: ['Biceps'] },
+  { label: 'Triceps', muscles: ['Triceps'] },
+  { label: 'Legs', muscles: ['Quads', 'Hamstrings', 'Calves'] },
+  { label: 'Core', muscles: ['Core'] },
+  { label: 'Cardio', muscles: ['Cardio', 'Full Body', 'Conditioning'] },
+  { label: 'Rest & Recovery', muscles: ['Mobility'] },
+] as const;
+
 const GOAL_OPTIONS = [
   'Strength & Hypertrophy',
   'Fat Loss & Conditioning',
@@ -152,6 +164,54 @@ export default function WorkoutPlanner() {
       if (d.day !== selectedDay) return d;
       return { ...d, exercises: d.exercises.filter((e: any) => e.id !== exId) };
     });
+    try {
+      await apiFetch('/member/workout/plan', {
+        method: 'POST',
+        body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
+      });
+      await loadWorkout();
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    }
+  }
+
+  async function handleToggleCustomBodyPart(partLabel: string) {
+    if (!data) return;
+    const currentDay = data.weeklySchedule.find((d: any) => d.day === selectedDay);
+    const currentParts: string[] = Array.isArray(currentDay?.bodyParts) ? currentDay.bodyParts : [];
+
+    let nextParts: string[];
+    if (partLabel === 'Rest & Recovery') {
+      nextParts = ['Rest & Recovery'];
+    } else {
+      const withoutRest = currentParts.filter((p) => p !== 'Rest & Recovery');
+      nextParts = withoutRest.includes(partLabel)
+        ? withoutRest.filter((p) => p !== partLabel)
+        : [...withoutRest, partLabel];
+    }
+
+    const selectedMuscles = new Set<string>();
+    nextParts.forEach((p) => {
+      const found = BODY_PART_OPTIONS.find((o) => o.label === p);
+      found?.muscles.forEach((m) => selectedMuscles.add(m));
+    });
+
+    const autoExercises =
+      nextParts.length === 0
+        ? []
+        : data.recommendedExercises.filter((ex: any) => selectedMuscles.has(ex.muscleGroup));
+
+    const updated = data.weeklySchedule.map((d: any) => {
+      if (d.day !== selectedDay) return d;
+      return {
+        ...d,
+        bodyParts: nextParts,
+        focus: nextParts.length > 0 ? nextParts.join(' & ') : 'Select Body Part',
+        isRest: nextParts.includes('Rest & Recovery'),
+        exercises: autoExercises,
+      };
+    });
+
     try {
       await apiFetch('/member/workout/plan', {
         method: 'POST',
@@ -493,6 +553,40 @@ export default function WorkoutPlanner() {
                 {dayObj.exercises.reduce((s: number, e: any) => s + Number(e.calories || 0), 0)} kcal target
               </span>
             </div>
+
+            {planType === 'Custom' && (
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  Choose Body Part(s) for {dayObj.day} (auto-suggests smart exercises):
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {BODY_PART_OPTIONS.map((opt) => {
+                    const active = Array.isArray(dayObj.bodyParts) && dayObj.bodyParts.includes(opt.label);
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        disabled={!activeMembership}
+                        onClick={() => handleToggleCustomBodyPart(opt.label)}
+                        className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {dayObj.exercises.map((ex: any) => {
