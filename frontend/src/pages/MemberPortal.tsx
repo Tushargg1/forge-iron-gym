@@ -25,6 +25,7 @@ import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
+import TrainerShowcase from '../components/TrainerShowcase';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'complaints' | 'profile';
@@ -1039,6 +1040,19 @@ export default function MemberPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Coaching Team on Member Home */}
+            {(dashboard.settings?.trainers?.length ?? 0) > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Coaching Team &amp; Trainers</h2>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                    Reach out to your floor specialists for technique reviews, programming, and class coaching.
+                  </p>
+                </div>
+                <TrainerShowcase trainers={dashboard.settings.trainers} compact />
+              </div>
+            )}
           </div>
         )}
 

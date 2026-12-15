@@ -28,6 +28,7 @@ import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
+import TrainerManager from '../components/TrainerManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
@@ -1842,6 +1843,14 @@ export default function AdminPanel() {
             images={settingsForm.galleryImages || []}
             onUpdated={(nextImages) =>
               setSettingsForm({ ...settingsForm, galleryImages: nextImages })
+            }
+            onNotify={notify}
+          />
+
+          <TrainerManager
+            trainers={settingsForm.trainers || []}
+            onUpdated={(nextTrainers) =>
+              setSettingsForm({ ...settingsForm, trainers: nextTrainers })
             }
             onNotify={notify}
           />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import TrainerShowcase from '../components/TrainerShowcase';
 
 interface PublicOverview {
   settings: {
@@ -90,6 +91,7 @@ export default function LandingPage() {
           </Link>
 
           <nav className="nav-links" aria-label="Primary">
+            <a href="#trainers">Trainers</a>
             <a href="#schedule">Schedule &amp; Events</a>
             <a href="#leaderboard">Leaderboard</a>
             <a href="#memberships">Memberships</a>
@@ -448,6 +450,23 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
+
+      {/* Coaching Team & Trainers Section */}
+      {((data?.settings as any)?.trainers?.length ?? 0) > 0 && (
+        <section id="trainers" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
+          <div className="container">
+            <div style={{ marginBottom: 28 }}>
+              <h2 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.25rem)', fontWeight: 700 }}>
+                Certified Coaches &amp; Trainers
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
+                Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
+              </p>
+            </div>
+            <TrainerShowcase trainers={(data?.settings as any)?.trainers || []} />
+          </div>
+        </section>
+      )}
 
       {/* Classes & Events Section */}
       <section id="schedule" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>

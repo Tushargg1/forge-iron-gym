@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImagePlus, Trash2, Upload } from 'lucide-react';
 import { apiFetch } from '../api';
+import { compressImageToDataUrl } from '../utils/imageCompress';
 
 export interface GalleryImage {
   id: string;
@@ -13,32 +14,6 @@ interface GymGalleryManagerProps {
   images: GalleryImage[];
   onUpdated: (nextImages: GalleryImage[]) => void;
   onNotify: (type: 'ok' | 'err', text: string) => void;
-}
-
-function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read selected image file.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const maxW = 1200;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Canvas unavailable'));
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 export default function GymGalleryManager({

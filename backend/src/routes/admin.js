@@ -720,4 +720,58 @@ router.delete('/gallery/:id', (req, res) => {
   return res.json({ galleryImages: db.settings.galleryImages });
 });
 
+// TRAINERS & COACH PROFILES
+router.post('/trainers', (req, res) => {
+  const db = loadDb();
+  const {
+    name,
+    designation,
+    specialty = '',
+    experience = '',
+    bio = '',
+    photoUrl = '',
+  } = req.body || {};
+  if (!name || !designation) {
+    return res.status(400).json({ error: 'Trainer name and designation are required' });
+  }
+  if (!Array.isArray(db.settings.trainers)) db.settings.trainers = [];
+  const item = {
+    id: id('trn'),
+    name: String(name).trim(),
+    designation: String(designation).trim(),
+    specialty: String(specialty).trim(),
+    experience: String(experience).trim(),
+    bio: String(bio).trim(),
+    photoUrl: String(photoUrl).trim(),
+  };
+  db.settings.trainers.push(item);
+  saveDb(db);
+  return res.status(201).json({ trainer: item, trainers: db.settings.trainers });
+});
+
+router.patch('/trainers/:id', (req, res) => {
+  const db = loadDb();
+  if (!Array.isArray(db.settings.trainers)) db.settings.trainers = [];
+  const item = db.settings.trainers.find((t) => t.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Trainer not found' });
+  const fields = ['name', 'designation', 'specialty', 'experience', 'bio', 'photoUrl'];
+  fields.forEach((f) => {
+    if (req.body[f] !== undefined) {
+      item[f] = String(req.body[f]).trim();
+    }
+  });
+  saveDb(db);
+  return res.json({ trainer: item, trainers: db.settings.trainers });
+});
+
+router.delete('/trainers/:id', (req, res) => {
+  const db = loadDb();
+  if (!Array.isArray(db.settings.trainers)) db.settings.trainers = [];
+  const idx = db.settings.trainers.findIndex((t) => t.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Trainer not found' });
+  db.settings.trainers.splice(idx, 1);
+  saveDb(db);
+  return res.json({ trainers: db.settings.trainers });
+});
+
 module.exports = router;

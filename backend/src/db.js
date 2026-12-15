@@ -608,6 +608,44 @@ function createSeedData() {
         url: '/images/training-zone.jpg',
       },
     ],
+    trainers: [
+      {
+        id: 'trn_vikram',
+        name: 'Vikramaditya Singh',
+        designation: 'Head Strength & Powerlifting Coach',
+        specialty: 'Barbell Mechanics & Competition Prep',
+        experience: '11 yrs · CSCS & NIS Certified',
+        bio: 'Former national powerlifting medalist specializing in raw squat, bench, and deadlift technique and multi-week strength periodization.',
+        photoUrl: '/images/trainer-vikram.jpg',
+      },
+      {
+        id: 'trn_ananya',
+        name: 'Ananya Sharma',
+        designation: 'Olympic Weightlifting Coach',
+        specialty: 'Snatch, Clean & Jerk, Overhead Stability',
+        experience: '8 yrs · IWLF Level-2 Coach',
+        bio: 'Guides athletes through technical barbell velocity, pulling mechanics, and explosive hip drive with video bar-path breakdowns.',
+        photoUrl: '/images/trainer-ananya.jpg',
+      },
+      {
+        id: 'trn_arjun',
+        name: 'Arjun Rathore',
+        designation: 'HIIT & Metabolic Conditioning Lead',
+        specialty: 'Sleds, Ergs, Fat Loss & Engine Building',
+        experience: '9 yrs · CrossFit L2 & ACE CPT',
+        bio: 'Designs high-output interval blocks pairing Concept2 ergs, kettlebells, and turf sleds for peak aerobic and anaerobic capacity.',
+        photoUrl: '/images/trainer-arjun.jpg',
+      },
+      {
+        id: 'trn_neha',
+        name: 'Neha Joshi',
+        designation: 'Mobility, Rehab & Recovery Specialist',
+        specialty: 'Joint Longevity, Breathwork & Boxing Conditioning',
+        experience: '7 yrs · FRCms & Sports Physio',
+        bio: 'Combines end-range joint control, thoracic decompression, and rotational core conditioning so lifters train pain-free year-round.',
+        photoUrl: '/images/trainer-neha.jpg',
+      },
+    ],
   };
 
   // Seed 14 days of workout exercise completion logs for Aarav so weekly/monthly calorie charts are populated
@@ -728,6 +766,9 @@ function loadDb() {
           url: '/images/training-zone.jpg',
         },
       ];
+    }
+    if (dbCache.settings && !dbCache.settings.trainers) {
+      dbCache.settings.trainers = createSeedData().settings.trainers;
     }
     purgeExpiredInactiveData(dbCache);
     return dbCache;
