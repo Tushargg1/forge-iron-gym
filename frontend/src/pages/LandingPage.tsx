@@ -62,6 +62,7 @@ interface PublicOverview {
 
 export default function LandingPage() {
   const [data, setData] = useState<PublicOverview | null>(null);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
   const [error, setError] = useState('');
   const user = getStoredUser();
@@ -69,7 +70,8 @@ export default function LandingPage() {
   useEffect(() => {
     apiFetch<PublicOverview>('/public/overview')
       .then(setData)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const filteredClasses =
@@ -227,7 +229,7 @@ export default function LandingPage() {
               </div>
               <span className="badge badge-accent tabular">
                 <Flame size={14} />
-                {data?.stats.activeMembers ?? 0} Active Athletes
+                {loading ? 'Loading...' : `${data?.stats.activeMembers ?? 0} Active Athletes`}
               </span>
             </div>
 
@@ -236,7 +238,22 @@ export default function LandingPage() {
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {(data?.leaderboardPreview || []).slice(0, 4).map((member, idx) => (
+              {loading && (
+                <>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Loading live streak leaders...
+                  </p>
+                  {[1, 2, 3, 4].map((n) => (
+                    <div
+                      key={n}
+                      className="skeleton"
+                      style={{ height: 54, borderRadius: 'var(--radius-md)' }}
+                    />
+                  ))}
+                </>
+              )}
+              {!loading &&
+                (data?.leaderboardPreview || []).slice(0, 4).map((member, idx) => (
                 <div
                   key={member.id}
                   style={{
@@ -366,7 +383,16 @@ export default function LandingPage() {
               gap: 18,
             }}
           >
-            {filteredClasses.map((cls) => (
+            {loading &&
+              [1, 2, 3].map((n) => (
+                <div key={n} className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div className="skeleton" style={{ height: 20, width: '35%' }} />
+                  <div className="skeleton" style={{ height: 24, width: '75%' }} />
+                  <div className="skeleton" style={{ height: 42, width: '100%' }} />
+                </div>
+              ))}
+            {!loading &&
+              filteredClasses.map((cls) => (
               <div
                 key={cls.id}
                 className="panel panel-interactive"
@@ -471,7 +497,14 @@ export default function LandingPage() {
                 </tr>
               </thead>
               <tbody>
-                {(data?.leaderboardPreview || []).map((m, idx) => (
+                {loading ? (
+                  <tr>
+                    <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                      Loading consistency leaderboard...
+                    </td>
+                  </tr>
+                ) : (
+                  (data?.leaderboardPreview || []).map((m, idx) => (
                   <tr key={m.id}>
                     <td className="mono tabular" style={{ fontWeight: 700, color: idx === 0 ? 'var(--accent)' : 'var(--text-secondary)' }}>
                       #{idx + 1}
@@ -487,7 +520,8 @@ export default function LandingPage() {
                     <td className="mono tabular">{m.longestStreak} days</td>
                     <td className="mono tabular">{m.totalCheckIns}</td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -513,7 +547,16 @@ export default function LandingPage() {
               gap: 18,
             }}
           >
-            {(data?.settings.plans || []).map((plan, i) => (
+            {loading &&
+              [1, 2, 3, 4].map((n) => (
+                <div key={n} className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="skeleton" style={{ height: 22, width: '60%' }} />
+                  <div className="skeleton" style={{ height: 34, width: '45%' }} />
+                  <div className="skeleton" style={{ height: 70, width: '100%' }} />
+                </div>
+              ))}
+            {!loading &&
+              (data?.settings.plans || []).map((plan, i) => (
               <div
                 key={plan.name}
                 className="panel panel-interactive"

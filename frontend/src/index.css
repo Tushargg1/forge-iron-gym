@@ -462,3 +462,19 @@ button {
     padding: 20px 16px 56px;
   }
 }
+
+/* Loading Skeletons */
+@keyframes pulse-skeleton {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.skeleton {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  animation: pulse-skeleton 1.4s ease-in-out infinite;
+}
