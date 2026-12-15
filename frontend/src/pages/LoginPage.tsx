@@ -171,7 +171,7 @@ export default function LoginPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Jordan Vance"
+                    placeholder="Rohan Kulkarni"
                   />
                 </label>
                 <label className="field">
@@ -180,7 +180,7 @@ export default function LoginPage() {
                     className="input"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (555) 000-1234"
+                    placeholder="+91 98204 31290"
                   />
                 </label>
               </>

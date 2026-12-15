@@ -207,11 +207,11 @@ export default function LandingPage() {
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <Clock size={16} color="var(--accent)" />
-                {data?.settings.openHours || 'Mon–Sat 5:00 AM – 11:00 PM'}
+                {data?.settings.openHours || 'Mon–Sat 5:30 AM – 10:30 PM'}
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <MapPin size={16} color="var(--accent)" />
-                {data?.settings.address || '420 Foundry District'}
+                {data?.settings.address || 'Indiranagar, Bengaluru'}
               </span>
             </div>
           </div>
