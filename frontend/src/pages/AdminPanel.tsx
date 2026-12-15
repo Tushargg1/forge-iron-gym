@@ -80,7 +80,29 @@ export default function AdminPanel() {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<any>(null);
+  const [sentWhatsAppKeys, setSentWhatsAppKeys] = useState<string[]>(() => {
+    try {
+      const todayKey = `forge_wa_sent_${new Date().toISOString().slice(0, 10)}`;
+      return JSON.parse(localStorage.getItem(todayKey) || '[]');
+    } catch {
+      return [];
+    }
+  });
   const navigate = useNavigate();
+
+  function markWhatsAppSent(key: string) {
+    setSentWhatsAppKeys((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      try {
+        const todayKey = `forge_wa_sent_${new Date().toISOString().slice(0, 10)}`;
+        localStorage.setItem(todayKey, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
   const currentUser = getStoredUser();
 
   async function loadAll() {
@@ -1382,29 +1404,39 @@ export default function AdminPanel() {
                           {c.enrolledCount}/{c.capacity}
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                          {(c.enrolledMembers || []).map((em: any) => (
-                            <a
-                              key={em.id}
-                              href={buildWhatsAppUrl(
-                                em.phone,
-                                `Hi ${em.name}, reminder from Forge & Iron: your booked session "${c.title}" (${c.category}) is on ${c.dayOfWeek}${c.date ? ` (${c.date})` : ''} at ${c.startTime}–${c.endTime} with Coach ${c.trainer} at ${c.location}.`
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-secondary btn-sm"
-                              style={{
-                                minHeight: 26,
-                                padding: '0 8px',
-                                fontSize: '0.75rem',
-                                color: 'var(--status-ok)',
-                                borderColor: 'rgba(29, 122, 79, 0.35)',
-                              }}
-                              title={`Send WhatsApp session reminder to ${em.name}`}
-                            >
-                              <MessageCircle size={12} />
-                              {em.name.split(' ')[0]}
-                            </a>
-                          ))}
+                          {(c.enrolledMembers || []).map((em: any) => {
+                            const waKey = `cls:${c.id}:${em.id}`;
+                            const isSent = sentWhatsAppKeys.includes(waKey);
+                            return (
+                              <a
+                                key={em.id}
+                                href={buildWhatsAppUrl(
+                                  em.phone,
+                                  `Hi ${em.name}, reminder from Forge & Iron: your booked session "${c.title}" (${c.category}) is on ${c.dayOfWeek}${c.date ? ` (${c.date})` : ''} at ${c.startTime}–${c.endTime} with Coach ${c.trainer} at ${c.location}.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => markWhatsAppSent(waKey)}
+                                className="btn btn-secondary btn-sm"
+                                style={{
+                                  minHeight: 26,
+                                  padding: '0 8px',
+                                  fontSize: '0.75rem',
+                                  backgroundColor: isSent ? 'var(--status-ok)' : undefined,
+                                  color: isSent ? '#ffffff' : undefined,
+                                  borderColor: isSent ? 'var(--status-ok)' : undefined,
+                                }}
+                                title={
+                                  isSent
+                                    ? `WhatsApp reminder sent to ${em.name}`
+                                    : `Send WhatsApp session reminder to ${em.name}`
+                                }
+                              >
+                                <MessageCircle size={12} />
+                                {isSent ? `✓ ${em.name.split(' ')[0]}` : em.name.split(' ')[0]}
+                              </a>
+                            );
+                          })}
                         </div>
                       </td>
                       <td>
@@ -1545,22 +1577,35 @@ export default function AdminPanel() {
                               <Send size={14} />
                               Remind
                             </button>
-                            <a
-                              href={buildWhatsAppUrl(
-                                m.phone,
-                                m.feeInfo.status === 'overdue'
-                                  ? `Hi ${m.name}, this is Forge & Iron Athletic Club. Your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} was due on ${m.feeDueDate} (overdue by ${Math.abs(m.feeInfo.daysUntilDue)} days). Please renew via UPI or at the front desk to continue uninterrupted access.`
-                                  : `Hi ${m.name}, friendly reminder from Forge & Iron Athletic Club: your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} is due on ${m.feeDueDate}. Please renew on time to keep your streak going!`
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => handleSendReminders(m.id)}
-                              className="btn btn-secondary btn-sm"
-                              style={{ color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
-                            >
-                              <MessageCircle size={14} />
-                              WhatsApp
-                            </a>
+                            {(() => {
+                              const waFeeKey = `fee:${m.id}`;
+                              const isFeeSent = sentWhatsAppKeys.includes(waFeeKey);
+                              return (
+                                <a
+                                  href={buildWhatsAppUrl(
+                                    m.phone,
+                                    m.feeInfo.status === 'overdue'
+                                      ? `Hi ${m.name}, this is Forge & Iron Athletic Club. Your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} was due on ${m.feeDueDate} (overdue by ${Math.abs(m.feeInfo.daysUntilDue)} days). Please renew via UPI or at the front desk to continue uninterrupted access.`
+                                      : `Hi ${m.name}, friendly reminder from Forge & Iron Athletic Club: your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} is due on ${m.feeDueDate}. Please renew on time to keep your streak going!`
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => {
+                                    markWhatsAppSent(waFeeKey);
+                                    handleSendReminders(m.id);
+                                  }}
+                                  className="btn btn-secondary btn-sm"
+                                  style={{
+                                    backgroundColor: isFeeSent ? 'var(--status-ok)' : undefined,
+                                    color: isFeeSent ? '#ffffff' : undefined,
+                                    borderColor: isFeeSent ? 'var(--status-ok)' : undefined,
+                                  }}
+                                >
+                                  <MessageCircle size={14} />
+                                  {isFeeSent ? '✓ Sent' : 'WhatsApp'}
+                                </a>
+                              );
+                            })()}
                           </div>
                         </td>
                       </tr>
