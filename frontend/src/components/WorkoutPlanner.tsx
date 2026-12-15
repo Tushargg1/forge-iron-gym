@@ -10,8 +10,10 @@ import {
   Scale,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { apiFetch } from '../api';
+import ExerciseVisual from './ExerciseVisual';
 
 const PLAN_OPTIONS = [
   'Push Pull Legs',
@@ -58,6 +60,7 @@ export default function WorkoutPlanner({
   const [loading, setLoading] = useState(!initialData);
   const [savingBio, setSavingBio] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [previewEx, setPreviewEx] = useState<any>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [bioForm, setBioForm] = useState({
@@ -615,20 +618,30 @@ export default function WorkoutPlanner({
                       border: `1px solid ${done ? 'rgba(29, 122, 79, 0.35)' : 'var(--border-subtle)'}`,
                     }}
                   >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <strong style={{ fontSize: '0.95rem' }}>{ex.name}</strong>
-                        <span className="badge badge-neutral">{ex.muscleGroup}</span>
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                        <span className="mono tabular">{ex.sets} sets × {ex.reps}</span> ·{' '}
-                        <span className="mono tabular">{ex.durationMin} min</span> ·{' '}
-                        <span className="mono tabular" style={{ color: 'var(--accent)', fontWeight: 600 }}>
-                          ~{ex.calories} kcal
-                        </span>
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        {ex.recommendedReason}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 220 }}>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewEx(ex)}
+                        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                        title="Click to enlarge form guide"
+                      >
+                        <ExerciseVisual exerciseId={ex.id} name={ex.name} size={64} />
+                      </button>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: '0.95rem' }}>{ex.name}</strong>
+                          <span className="badge badge-neutral">{ex.muscleGroup}</span>
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                          <span className="mono tabular">{ex.sets} sets × {ex.reps}</span> ·{' '}
+                          <span className="mono tabular">{ex.durationMin} min</span> ·{' '}
+                          <span className="mono tabular" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                            ~{ex.calories} kcal
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          {ex.recommendedReason}
+                        </div>
                       </div>
                     </div>
 
@@ -689,6 +702,52 @@ export default function WorkoutPlanner({
           </div>
         )}
       </div>
+
+      {previewEx && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${previewEx.name} Form Guide`}
+          onClick={() => setPreviewEx(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            className="panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 380,
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 14,
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+              <span className="badge badge-neutral">{previewEx.muscleGroup}</span>
+              <button type="button" onClick={() => setPreviewEx(null)} className="btn btn-ghost btn-sm">
+                <X size={16} />
+              </button>
+            </div>
+            <ExerciseVisual exerciseId={previewEx.id} name={previewEx.name} size={160} />
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{previewEx.name}</h3>
+            <div className="mono tabular" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              {previewEx.sets} sets × {previewEx.reps} · {previewEx.durationMin} min · ~{previewEx.calories} kcal
+            </div>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{previewEx.recommendedReason}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
