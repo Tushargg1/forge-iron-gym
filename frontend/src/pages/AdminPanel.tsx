@@ -18,10 +18,12 @@ import {
   QrCode,
   RefreshCw,
   Copy,
+  MessageCircle,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'settings';
 
@@ -1238,7 +1240,7 @@ export default function AdminPanel() {
                           </span>
                         </td>
                         <td>
-                          <div style={{ display: 'flex', gap: 8 }}>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                             <button
                               type="button"
                               onClick={() => handleRecordPayment(m)}
@@ -1254,6 +1256,22 @@ export default function AdminPanel() {
                               <Send size={14} />
                               Remind
                             </button>
+                            <a
+                              href={buildWhatsAppUrl(
+                                m.phone,
+                                m.feeInfo.status === 'overdue'
+                                  ? `Hi ${m.name}, this is Forge & Iron Athletic Club. Your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} was due on ${m.feeDueDate} (overdue by ${Math.abs(m.feeInfo.daysUntilDue)} days). Please renew via UPI or at the front desk to continue uninterrupted access.`
+                                  : `Hi ${m.name}, friendly reminder from Forge & Iron Athletic Club: your ${m.membershipPlan} fee of ₹${Number(m.feeAmount).toLocaleString('en-IN')} is due on ${m.feeDueDate}. Please renew on time to keep your streak going!`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => handleSendReminders(m.id)}
+                              className="btn btn-secondary btn-sm"
+                              style={{ color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
+                            >
+                              <MessageCircle size={14} />
+                              WhatsApp
+                            </a>
                           </div>
                         </td>
                       </tr>
