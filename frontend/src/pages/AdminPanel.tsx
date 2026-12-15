@@ -1134,48 +1134,104 @@ export default function AdminPanel() {
                 value={attDateFilter}
                 onChange={(e) => setAttDateFilter(e.target.value)}
               />
+              <button
+                type="button"
+                onClick={() => setAttDateFilter(new Date().toISOString().slice(0, 10))}
+                className={`btn btn-sm ${attDateFilter === new Date().toISOString().slice(0, 10) ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const y = new Date();
+                  y.setDate(y.getDate() - 1);
+                  setAttDateFilter(y.toISOString().slice(0, 10));
+                }}
+                className="btn btn-secondary btn-sm"
+              >
+                Yesterday
+              </button>
               {attDateFilter && (
                 <button type="button" onClick={() => setAttDateFilter('')} className="btn btn-ghost btn-sm">
-                  Clear
+                  All Dates
                 </button>
               )}
             </div>
 
-            <div className="panel table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Member</th>
-                    <th>Workout</th>
-                    <th>Marked By</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAttendance.slice(0, 60).map((a) => (
-                    <tr key={a.id}>
-                      <td className="mono tabular">{a.date}</td>
-                      <td style={{ fontWeight: 600 }}>{a.memberName}</td>
-                      <td>{a.workoutType}</td>
-                      <td>
-                        <span className="badge badge-neutral">{a.markedBy}</span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAttendance(a.id)}
-                          className="btn btn-danger btn-sm"
-                          aria-label="Delete attendance record"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {(() => {
+              const grouped = new Map<string, any[]>();
+              filteredAttendance.forEach((a) => {
+                const list = grouped.get(a.date) || [];
+                list.push(a);
+                grouped.set(a.date, list);
+              });
+              const dateKeys = Array.from(grouped.keys()).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+              if (dateKeys.length === 0) {
+                return (
+                  <div className="panel" style={{ padding: 24, color: 'var(--text-secondary)' }}>
+                    No attendance records found for the selected date.
+                  </div>
+                );
+              }
+              return dateKeys.map((dateStr) => {
+                const rows = grouped.get(dateStr) || [];
+                return (
+                  <div key={dateStr} className="panel table-wrap">
+                    <div
+                      style={{
+                        padding: '12px 16px',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        backgroundColor: 'var(--bg-surface)',
+                      }}
+                    >
+                      <strong className="mono tabular" style={{ fontSize: '0.95rem' }}>
+                        {dateStr}
+                      </strong>
+                      <span className="badge badge-accent mono tabular">
+                        {rows.length} check-in{rows.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Member</th>
+                          <th>Workout</th>
+                          <th>Note</th>
+                          <th>Marked By</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((a) => (
+                          <tr key={a.id}>
+                            <td style={{ fontWeight: 600 }}>{a.memberName}</td>
+                            <td>{a.workoutType}</td>
+                            <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{a.note || '—'}</td>
+                            <td>
+                              <span className="badge badge-neutral">{a.markedBy}</span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAttendance(a.id)}
+                                className="btn btn-danger btn-sm"
+                                aria-label="Delete attendance record"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              });
+            })()}
           </div>
         )}
 
