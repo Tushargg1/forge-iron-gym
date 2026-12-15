@@ -21,13 +21,14 @@ import {
   MessageCircle,
   Menu,
   Eye,
+  MessageSquareWarning,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
-type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'settings';
+type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
 
 export default function AdminPanel() {
   const [tab, setTab] = useState<AdminTab>('overview');
@@ -36,6 +37,7 @@ export default function AdminPanel() {
   const [attendance, setAttendance] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [complaints, setComplaints] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -83,18 +85,20 @@ export default function AdminPanel() {
 
   async function loadAll() {
     try {
-      const [ov, mem, att, cls, pay] = await Promise.all([
+      const [ov, mem, att, cls, pay, cmp] = await Promise.all([
         apiFetch('/admin/overview'),
         apiFetch('/admin/members'),
         apiFetch('/admin/attendance'),
         apiFetch('/admin/classes'),
         apiFetch('/admin/payments'),
+        apiFetch('/admin/complaints'),
       ]);
       setOverview(ov);
       setMembers(mem.members || []);
       setAttendance(att.attendance || []);
       setClasses(cls.classes || []);
       setPayments(pay.payments || []);
+      setComplaints(cmp.complaints || []);
       setSettingsForm(ov.settings);
       if (mem.members?.length && !attForm.userId) {
         setAttForm((prev) => ({ ...prev, userId: mem.members[0].id }));
@@ -452,6 +456,7 @@ export default function AdminPanel() {
                   ['attendance', 'Attendance & QR', CheckSquare],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
+                  ['complaints', 'Anonymous Complaints', MessageSquareWarning],
                   ['settings', 'Gym Settings', Settings],
                 ] as const
               ).map(([key, label, Icon]) => (
@@ -1522,6 +1527,101 @@ export default function AdminPanel() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ANONYMOUS COMPLAINTS */}
+        {tab === 'complaints' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Anonymous Complaint &amp; Feedback Box</h2>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  Member identities are never recorded on these submissions.
+                </p>
+              </div>
+              <span className="badge badge-neutral mono tabular">
+                {complaints.filter((c) => c.status !== 'resolved').length} Open / In Review
+              </span>
+            </div>
+
+            {complaints.length === 0 ? (
+              <div className="panel" style={{ padding: 24, color: 'var(--text-secondary)' }}>
+                No anonymous complaints submitted yet.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {complaints.map((c) => (
+                  <div key={c.id} className="panel" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span className="badge badge-neutral">{c.category}</span>
+                        <span
+                          className={`badge ${
+                            c.status === 'resolved'
+                              ? 'badge-ok'
+                              : c.status === 'in_review'
+                              ? 'badge-warn'
+                              : 'badge-danger'
+                          }`}
+                        >
+                          {c.status}
+                        </span>
+                      </div>
+                      <span className="mono tabular" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {new Date(c.createdAt).toLocaleDateString('en-IN')}
+                      </span>
+                    </div>
+
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>{c.subject}</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{c.message}</p>
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
+                      {c.status !== 'in_review' && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={async () => {
+                            await apiFetch(`/admin/complaints/${c.id}`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'in_review' }),
+                            });
+                            await loadAll();
+                          }}
+                        >
+                          Mark In Review
+                        </button>
+                      )}
+                      {c.status !== 'resolved' && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={async () => {
+                            await apiFetch(`/admin/complaints/${c.id}`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'resolved' }),
+                            });
+                            await loadAll();
+                          }}
+                        >
+                          Mark Resolved
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={async () => {
+                          await apiFetch(`/admin/complaints/${c.id}`, { method: 'DELETE' });
+                          await loadAll();
+                        }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

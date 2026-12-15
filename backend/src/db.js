@@ -610,6 +610,27 @@ function createSeedData() {
     }
   }
 
+  const complaints = [
+    {
+      id: 'cmp_1',
+      category: 'Equipment',
+      subject: 'Extra 15 kg bumper plate pair on Platform 3',
+      message: 'During evening peak hours (6–8 PM), Platform 3 runs short on 15 kg plates. Adding one more pair would help.',
+      status: 'open',
+      adminNote: '',
+      createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    },
+    {
+      id: 'cmp_2',
+      category: 'Cleanliness',
+      subject: 'Locker room bench near shower bay 2',
+      message: 'One bolt on the wooden bench feels slightly loose. Otherwise the locker area is spotless.',
+      status: 'in_review',
+      adminNote: 'Maintenance scheduled for Saturday morning.',
+      createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
+    },
+  ];
+
   return {
     users,
     attendance,
@@ -617,6 +638,7 @@ function createSeedData() {
     payments,
     reminders,
     workoutLogs,
+    complaints,
     settings,
   };
 }
@@ -659,6 +681,7 @@ function loadDb() {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     dbCache = JSON.parse(raw);
     if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
+    if (!dbCache.complaints) dbCache.complaints = [];
     if (dbCache.settings && dbCache.settings.inactiveRetentionDays === undefined) {
       dbCache.settings.inactiveRetentionDays = 50;
     }

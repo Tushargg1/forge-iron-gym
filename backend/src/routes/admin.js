@@ -644,4 +644,30 @@ router.post('/rotate-qr', (req, res) => {
   return res.json({ checkInCode: db.settings.checkInCode });
 });
 
+// ANONYMOUS COMPLAINTS BOX
+router.get('/complaints', (req, res) => {
+  const db = loadDb();
+  return res.json({ complaints: db.complaints || [] });
+});
+
+router.patch('/complaints/:id', (req, res) => {
+  const db = loadDb();
+  const item = (db.complaints || []).find((c) => c.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Complaint not found' });
+  const { status, adminNote } = req.body || {};
+  if (status !== undefined) item.status = String(status);
+  if (adminNote !== undefined) item.adminNote = String(adminNote);
+  saveDb(db);
+  return res.json({ complaint: item });
+});
+
+router.delete('/complaints/:id', (req, res) => {
+  const db = loadDb();
+  const idx = (db.complaints || []).findIndex((c) => c.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Complaint not found' });
+  db.complaints.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.id });
+});
+
 module.exports = router;

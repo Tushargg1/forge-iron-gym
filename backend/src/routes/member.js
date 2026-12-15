@@ -502,4 +502,26 @@ router.patch('/profile', (req, res) => {
   return res.json({ user: safeUser });
 });
 
+router.post('/complaints', (req, res) => {
+  const db = loadDb();
+  const { category = 'General', subject, message } = req.body || {};
+  if (!subject || !message) {
+    return res.status(400).json({ error: 'Subject and message are required' });
+  }
+  if (!Array.isArray(db.complaints)) db.complaints = [];
+  // Strictly anonymous: no userId, name, or email stored
+  const entry = {
+    id: id('cmp'),
+    category: String(category).trim() || 'General',
+    subject: String(subject).trim(),
+    message: String(message).trim(),
+    status: 'open',
+    adminNote: '',
+    createdAt: new Date().toISOString(),
+  };
+  db.complaints.unshift(entry);
+  saveDb(db);
+  return res.status(201).json({ submitted: true, id: entry.id });
+});
+
 module.exports = router;

@@ -19,6 +19,7 @@ import {
   Menu,
   TrendingUp,
   MessageCircle,
+  MessageSquareWarning,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -26,7 +27,7 @@ import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
-type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'profile';
+type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'complaints' | 'profile';
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -46,7 +47,7 @@ export default function MemberPortal() {
   const [searchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as Tab) || 'overview';
   const [tab, setTab] = useState<Tab>(
-    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'profile'].includes(initialTab)
+    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'complaints', 'profile'].includes(initialTab)
       ? initialTab
       : 'overview'
   );
@@ -66,6 +67,12 @@ export default function MemberPortal() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [paymentNote, setPaymentNote] = useState('');
   const [requestingPay, setRequestingPay] = useState(false);
+  const [complaintForm, setComplaintForm] = useState({
+    category: 'Equipment',
+    subject: '',
+    message: '',
+  });
+  const [submittingComplaint, setSubmittingComplaint] = useState(false);
   const [profileForm, setProfileForm] = useState({
     name: '',
     phone: '',
@@ -230,6 +237,27 @@ export default function MemberPortal() {
     }
   }
 
+  async function handleSubmitComplaint(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmittingComplaint(true);
+    setFeedback(null);
+    try {
+      await apiFetch('/member/complaints', {
+        method: 'POST',
+        body: JSON.stringify(complaintForm),
+      });
+      setComplaintForm({ category: 'Equipment', subject: '', message: '' });
+      setFeedback({
+        type: 'ok',
+        text: 'Anonymous complaint submitted. Your identity was not recorded.',
+      });
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setSubmittingComplaint(false);
+    }
+  }
+
   function handleLogout() {
     clearAuth();
     navigate('/login');
@@ -375,6 +403,7 @@ export default function MemberPortal() {
                   ['leaderboard', 'Leaderboard', Trophy],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
+                  ['complaints', 'Anonymous Complaint Box', MessageSquareWarning],
                   ['profile', 'My Profile & Logs', User],
                 ] as const
               ).map(([key, label, Icon]) => (
@@ -1460,6 +1489,64 @@ export default function MemberPortal() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ANONYMOUS COMPLAINT BOX TAB */}
+        {tab === 'complaints' && (
+          <div className="panel" style={{ padding: 24, maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Anonymous Complaint &amp; Feedback Box</h2>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                Your name, email, and member ID are <strong>never</strong> attached or stored with this submission.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmitComplaint} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <label className="field">
+                <span className="field-label">Category</span>
+                <select
+                  className="select"
+                  value={complaintForm.category}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, category: e.target.value })}
+                >
+                  <option value="Equipment">Equipment &amp; Weights</option>
+                  <option value="Cleanliness">Cleanliness &amp; Locker Room</option>
+                  <option value="Trainers & Classes">Trainers &amp; Classes</option>
+                  <option value="Billing / Front Desk">Billing / Front Desk</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label className="field">
+                <span className="field-label">Subject</span>
+                <input
+                  className="input"
+                  required
+                  value={complaintForm.subject}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
+                  placeholder="e.g. Cable machine #2 pin is sticking"
+                />
+              </label>
+
+              <label className="field">
+                <span className="field-label">Details</span>
+                <textarea
+                  className="textarea"
+                  required
+                  value={complaintForm.message}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, message: e.target.value })}
+                  placeholder="Describe the issue or suggestion clearly..."
+                />
+              </label>
+
+              <div>
+                <button type="submit" className="btn btn-primary" disabled={submittingComplaint}>
+                  <MessageSquareWarning size={16} />
+                  {submittingComplaint ? 'Submitting Anonymously...' : 'Submit Anonymous Complaint'}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </main>
