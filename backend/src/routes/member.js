@@ -210,6 +210,56 @@ router.get('/payments', (req, res) => {
   return res.json({ payments: history });
 });
 
+router.post('/payments/request', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { method = 'Paid at Counter', note = '' } = req.body || {};
+  const existingAwait = db.payments.find(
+    (p) => p.userId === user.id && p.status === 'awaiting_approval'
+  );
+  if (existingAwait) {
+    return res.status(409).json({
+      error: `Payment ${existingAwait.billNumber || ''} is already marked paid and awaiting admin approval.`,
+    });
+  }
+
+  const pendingBill = db.payments.find(
+    (p) => p.userId === user.id && p.status === 'pending'
+  );
+  const selectedPlan =
+    db.settings.plans.find((p) => p.name === user.membershipPlan) || db.settings.plans[0];
+
+  let bill;
+  if (pendingBill) {
+    pendingBill.status = 'awaiting_approval';
+    pendingBill.method = String(method);
+    pendingBill.paidDate = today;
+    pendingBill.note = String(note || `Marked paid by member (${method})`).trim();
+    bill = pendingBill;
+  } else {
+    bill = {
+      id: id('pay'),
+      billNumber: `INV-${today.slice(0, 4)}-${String(db.payments.length + 101)}`,
+      userId: user.id,
+      amount: Number(user.feeAmount || selectedPlan.price),
+      plan: user.membershipPlan || selectedPlan.name,
+      paidDate: today,
+      nextDueDate: addDays(today, selectedPlan.durationDays || 30),
+      method: String(method),
+      status: 'awaiting_approval',
+      note: String(note || `Marked paid by member (${method})`).trim(),
+      recordedBy: user.name,
+    };
+    db.payments.push(bill);
+  }
+
+  saveDb(db);
+  return res.status(201).json({ bill });
+});
+
 function buildBiometrics(user, today) {
   const age = Number(user.age || 26);
   const heightCm = Number(user.heightCm || 174);

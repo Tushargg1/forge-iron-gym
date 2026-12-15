@@ -314,6 +314,22 @@ export default function AdminPanel() {
     }
   }
 
+  async function handleApprovePayment(billId: string) {
+    try {
+      const res = await apiFetch<{ bill: { billNumber: string; nextDueDate: string } }>(
+        `/admin/payments/${billId}/approve`,
+        { method: 'POST' }
+      );
+      notify(
+        'ok',
+        `Approved bill ${res.bill.billNumber}. Plan usage started today until ${res.bill.nextDueDate}.`
+      );
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     try {
@@ -1335,39 +1351,46 @@ export default function AdminPanel() {
         {/* FEES & REMINDERS */}
         {tab === 'fees' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {members.some((m) => m.status === 'pending') && (
+            {payments.some((p) => p.status === 'awaiting_approval' || p.status === 'pending') && (
               <div className="panel" style={{ padding: 20, borderColor: 'var(--accent)', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-                  Pending Membership Approvals &amp; Bills
+                  Pending Payment &amp; Membership Approvals (Plan starts on approval date)
                 </h2>
                 <div className="table-wrap">
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Applicant</th>
-                        <th>Requested Plan</th>
-                        <th>Bill Amount</th>
+                        <th>Bill #</th>
+                        <th>Member</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Note / Ref</th>
                         <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {members
-                        .filter((m) => m.status === 'pending')
-                        .map((m) => (
-                          <tr key={m.id}>
+                      {payments
+                        .filter((p) => p.status === 'awaiting_approval' || p.status === 'pending')
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <td className="mono tabular">{p.billNumber || p.id}</td>
+                            <td style={{ fontWeight: 600 }}>{p.memberName}</td>
+                            <td>{p.plan}</td>
+                            <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
                             <td>
-                              <div style={{ fontWeight: 600 }}>{m.name}</div>
-                              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{m.email}</div>
+                              <span className={`badge ${p.status === 'awaiting_approval' ? 'badge-accent' : 'badge-warn'}`}>
+                                {p.method}
+                              </span>
                             </td>
-                            <td>{m.membershipPlan}</td>
-                            <td className="mono tabular">₹{Number(m.feeAmount).toLocaleString('en-IN')}</td>
+                            <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{p.note}</td>
                             <td>
                               <button
                                 type="button"
-                                onClick={() => handleApproveMember(m)}
+                                onClick={() => handleApprovePayment(p.id)}
                                 className="btn btn-primary btn-sm"
                               >
-                                Approve &amp; Mark Bill Paid
+                                Approve &amp; Start Plan Today
                               </button>
                             </td>
                           </tr>

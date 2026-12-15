@@ -183,7 +183,9 @@ router.post('/members/:id/approve', (req, res) => {
   user.feeDueDate = nextDueDate;
 
   const pendingBill = db.payments.find(
-    (p) => p.userId === user.id && p.status === 'pending'
+    (p) =>
+      p.userId === user.id &&
+      (p.status === 'pending' || p.status === 'awaiting_approval')
   );
   let bill;
   if (pendingBill) {
@@ -192,7 +194,7 @@ router.post('/members/:id/approve', (req, res) => {
     pendingBill.amount = selectedPlan.price;
     pendingBill.paidDate = today;
     pendingBill.nextDueDate = nextDueDate;
-    pendingBill.method = method;
+    pendingBill.method = pendingBill.method && pendingBill.method !== 'Pending Payment' ? pendingBill.method : method;
     pendingBill.note = note;
     pendingBill.recordedBy = req.user.name;
     bill = pendingBill;
@@ -507,6 +509,53 @@ router.post('/payments', (req, res) => {
 
   saveDb(db);
   return res.status(201).json({ payment, member: sanitizeUser(user) });
+});
+
+router.post('/payments/:id/approve', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const bill = db.payments.find((p) => p.id === req.params.id);
+  if (!bill) return res.status(404).json({ error: 'Payment bill not found' });
+
+  const user = db.users.find((u) => u.id === bill.userId);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const selectedPlan =
+    db.settings.plans.find((p) => p.name === (bill.plan || user.membershipPlan)) ||
+    db.settings.plans[0];
+  // Plan usage starts fresh from the date of approval (today)
+  const nextDueDate = addDays(today, selectedPlan.durationDays || 30);
+
+  user.membershipPlan = selectedPlan.name;
+  user.feeAmount = Number(bill.amount || selectedPlan.price);
+  user.status = 'active';
+  user.inactiveSince = null;
+  user.lastPaidDate = today;
+  user.feeDueDate = nextDueDate;
+
+  bill.status = 'paid';
+  bill.paidDate = today;
+  bill.nextDueDate = nextDueDate;
+  bill.recordedBy = req.user.name;
+
+  db.reminders.forEach((r) => {
+    if (r.userId === user.id && (r.type === 'fee_due' || r.type === 'fee_overdue')) {
+      r.read = true;
+    }
+  });
+
+  db.reminders.push({
+    id: id('rem'),
+    userId: user.id,
+    type: 'announcement',
+    title: 'Payment Approved — Plan Active!',
+    message: `Your ${selectedPlan.name} payment (Bill ${bill.billNumber || bill.id}, ₹${bill.amount}) was approved. Your plan usage starts today (${today}) and is valid until ${nextDueDate}.`,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  saveDb(db);
+  return res.json({ bill, member: sanitizeUser(user) });
 });
 
 router.post('/reminders', (req, res) => {

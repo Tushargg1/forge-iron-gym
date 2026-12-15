@@ -18,11 +18,13 @@ import {
   Activity,
   Menu,
   TrendingUp,
+  MessageCircle,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
@@ -62,6 +64,8 @@ export default function MemberPortal() {
   const [togglingClassId, setTogglingClassId] = useState<string | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [paymentNote, setPaymentNote] = useState('');
+  const [requestingPay, setRequestingPay] = useState(false);
   const [profileForm, setProfileForm] = useState({
     name: '',
     phone: '',
@@ -202,6 +206,27 @@ export default function MemberPortal() {
       setFeedback({ type: 'err', text: err.message });
     } finally {
       setSavingProfile(false);
+    }
+  }
+
+  async function handleRequestPayment(method: 'Paid at Counter' | 'Online / UPI Scanner') {
+    setRequestingPay(true);
+    setFeedback(null);
+    try {
+      await apiFetch('/member/payments/request', {
+        method: 'POST',
+        body: JSON.stringify({ method, note: paymentNote }),
+      });
+      setPaymentNote('');
+      setFeedback({
+        type: 'ok',
+        text: `Marked as "${method}". Once Admin approves, your plan usage starts from the approval date.`,
+      });
+      await loadAll();
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setRequestingPay(false);
     }
   }
 
@@ -1109,6 +1134,75 @@ export default function MemberPortal() {
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* Pay at Counter / Pay Online via WhatsApp Scanner */}
+            <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Pay / Renew Membership Fee</h2>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                  Pay at the reception counter or request the UPI QR scanner on WhatsApp, then mark as paid for Admin approval. Your plan starts from the date of approval.
+                </p>
+              </div>
+
+              {payments.some((p) => p.status === 'awaiting_approval') ? (
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--status-warn-soft)',
+                    color: 'var(--status-warn)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  Payment marked as paid and awaiting Admin approval. Your plan validity will start from the approval date.
+                </div>
+              ) : (
+                <>
+                  <label className="field">
+                    <span className="field-label">UPI Reference / Payment Note (optional)</span>
+                    <input
+                      className="input"
+                      value={paymentNote}
+                      onChange={(e) => setPaymentNote(e.target.value)}
+                      placeholder="e.g. UPI Ref 435612890123 or Paid cash to Coach"
+                    />
+                  </label>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      disabled={requestingPay}
+                      onClick={() => handleRequestPayment('Paid at Counter')}
+                      className="btn btn-secondary btn-sm"
+                    >
+                      <CheckCircle2 size={15} />
+                      Paid at the Counter
+                    </button>
+                    <a
+                      href={buildWhatsAppUrl(
+                        dashboard.settings?.contactPhone || '+91 80 4120 8800',
+                        `Hi ${dashboard.settings?.gymName || 'Forge & Iron'}, I am ${user.name} (${user.membershipPlan} — ₹${Number(user.feeAmount).toLocaleString('en-IN')}). Please share the online payment QR scanner so I can pay my fee.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-sm"
+                      style={{ color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
+                    >
+                      <MessageCircle size={15} />
+                      Pay Online (Ask Scanner on WhatsApp)
+                    </a>
+                    <button
+                      type="button"
+                      disabled={requestingPay}
+                      onClick={() => handleRequestPayment('Online / UPI Scanner')}
+                      className="btn btn-primary btn-sm"
+                    >
+                      Mark Online Payment as Paid
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="panel table-wrap">
