@@ -16,6 +16,7 @@ import {
   User,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
+import ThemeToggle from '../components/ThemeToggle';
 
 type Tab = 'overview' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
@@ -170,6 +171,7 @@ export default function MemberPortal() {
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <ThemeToggle />
             {user.role === 'admin' && (
               <Link to="/admin" className="btn btn-secondary btn-sm">
                 Admin Panel

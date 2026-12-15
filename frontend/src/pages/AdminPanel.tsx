@@ -17,6 +17,7 @@ import {
   Edit3,
 } from 'lucide-react';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
+import ThemeToggle from '../components/ThemeToggle';
 
 type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'settings';
 
@@ -303,6 +304,7 @@ export default function AdminPanel() {
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ThemeToggle />
             <Link to="/portal" className="btn btn-secondary btn-sm">
               Member View
             </Link>

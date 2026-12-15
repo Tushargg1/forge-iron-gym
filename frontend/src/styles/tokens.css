@@ -1,8 +1,54 @@
 :root {
+  --bg-canvas: #f7f5f0;
+  --bg-elevated: #ffffff;
+  --bg-surface: #efece5;
+  --bg-surface-hover: #e5e1d8;
+  --bg-topbar: rgba(247, 245, 240, 0.9);
+  --bg-row-hover: rgba(18, 18, 21, 0.03);
+
+  --border-subtle: rgba(18, 18, 21, 0.1);
+  --border-strong: rgba(18, 18, 21, 0.22);
+
+  --text-primary: #121215;
+  --text-secondary: #52504a;
+  --text-muted: #7a776f;
+
+  --accent: #d94e1f;
+  --accent-hover: #bf4117;
+  --accent-soft: rgba(217, 78, 31, 0.11);
+  --accent-contrast: #ffffff;
+
+  --status-ok: #1d7a4f;
+  --status-ok-soft: rgba(29, 122, 79, 0.12);
+  --status-warn: #b47400;
+  --status-warn-soft: rgba(180, 116, 0, 0.12);
+  --status-danger: #c53030;
+  --status-danger-soft: rgba(197, 48, 48, 0.11);
+
+  --shadow-card: 0 1px 3px rgba(18, 18, 21, 0.05), 0 8px 24px rgba(18, 18, 21, 0.04);
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --container-max: 1200px;
+  --dur-fast: 140ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
   --bg-canvas: #0b0b0d;
   --bg-elevated: #131317;
   --bg-surface: #1a1a20;
   --bg-surface-hover: #22222a;
+  --bg-topbar: rgba(11, 11, 13, 0.88);
+  --bg-row-hover: rgba(255, 255, 255, 0.03);
+
   --border-subtle: rgba(244, 241, 234, 0.1);
   --border-strong: rgba(244, 241, 234, 0.22);
 
@@ -22,16 +68,5 @@
   --status-danger: #e14b4b;
   --status-danger-soft: rgba(225, 75, 75, 0.15);
 
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
-
-  --container-max: 1200px;
-  --dur-fast: 140ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
 }

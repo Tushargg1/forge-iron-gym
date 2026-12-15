@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Dumbbell, ArrowLeft, ShieldCheck, UserCheck } from 'lucide-react';
 import { apiFetch, setAuth } from '../api';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -68,10 +69,13 @@ export default function LoginPage() {
             </span>
             <span>FORGE &amp; IRON</span>
           </Link>
-          <Link to="/" className="btn btn-ghost btn-sm">
-            <ArrowLeft size={15} />
-            Back to Club
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ThemeToggle />
+            <Link to="/" className="btn btn-ghost btn-sm">
+              <ArrowLeft size={15} />
+              Back to Club
+            </Link>
+          </div>
         </div>
       </header>
 

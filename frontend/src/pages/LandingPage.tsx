@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
+import ThemeToggle from '../components/ThemeToggle';
 
 interface PublicOverview {
   settings: {
@@ -93,6 +94,7 @@ export default function LandingPage() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ThemeToggle />
             {user ? (
               <Link
                 to={user.role === 'admin' ? '/admin' : '/portal'}

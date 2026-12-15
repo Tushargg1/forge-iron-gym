@@ -189,7 +189,7 @@ button {
 .input:hover,
 .select:hover,
 .textarea:hover {
-  border-color: rgba(244, 241, 234, 0.35);
+  border-color: var(--border-strong);
 }
 
 /* Badges */
@@ -234,6 +234,7 @@ button {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 /* Tables */
@@ -269,7 +270,7 @@ button {
 }
 
 .data-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.02);
+  background-color: var(--bg-row-hover);
 }
 
 /* Navbar */
@@ -277,7 +278,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(11, 11, 13, 0.88);
+  background-color: var(--bg-topbar);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
 }
