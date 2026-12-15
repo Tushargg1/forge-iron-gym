@@ -20,6 +20,7 @@ import {
   Copy,
   MessageCircle,
   Menu,
+  Eye,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -76,6 +77,7 @@ export default function AdminPanel() {
   const [settingsForm, setSettingsForm] = useState<any>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [viewingRecord, setViewingRecord] = useState<any>(null);
   const navigate = useNavigate();
   const currentUser = getStoredUser();
 
@@ -282,6 +284,31 @@ export default function AdminPanel() {
         body: JSON.stringify(userId ? { userId } : { target: 'due_and_overdue' }),
       });
       notify('ok', `Sent ${res.sentCount} fee reminder notification(s).`);
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleApproveMember(member: any) {
+    try {
+      const res = await apiFetch<{ bill: { billNumber: string } }>(
+        `/admin/members/${member.id}/approve`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ plan: member.membershipPlan, method: 'UPI' }),
+        }
+      );
+      notify('ok', `Approved ${member.name} & settled bill ${res.bill.billNumber}.`);
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleViewRecord(memberId: string) {
+    try {
+      const res = await apiFetch(`/admin/members/${memberId}/record`);
+      setViewingRecord(res);
     } catch (err: any) {
       notify('err', err.message);
     }
@@ -870,10 +897,38 @@ export default function AdminPanel() {
                         </span>
                       </td>
                       <td>
-                        <span className="badge badge-neutral">{m.status}</span>
+                        <span
+                          className={`badge ${
+                            m.status === 'active'
+                              ? 'badge-ok'
+                              : m.status === 'pending'
+                              ? 'badge-warn'
+                              : 'badge-danger'
+                          }`}
+                        >
+                          {m.status}
+                        </span>
                       </td>
                       <td>
-                        <div style={{ display: 'flex', gap: 6 }}>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {m.status === 'pending' && (
+                            <button
+                              type="button"
+                              onClick={() => handleApproveMember(m)}
+                              className="btn btn-primary btn-sm"
+                            >
+                              Approve &amp; Bill
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleViewRecord(m.id)}
+                            className="btn btn-secondary btn-sm"
+                            aria-label={`View record for ${m.name}`}
+                            title="View Full Profile & Work Record"
+                          >
+                            <Eye size={14} />
+                          </button>
                           <button
                             type="button"
                             onClick={() => setEditingMember(m)}
@@ -1253,6 +1308,49 @@ export default function AdminPanel() {
         {/* FEES & REMINDERS */}
         {tab === 'fees' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {members.some((m) => m.status === 'pending') && (
+              <div className="panel" style={{ padding: 20, borderColor: 'var(--accent)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+                  Pending Membership Approvals &amp; Bills
+                </h2>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Applicant</th>
+                        <th>Requested Plan</th>
+                        <th>Bill Amount</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {members
+                        .filter((m) => m.status === 'pending')
+                        .map((m) => (
+                          <tr key={m.id}>
+                            <td>
+                              <div style={{ fontWeight: 600 }}>{m.name}</div>
+                              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{m.email}</div>
+                            </td>
+                            <td>{m.membershipPlan}</td>
+                            <td className="mono tabular">₹{Number(m.feeAmount).toLocaleString('en-IN')}</td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => handleApproveMember(m)}
+                                className="btn btn-primary btn-sm"
+                              >
+                                Approve &amp; Mark Bill Paid
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Member Fee Due Tracker</h2>
               <button
@@ -1463,6 +1561,152 @@ export default function AdminPanel() {
         )}
       </main>
       </div>
+
+      {/* Member Full Details & Work Record Modal */}
+      {viewingRecord && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Member Work Record"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            className="panel"
+            style={{
+              width: '100%',
+              maxWidth: 760,
+              maxHeight: '88vh',
+              overflowY: 'auto',
+              padding: 26,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 700 }}>
+                  {viewingRecord.member.name} — Full Profile &amp; Work Record
+                </h2>
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  {viewingRecord.member.email} · {viewingRecord.member.phone || 'No phone'} · Status: {viewingRecord.member.status}
+                </div>
+              </div>
+              <button type="button" onClick={() => setViewingRecord(null)} className="btn btn-ghost btn-sm">
+                <X size={16} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                gap: 10,
+                padding: 14,
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Plan</div>
+                <div style={{ fontWeight: 600 }}>{viewingRecord.member.membershipPlan}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Streak</div>
+                <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--accent)' }}>
+                  {viewingRecord.streaks.currentStreak}d (Best {viewingRecord.streaks.longestStreak}d)
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Body Metrics</div>
+                <div className="mono tabular" style={{ fontWeight: 600 }}>
+                  {viewingRecord.member.age || 25}y · {viewingRecord.member.heightCm || 174}cm · {viewingRecord.member.weightKg || 72}kg (BMI {viewingRecord.member.bmi})
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>30d Calories</div>
+                <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--status-ok)' }}>
+                  {viewingRecord.calorieSummary.monthlyCalories.toLocaleString('en-IN')} kcal
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Recent Workout Exercise Logs</h3>
+              <div className="panel table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Exercise</th>
+                      <th>Muscle</th>
+                      <th>Calories</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {viewingRecord.workoutLogs.length === 0 ? (
+                      <tr><td colSpan={4} style={{ color: 'var(--text-secondary)' }}>No exercise logs yet.</td></tr>
+                    ) : (
+                      viewingRecord.workoutLogs.slice(0, 10).map((l: any) => (
+                        <tr key={l.id}>
+                          <td className="mono tabular">{l.date}</td>
+                          <td style={{ fontWeight: 600 }}>{l.name}</td>
+                          <td>{l.muscleGroup}</td>
+                          <td className="mono tabular">{l.calories} kcal</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Bills &amp; Payment History</h3>
+              <div className="panel table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Bill #</th>
+                      <th>Date</th>
+                      <th>Plan</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {viewingRecord.payments.length === 0 ? (
+                      <tr><td colSpan={5} style={{ color: 'var(--text-secondary)' }}>No bills yet.</td></tr>
+                    ) : (
+                      viewingRecord.payments.map((p: any) => (
+                        <tr key={p.id}>
+                          <td className="mono tabular">{p.billNumber || p.id}</td>
+                          <td className="mono tabular">{p.paidDate}</td>
+                          <td>{p.plan}</td>
+                          <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
+                          <td>
+                            <span className={`badge ${p.status === 'pending' ? 'badge-warn' : 'badge-ok'}`}>
+                              {p.status || 'paid'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

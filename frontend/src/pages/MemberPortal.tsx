@@ -327,6 +327,39 @@ export default function MemberPortal() {
         </aside>
 
         <main className="portal-main">
+        {/* Pending Admin Approval Banner */}
+        {user.status === 'pending' && (
+          <div
+            role="status"
+            style={{
+              padding: '14px 18px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--status-warn-soft)',
+              border: '1px solid rgba(180, 116, 0, 0.35)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <AlertTriangle size={20} color="var(--status-warn)" />
+              <div>
+                <strong style={{ display: 'block', fontSize: '0.95rem' }}>
+                  Membership Pending Admin Approval
+                </strong>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  Your {user.membershipPlan} bill (₹{Number(user.feeAmount).toLocaleString('en-IN')}) is in Fees &amp; Bills. Once approved by Admin, QR check-in and workouts activate.
+                </span>
+              </div>
+            </div>
+            <button type="button" onClick={() => setTab('fees')} className="btn btn-secondary btn-sm">
+              View Bill
+            </button>
+          </div>
+        )}
+
         {/* Fee Due / Overdue Alert Banner */}
         {(feeInfo.status === 'overdue' || feeInfo.status === 'due_soon') && (
           <div
@@ -917,35 +950,41 @@ export default function MemberPortal() {
 
             <div className="panel table-wrap">
               <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Payment History</h2>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Bills &amp; Payment History</h2>
               </div>
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Paid Date</th>
+                    <th>Bill #</th>
+                    <th>Date</th>
                     <th>Plan</th>
                     <th>Amount</th>
                     <th>Method</th>
-                    <th>Next Due Date</th>
-                    <th>Note</th>
+                    <th>Status</th>
+                    <th>Next Due</th>
                   </tr>
                 </thead>
                 <tbody>
                   {payments.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
-                        No payment receipts recorded yet.
+                      <td colSpan={7} style={{ color: 'var(--text-secondary)' }}>
+                        No bills or payment receipts recorded yet.
                       </td>
                     </tr>
                   ) : (
                     payments.map((p) => (
                       <tr key={p.id}>
+                        <td className="mono tabular">{p.billNumber || p.id}</td>
                         <td className="mono tabular">{p.paidDate}</td>
                         <td>{p.plan}</td>
                         <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
                         <td>{p.method}</td>
+                        <td>
+                          <span className={`badge ${p.status === 'pending' ? 'badge-warn' : 'badge-ok'}`}>
+                            {p.status || 'paid'}
+                          </span>
+                        </td>
                         <td className="mono tabular">{p.nextDueDate}</td>
-                        <td style={{ color: 'var(--text-secondary)' }}>{p.note}</td>
                       </tr>
                     ))
                   )}

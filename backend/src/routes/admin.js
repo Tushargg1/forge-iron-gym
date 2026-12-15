@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id, purgeExpiredInactiveData } = require('../db');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
+const { computeBmi } = require('../utils/workoutEngine');
 
 const router = express.Router();
 
@@ -161,6 +162,130 @@ router.delete('/members/:id', (req, res) => {
   });
   saveDb(db);
   return res.json({ deleted: removed.id });
+});
+
+router.post('/members/:id/approve', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const { plan, method = 'UPI', note = 'Membership approved & bill settled' } = req.body || {};
+  const selectedPlan =
+    db.settings.plans.find((p) => p.name === (plan || user.membershipPlan)) || db.settings.plans[0];
+  const nextDueDate = addDays(today, selectedPlan.durationDays || 30);
+
+  user.membershipPlan = selectedPlan.name;
+  user.feeAmount = selectedPlan.price;
+  user.status = 'active';
+  user.inactiveSince = null;
+  user.lastPaidDate = today;
+  user.feeDueDate = nextDueDate;
+
+  const pendingBill = db.payments.find(
+    (p) => p.userId === user.id && p.status === 'pending'
+  );
+  let bill;
+  if (pendingBill) {
+    pendingBill.status = 'paid';
+    pendingBill.plan = selectedPlan.name;
+    pendingBill.amount = selectedPlan.price;
+    pendingBill.paidDate = today;
+    pendingBill.nextDueDate = nextDueDate;
+    pendingBill.method = method;
+    pendingBill.note = note;
+    pendingBill.recordedBy = req.user.name;
+    bill = pendingBill;
+  } else {
+    bill = {
+      id: id('pay'),
+      billNumber: `INV-${today.slice(0, 4)}-${String(db.payments.length + 101)}`,
+      userId: user.id,
+      amount: selectedPlan.price,
+      plan: selectedPlan.name,
+      paidDate: today,
+      nextDueDate,
+      method,
+      status: 'paid',
+      note,
+      recordedBy: req.user.name,
+    };
+    db.payments.push(bill);
+  }
+
+  db.reminders.push({
+    id: id('rem'),
+    userId: user.id,
+    type: 'announcement',
+    title: 'Membership Approved!',
+    message: `Welcome ${user.name}! Your ${selectedPlan.name} plan (Bill ${bill.billNumber}, ₹${selectedPlan.price}) is now active until ${nextDueDate}.`,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  saveDb(db);
+  return res.json({ member: sanitizeUser(user), bill });
+});
+
+router.get('/members/:id/record', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const attendanceList = db.attendance
+    .filter((a) => a.userId === user.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const streaks = computeStreaks(attendanceList.map((a) => a.date), today);
+  const feeInfo = getFeeStatus(user.feeDueDate, today);
+
+  const workoutLogs = (db.workoutLogs || [])
+    .filter((l) => l.userId === user.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const sevenDaysAgo = addDays(today, -6);
+  const thirtyDaysAgo = addDays(today, -29);
+  const weeklyCalories = workoutLogs
+    .filter((l) => l.date >= sevenDaysAgo && l.date <= today)
+    .reduce((s, l) => s + Number(l.calories || 0), 0);
+  const monthlyCalories = workoutLogs
+    .filter((l) => l.date >= thirtyDaysAgo && l.date <= today)
+    .reduce((s, l) => s + Number(l.calories || 0), 0);
+
+  const payments = db.payments
+    .filter((p) => p.userId === user.id)
+    .sort((a, b) => b.paidDate.localeCompare(a.paidDate));
+
+  const enrolledClasses = db.classes
+    .filter((c) => c.enrolledUserIds.includes(user.id))
+    .map((c) => ({
+      id: c.id,
+      title: c.title,
+      dayOfWeek: c.dayOfWeek,
+      startTime: c.startTime,
+      endTime: c.endTime,
+    }));
+
+  const heightCm = Number(user.heightCm || 174);
+  const weightKg = Number(user.weightKg || 72);
+
+  return res.json({
+    member: {
+      ...sanitizeUser(user),
+      bmi: computeBmi(weightKg, heightCm),
+    },
+    streaks,
+    feeInfo,
+    recentAttendance: attendanceList.slice(0, 20),
+    workoutLogs: workoutLogs.slice(0, 30),
+    calorieSummary: {
+      weeklyCalories,
+      monthlyCalories,
+      totalWorkoutsLogged: workoutLogs.length,
+    },
+    payments,
+    enrolledClasses,
+  });
 });
 
 // ATTENDANCE MANAGEMENT
@@ -352,15 +477,21 @@ router.post('/payments', (req, res) => {
   user.feeAmount = Number(amount ?? selectedPlan.price);
   user.lastPaidDate = today;
   user.feeDueDate = nextDueDate;
+  if (user.status === 'pending' || user.status === 'paused') {
+    user.status = 'active';
+    user.inactiveSince = null;
+  }
 
   const payment = {
     id: id('pay'),
+    billNumber: `INV-${today.slice(0, 4)}-${String(db.payments.length + 101)}`,
     userId: user.id,
     amount: user.feeAmount,
     plan: user.membershipPlan,
     paidDate: today,
     nextDueDate,
     method,
+    status: 'paid',
     note: String(note || 'Membership fee renewal').trim(),
     recordedBy: req.user.name,
   };
