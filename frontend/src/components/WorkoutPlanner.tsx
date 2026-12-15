@@ -63,7 +63,6 @@ export default function WorkoutPlanner({
   const [selectedDay, setSelectedDay] = useState<string>(getTodayWeekday());
   const [loading, setLoading] = useState(!initialData);
   const [savingBio, setSavingBio] = useState(false);
-  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [previewEx, setPreviewEx] = useState<any>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -751,7 +750,7 @@ export default function WorkoutPlanner({
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <button
                         type="button"
-                        disabled={!activeMembership || togglingId === ex.id}
+                        disabled={!activeMembership}
                         onClick={() => handleToggleExercise(ex)}
                         className={`btn btn-sm ${done ? 'btn-primary' : 'btn-secondary'}`}
                       >

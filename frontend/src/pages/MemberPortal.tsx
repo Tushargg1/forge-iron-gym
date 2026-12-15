@@ -62,7 +62,6 @@ export default function MemberPortal() {
   const [checkingIn, setCheckingIn] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [togglingClassId, setTogglingClassId] = useState<string | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [paymentNote, setPaymentNote] = useState('');
@@ -982,7 +981,7 @@ export default function MemberPortal() {
                         </div>
                         <button
                           type="button"
-                          disabled={togglingClassId === cls.id || isFull}
+                          disabled={isFull}
                           onClick={() => handleToggleClass(cls.id)}
                           className={`btn btn-sm ${cls.isBooked ? 'btn-secondary' : 'btn-primary'}`}
                         >
@@ -1138,14 +1137,12 @@ export default function MemberPortal() {
 
                     <button
                       type="button"
-                      disabled={togglingClassId === cls.id || isFull}
+                      disabled={isFull}
                       onClick={() => handleToggleClass(cls.id)}
                       className={`btn btn-sm ${cls.isBooked ? 'btn-secondary' : 'btn-primary'}`}
                       style={{ width: '100%' }}
                     >
-                      {togglingClassId === cls.id
-                        ? 'Updating...'
-                        : cls.isBooked
+                      {cls.isBooked
                         ? 'Cancel Reservation'
                         : isFull
                         ? 'Class Full'
