@@ -12,12 +12,16 @@ const adminRoutes = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+const corsOriginRaw = (process.env.CORS_ORIGIN || '*').trim();
+const corsOrigin =
+  corsOriginRaw === '*'
+    ? '*'
+    : corsOriginRaw.split(',').map((s) => s.trim()).filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN
-      ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim())
-      : '*',
+    origin: corsOrigin,
     credentials: false,
   })
 );
