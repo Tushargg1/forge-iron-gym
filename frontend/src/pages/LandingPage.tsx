@@ -267,14 +267,7 @@ export default function LandingPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span
-                      className="mono tabular"
-                      style={{
-                        width: 24,
-                        fontWeight: 600,
-                        color: idx === 0 ? 'var(--accent)' : 'var(--text-muted)',
-                      }}
-                    >
+                    <span className={`rank-chip ${idx === 0 ? 'is-top' : ''}`}>
                       #{idx + 1}
                     </span>
                     <div
@@ -341,6 +334,45 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Club Facilities Visual Strip */}
+      <section style={{ padding: '48px 0', borderTop: '1px solid var(--border-subtle)' }}>
+        <div
+          className="container"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+            gap: 20,
+          }}
+        >
+          <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
+            <img
+              src="/images/gym-floor.jpg"
+              alt="Forge & Iron Main Barbell Floor"
+              style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
+            />
+            <div style={{ padding: 20 }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Main Lifting Platform</h3>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                Calibrated plates, Olympic squat racks, and dedicated deadlift platforms.
+              </p>
+            </div>
+          </div>
+          <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
+            <img
+              src="/images/training-zone.jpg"
+              alt="Forge & Iron Conditioning Turf"
+              style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
+            />
+            <div style={{ padding: 20 }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Turf &amp; Conditioning Zone</h3>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                Concept2 rowers, heavy sleds, kettlebells, and coach-led metabolic sessions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Classes & Events Section */}
       <section id="schedule" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
         <div className="container">
@@ -362,13 +394,13 @@ export default function LandingPage() {
                 Reserve your spot inside the Member Portal. Capacity updates in real time.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="pill-group">
               {(['All', 'Class', 'Event', 'Workshop'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setFilter(tab)}
-                  className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-secondary'}`}
+                  className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-ghost'}`}
                 >
                   {tab}
                 </button>

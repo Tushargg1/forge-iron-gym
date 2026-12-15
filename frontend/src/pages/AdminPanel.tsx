@@ -531,33 +531,48 @@ export default function AdminPanel() {
                 gap: 14,
               }}
             >
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Active Members</div>
-                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Active Members</span>
+                  <span className="stat-icon-chip"><Users size={16} /></span>
+                </div>
+                <div className="kpi-value">
                   {overview.kpis.activeMembers}
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Checked In Today</div>
-                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-ok)', marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Checked In Today</span>
+                  <span className="stat-icon-chip"><CheckCircle2 size={16} /></span>
+                </div>
+                <div className="kpi-value" style={{ color: 'var(--status-ok)' }}>
                   {overview.kpis.checkedInToday}
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Overdue Fees</div>
-                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-danger)', marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Overdue Fees</span>
+                  <span className="stat-icon-chip"><CreditCard size={16} /></span>
+                </div>
+                <div className="kpi-value" style={{ color: 'var(--status-danger)' }}>
                   {overview.kpis.overdueCount}
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Due Within 7 Days</div>
-                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-warn)', marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Due Within 7 Days</span>
+                  <span className="stat-icon-chip"><Calendar size={16} /></span>
+                </div>
+                <div className="kpi-value" style={{ color: 'var(--status-warn)' }}>
                   {overview.kpis.dueSoonCount}
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Recorded Revenue</div>
-                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Recorded Revenue</span>
+                  <span className="stat-icon-chip"><CreditCard size={16} /></span>
+                </div>
+                <div className="kpi-value" style={{ color: 'var(--accent)' }}>
                   ₹{Number(overview.kpis.totalRevenue).toLocaleString('en-IN')}
                 </div>
               </div>

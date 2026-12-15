@@ -646,27 +646,39 @@ export default function MemberPortal() {
                 gap: 14,
               }}
             >
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Current Streak</div>
-                <div className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Current Streak</span>
+                  <span className="stat-icon-chip"><Flame size={16} /></span>
+                </div>
+                <div className="kpi-value" style={{ color: 'var(--accent)' }}>
                   {streaks.currentStreak} days
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Longest Streak</div>
-                <div className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700, marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Longest Streak</span>
+                  <span className="stat-icon-chip"><Trophy size={16} /></span>
+                </div>
+                <div className="kpi-value">
                   {streaks.longestStreak} days
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Last 30 Days</div>
-                <div className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700, marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Last 30 Days</span>
+                  <span className="stat-icon-chip"><Calendar size={16} /></span>
+                </div>
+                <div className="kpi-value">
                   {streaks.last30Days} / 30
                 </div>
               </div>
-              <div className="panel" style={{ padding: 20 }}>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Check-Ins</div>
-                <div className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700, marginTop: 4 }}>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Total Check-Ins</span>
+                  <span className="stat-icon-chip"><CheckCircle2 size={16} /></span>
+                </div>
+                <div className="kpi-value">
                   {streaks.totalCheckIns}
                 </div>
               </div>
