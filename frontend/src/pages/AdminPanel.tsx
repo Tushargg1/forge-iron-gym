@@ -26,6 +26,7 @@ import {
   LogOut as ExitIcon,
   Bell,
   AlertTriangle,
+  HelpCircle,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -36,7 +37,7 @@ import TrainerManager from '../components/TrainerManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
-type AdminTab = 'overview' | 'members' | 'staff' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
+type AdminTab = 'overview' | 'members' | 'staff' | 'attendance' | 'classes' | 'fees' | 'queries' | 'complaints' | 'settings';
 
 export default function AdminPanel() {
   const [tab, setTab] = useState<AdminTab>('overview');
@@ -46,6 +47,8 @@ export default function AdminPanel() {
   const [attendance, setAttendance] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [queries, setQueries] = useState<any[]>([]);
+  const [queryReplies, setQueryReplies] = useState<Record<string, string>>({});
   const [complaints, setComplaints] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -129,13 +132,14 @@ export default function AdminPanel() {
 
   async function loadAll() {
     try {
-      const [ov, mem, stf, att, cls, pay, cmp] = await Promise.all([
+      const [ov, mem, stf, att, cls, pay, qry, cmp] = await Promise.all([
         apiFetch('/admin/overview'),
         apiFetch('/admin/members'),
         apiFetch('/admin/staff'),
         apiFetch('/admin/attendance'),
         apiFetch('/admin/classes'),
         apiFetch('/admin/payments'),
+        apiFetch('/admin/queries'),
         apiFetch('/admin/complaints'),
       ]);
       setOverview(ov);
@@ -144,6 +148,7 @@ export default function AdminPanel() {
       setAttendance(att.attendance || []);
       setClasses(cls.classes || []);
       setPayments(pay.payments || []);
+      setQueries(qry.queries || []);
       setComplaints(cmp.complaints || []);
       setSettingsForm(ov.settings);
       if (mem.members?.length && !attForm.userId) {
@@ -615,6 +620,7 @@ export default function AdminPanel() {
                   ['attendance', 'Attendance & QR', CheckSquare],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
+                  ['queries', 'In-App Queries', HelpCircle],
                   ['complaints', 'Anonymous Complaints', MessageSquareWarning],
                   ['settings', 'Gym Settings', Settings],
                 ] as const
@@ -1872,6 +1878,131 @@ export default function AdminPanel() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* IN-APP QUERIES FROM MEMBERS, TRAINERS & WORKERS */}
+        {tab === 'queries' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>In-App Member &amp; Staff Queries</h2>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                Reply directly in-app to questions from members, trainers, and workers without sharing personal numbers.
+              </p>
+            </div>
+
+            {queries.length === 0 ? (
+              <div className="panel" style={{ padding: 24, color: 'var(--text-secondary)' }}>
+                No in-app queries submitted yet.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {queries.map((q) => (
+                  <div key={q.id} className="panel" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <strong>{q.userName}</strong>
+                        <span className={`badge ${q.userRole === 'trainer' ? 'badge-accent' : q.userRole === 'worker' ? 'badge-ok' : 'badge-neutral'}`}>
+                          {q.userRole}
+                        </span>
+                        <span className="badge badge-neutral">{q.category}</span>
+                      </div>
+                      <span
+                        className={`badge ${
+                          q.status === 'resolved'
+                            ? 'badge-ok'
+                            : q.status === 'in_progress'
+                            ? 'badge-accent'
+                            : 'badge-warn'
+                        }`}
+                      >
+                        {q.status.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{q.subject}</div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {(q.messages || []).map((m: any) => (
+                        <div
+                          key={m.id}
+                          style={{
+                            padding: '8px 12px',
+                            borderRadius: 'var(--radius-sm)',
+                            backgroundColor: m.senderRole === 'admin' ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 2 }}>
+                            <strong>{m.senderRole === 'admin' ? `Admin (${m.senderName})` : m.senderName}</strong>
+                            <span className="mono tabular">{formatClockTime(m.createdAt)}</span>
+                          </div>
+                          <div style={{ fontSize: '0.88rem' }}>{m.text}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <input
+                        className="input"
+                        style={{ flex: '1 1 220px' }}
+                        value={queryReplies[q.id] || ''}
+                        onChange={(e) => setQueryReplies((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                        placeholder="Write in-app reply..."
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={async () => {
+                          const text = (queryReplies[q.id] || '').trim();
+                          if (!text) return;
+                          try {
+                            await apiFetch(`/admin/queries/${q.id}/reply`, {
+                              method: 'POST',
+                              body: JSON.stringify({ text }),
+                            });
+                            setQueryReplies((prev) => ({ ...prev, [q.id]: '' }));
+                            notify('ok', `Reply sent to ${q.userName}.`);
+                            await loadAll();
+                          } catch (err: any) {
+                            notify('err', err.message);
+                          }
+                        }}
+                      >
+                        <Send size={14} />
+                        Reply
+                      </button>
+                      {q.status !== 'resolved' && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={async () => {
+                            await apiFetch(`/admin/queries/${q.id}`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'resolved' }),
+                            });
+                            await loadAll();
+                          }}
+                        >
+                          Resolve
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={async () => {
+                          await apiFetch(`/admin/queries/${q.id}`, { method: 'DELETE' });
+                          await loadAll();
+                        }}
+                        aria-label="Delete query"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

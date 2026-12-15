@@ -838,6 +838,60 @@ function createSeedData() {
     },
   ];
 
+  const trainerChats = [
+    {
+      id: 'tchat_1',
+      trainerId: 'usr_trainer_vikram',
+      memberId: 'usr_aarav',
+      senderId: 'usr_aarav',
+      senderRole: 'member',
+      senderName: 'Aarav Mehta',
+      text: 'Hi Coach, should I keep barbell squats at 5x5 this week or switch to tempo squats?',
+      createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+    },
+    {
+      id: 'tchat_2',
+      trainerId: 'usr_trainer_vikram',
+      memberId: 'usr_aarav',
+      senderId: 'usr_trainer_vikram',
+      senderRole: 'trainer',
+      senderName: 'Vikramaditya Singh (Coach)',
+      text: 'Stick with 5x5 at RPE 8 today, and add a 2-second pause on your last warm-up set. Ping me here once done!',
+      createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
+    },
+  ];
+
+  const adminQueries = [
+    {
+      id: 'qry_1',
+      userId: 'usr_aarav',
+      userRole: 'member',
+      category: 'Membership & Billing',
+      subject: 'Freeze option for 1 week travel next month',
+      status: 'in_progress',
+      messages: [
+        {
+          id: 'qmsg_1',
+          senderId: 'usr_aarav',
+          senderRole: 'member',
+          senderName: 'Aarav Mehta',
+          text: 'Hi Admin, I will be travelling for 7 days next month. Can my Quarterly Performance plan be paused?',
+          createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
+        },
+        {
+          id: 'qmsg_2',
+          senderId: 'usr_admin',
+          senderRole: 'admin',
+          senderName: 'Vikramaditya Singh',
+          text: 'Hi Aarav, yes! Quarterly plans include up to 10 freeze days. Reply here with your travel dates and we will schedule it.',
+          createdAt: new Date(Date.now() - 3600000 * 10).toISOString(),
+        },
+      ],
+      createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
+      updatedAt: new Date(Date.now() - 3600000 * 10).toISOString(),
+    },
+  ];
+
   return {
     users,
     attendance,
@@ -847,6 +901,8 @@ function createSeedData() {
     workoutLogs,
     complaints,
     trainerRatings,
+    trainerChats,
+    adminQueries,
     settings,
   };
 }
@@ -902,6 +958,12 @@ function loadDb() {
     if (!dbCache.complaints) dbCache.complaints = [];
     if (!dbCache.trainerRatings) {
       dbCache.trainerRatings = createSeedData().trainerRatings;
+    }
+    if (!dbCache.trainerChats) {
+      dbCache.trainerChats = createSeedData().trainerChats;
+    }
+    if (!dbCache.adminQueries) {
+      dbCache.adminQueries = createSeedData().adminQueries;
     }
     if (dbCache.settings && !dbCache.settings.calendarOverrides) {
       dbCache.settings.calendarOverrides = {};

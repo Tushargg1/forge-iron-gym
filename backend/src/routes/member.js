@@ -702,4 +702,213 @@ router.post('/complaints', (req, res) => {
   return res.status(201).json({ submitted: true, id: entry.id });
 });
 
+// PRIVATE IN-APP CHAT WITH TRAINER (NO PHONE / WHATSAPP SHARED)
+function buildCoachPeers(db) {
+  const trainerUsers = (db.users || []).filter((u) => u.role === 'trainer' && u.status === 'active');
+  const cards = db.settings?.trainers || [];
+  const peers = [];
+  const seen = new Set();
+
+  cards.forEach((c) => {
+    const first = String(c.name || '').split(' ')[0].toLowerCase();
+    const matchedUser = trainerUsers.find(
+      (u) => first && u.name.toLowerCase().includes(first)
+    );
+    const peerId = matchedUser ? matchedUser.id : c.id;
+    if (!seen.has(peerId)) {
+      seen.add(peerId);
+      peers.push({
+        id: peerId,
+        cardId: c.id,
+        name: c.name,
+        designation: c.designation || matchedUser?.designation || 'Coach',
+        photoUrl: c.photoUrl || '',
+      });
+    }
+  });
+
+  trainerUsers.forEach((u) => {
+    if (!seen.has(u.id)) {
+      seen.add(u.id);
+      peers.push({
+        id: u.id,
+        cardId: u.id,
+        name: u.name,
+        designation: u.designation || 'Trainer',
+        photoUrl: '',
+      });
+    }
+  });
+
+  return peers;
+}
+
+router.get('/trainer-chats', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const chats = db.trainerChats || [];
+  const coachPeers = buildCoachPeers(db);
+
+  if (user.role === 'trainer') {
+    const first = String(user.name || '').split(' ')[0].toLowerCase();
+    const myCard = (db.settings?.trainers || []).find(
+      (c) => first && String(c.name || '').toLowerCase().includes(first)
+    );
+    const myTrainerIds = new Set([user.id, ...(myCard ? [myCard.id] : [])]);
+
+    const memberPeers = (db.users || [])
+      .filter((u) => u.role === 'member' && u.status === 'active')
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        designation: m.goal || m.membershipPlan || 'Active Member',
+        photoUrl: '',
+      }));
+
+    const relevantMessages = chats
+      .filter((c) => myTrainerIds.has(c.trainerId))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+    return res.json({
+      peers: memberPeers,
+      messages: relevantMessages,
+    });
+  }
+
+  // Member view: list coaches (never exposing phone/email) and messages involving this member
+  const relevantMessages = chats
+    .filter((c) => c.memberId === user.id)
+    .map((m) => {
+      const matchedCoach = coachPeers.find(
+        (cp) => cp.id === m.trainerId || cp.cardId === m.trainerId
+      );
+      return {
+        ...m,
+        trainerId: matchedCoach ? matchedCoach.id : m.trainerId,
+      };
+    })
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  return res.json({
+    peers: coachPeers,
+    messages: relevantMessages,
+  });
+});
+
+router.post('/trainer-chats', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { peerId, text } = req.body || {};
+  const cleanText = String(text || '').trim();
+  if (!peerId || !cleanText) {
+    return res.status(400).json({ error: 'Recipient and message text are required' });
+  }
+  if (!Array.isArray(db.trainerChats)) db.trainerChats = [];
+
+  let trainerId = '';
+  let memberId = '';
+
+  if (user.role === 'trainer') {
+    trainerId = user.id;
+    memberId = String(peerId);
+  } else {
+    const coachPeers = buildCoachPeers(db);
+    const matchedCoach = coachPeers.find(
+      (cp) => cp.id === peerId || cp.cardId === peerId
+    );
+    trainerId = matchedCoach ? matchedCoach.id : String(peerId);
+    memberId = user.id;
+  }
+
+  const msg = {
+    id: id('tchat'),
+    trainerId,
+    memberId,
+    senderId: user.id,
+    senderRole: user.role,
+    senderName: user.name,
+    text: cleanText.slice(0, 1000),
+    createdAt: new Date().toISOString(),
+  };
+  db.trainerChats.push(msg);
+  saveDb(db);
+  return res.status(201).json({ message: msg });
+});
+
+// IN-APP ADMIN QUERY THREADS (MEMBERS, TRAINERS & WORKERS -> ADMIN)
+router.get('/queries', (req, res) => {
+  const db = loadDb();
+  const queries = (db.adminQueries || [])
+    .filter((q) => q.userId === req.user.id)
+    .sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+  return res.json({ queries });
+});
+
+router.post('/queries', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { category = 'General', subject, message } = req.body || {};
+  if (!subject || !message) {
+    return res.status(400).json({ error: 'Subject and query message are required' });
+  }
+  if (!Array.isArray(db.adminQueries)) db.adminQueries = [];
+
+  const nowIso = new Date().toISOString();
+  const query = {
+    id: id('qry'),
+    userId: user.id,
+    userRole: user.role,
+    category: String(category).trim() || 'General',
+    subject: String(subject).trim(),
+    status: 'open',
+    messages: [
+      {
+        id: id('qmsg'),
+        senderId: user.id,
+        senderRole: user.role,
+        senderName: user.name,
+        text: String(message).trim().slice(0, 1000),
+        createdAt: nowIso,
+      },
+    ],
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+  db.adminQueries.unshift(query);
+  saveDb(db);
+  return res.status(201).json({ query });
+});
+
+router.post('/queries/:id/reply', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  const query = (db.adminQueries || []).find(
+    (q) => q.id === req.params.id && q.userId === req.user.id
+  );
+  if (!query) return res.status(404).json({ error: 'Query not found' });
+
+  const cleanText = String(req.body?.text || '').trim();
+  if (!cleanText) return res.status(400).json({ error: 'Reply text is required' });
+
+  const nowIso = new Date().toISOString();
+  query.messages.push({
+    id: id('qmsg'),
+    senderId: user.id,
+    senderRole: user.role,
+    senderName: user.name,
+    text: cleanText.slice(0, 1000),
+    createdAt: nowIso,
+  });
+  if (query.status === 'resolved') query.status = 'open';
+  query.updatedAt = nowIso;
+  saveDb(db);
+  return res.json({ query });
+});
+
 module.exports = router;

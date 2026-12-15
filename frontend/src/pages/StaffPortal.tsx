@@ -16,14 +16,18 @@ import {
   ShieldCheck,
   Users,
   X,
+  MessageSquare,
+  HelpCircle,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import TrainerShowcase from '../components/TrainerShowcase';
+import TrainerChatPanel from '../components/TrainerChatPanel';
+import AdminQueryPanel from '../components/AdminQueryPanel';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
-type StaffTab = 'attendance' | 'floor' | 'classes' | 'club';
+type StaffTab = 'attendance' | 'floor' | 'classes' | 'chats' | 'queries' | 'club';
 
 export default function StaffPortal() {
   const [data, setData] = useState<any>(null);
@@ -231,6 +235,8 @@ export default function StaffPortal() {
                   ['attendance', 'QR Entry & Exit', QrCode],
                   ['floor', 'Today Floor Log', Users],
                   ['classes', 'Classes & Schedule', Calendar],
+                  ...(isTrainer ? ([['chats', 'Member Chats', MessageSquare]] as const) : []),
+                  ['queries', 'Admin Query', HelpCircle],
                   ['club', 'Facilities & Coaches', ShieldCheck],
                 ] as const
               ).map(([key, label, Icon]) => (
@@ -786,6 +792,12 @@ export default function StaffPortal() {
               </div>
             </div>
           )}
+
+          {tab === 'chats' && isTrainer && (
+            <TrainerChatPanel mode="trainer" currentUserId={user.id} />
+          )}
+
+          {tab === 'queries' && <AdminQueryPanel />}
 
           {tab === 'club' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>

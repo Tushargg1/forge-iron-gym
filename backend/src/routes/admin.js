@@ -919,6 +919,80 @@ router.delete('/complaints/:id', (req, res) => {
   return res.json({ deleted: req.params.id });
 });
 
+// IN-APP ADMIN QUERIES (FROM MEMBERS, TRAINERS & WORKERS)
+router.get('/queries', (req, res) => {
+  const db = loadDb();
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
+  const queries = (db.adminQueries || [])
+    .slice()
+    .sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))
+    .map((q) => {
+      const u = userMap.get(q.userId);
+      return {
+        ...q,
+        userName: u ? u.name : 'Unknown User',
+        userEmail: u ? u.email : '',
+        userRole: u ? u.role : q.userRole || 'member',
+        designation: u?.designation || '',
+      };
+    });
+  return res.json({ queries });
+});
+
+router.post('/queries/:id/reply', (req, res) => {
+  const db = loadDb();
+  const query = (db.adminQueries || []).find((q) => q.id === req.params.id);
+  if (!query) return res.status(404).json({ error: 'Query not found' });
+
+  const { text, status } = req.body || {};
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return res.status(400).json({ error: 'Reply text is required' });
+
+  const nowIso = new Date().toISOString();
+  query.messages.push({
+    id: id('qmsg'),
+    senderId: req.user.id,
+    senderRole: 'admin',
+    senderName: req.user.name || 'Gym Admin',
+    text: cleanText.slice(0, 1000),
+    createdAt: nowIso,
+  });
+  query.status = status || (query.status === 'open' ? 'in_progress' : query.status);
+  query.updatedAt = nowIso;
+
+  db.reminders.push({
+    id: id('rem'),
+    userId: query.userId,
+    type: 'announcement',
+    title: `Admin replied to your query: ${query.subject}`,
+    message: cleanText.slice(0, 180),
+    read: false,
+    createdAt: nowIso,
+  });
+
+  saveDb(db);
+  return res.json({ query });
+});
+
+router.patch('/queries/:id', (req, res) => {
+  const db = loadDb();
+  const query = (db.adminQueries || []).find((q) => q.id === req.params.id);
+  if (!query) return res.status(404).json({ error: 'Query not found' });
+  if (req.body?.status) query.status = String(req.body.status);
+  query.updatedAt = new Date().toISOString();
+  saveDb(db);
+  return res.json({ query });
+});
+
+router.delete('/queries/:id', (req, res) => {
+  const db = loadDb();
+  const idx = (db.adminQueries || []).findIndex((q) => q.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Query not found' });
+  db.adminQueries.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.id });
+});
+
 // GYM PHOTO GALLERY
 router.post('/gallery', (req, res) => {
   const db = loadDb();

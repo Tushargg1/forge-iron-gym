@@ -1,4 +1,4 @@
-import { Award, Clock, Star, UserCheck } from 'lucide-react';
+import { Award, Clock, MessageSquare, Star, UserCheck } from 'lucide-react';
 
 export interface TrainerMemberRatingSummary {
   averageRating: number | null;
@@ -30,6 +30,7 @@ interface TrainerShowcaseProps {
   trainers: TrainerProfile[];
   compact?: boolean;
   onRateTrainer?: (trainer: TrainerProfile) => void;
+  onChatTrainer?: (trainer: TrainerProfile) => void;
   myRatings?: Record<string, { rating: number; comment?: string }>;
 }
 
@@ -46,6 +47,7 @@ export default function TrainerShowcase({
   trainers,
   compact = false,
   onRateTrainer,
+  onChatTrainer,
   myRatings,
 }: TrainerShowcaseProps) {
   if (!trainers || trainers.length === 0) return null;
@@ -208,19 +210,32 @@ export default function TrainerShowcase({
               </p>
             )}
 
-            {onRateTrainer && (
-              <div style={{ marginTop: 'auto', paddingTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => onRateTrainer(trainer)}
-                  className="btn btn-secondary btn-sm"
-                  style={{ width: '100%' }}
-                >
-                  <Star size={13} color="var(--accent)" />
-                  {myRatings?.[trainer.id]
-                    ? `Your Anonymous Score: ${myRatings[trainer.id].rating}/5 ★ (Edit)`
-                    : 'Rate Coach Anonymously'}
-                </button>
+            {(onRateTrainer || onChatTrainer) && (
+              <div style={{ marginTop: 'auto', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {onChatTrainer && (
+                  <button
+                    type="button"
+                    onClick={() => onChatTrainer(trainer)}
+                    className="btn btn-primary btn-sm"
+                    style={{ width: '100%' }}
+                  >
+                    <MessageSquare size={13} />
+                    Chat In-App (Private)
+                  </button>
+                )}
+                {onRateTrainer && (
+                  <button
+                    type="button"
+                    onClick={() => onRateTrainer(trainer)}
+                    className="btn btn-secondary btn-sm"
+                    style={{ width: '100%' }}
+                  >
+                    <Star size={13} color="var(--accent)" />
+                    {myRatings?.[trainer.id]
+                      ? `Your Anonymous Score: ${myRatings[trainer.id].rating}/5 ★ (Edit)`
+                      : 'Rate Coach Anonymously'}
+                  </button>
+                )}
               </div>
             )}
           </div>

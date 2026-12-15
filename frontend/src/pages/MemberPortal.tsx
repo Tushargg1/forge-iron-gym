@@ -21,16 +21,30 @@ import {
   MessageCircle,
   MessageSquareWarning,
   Star,
+  MessageSquare,
+  HelpCircle,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 import TrainerShowcase from '../components/TrainerShowcase';
+import TrainerChatPanel from '../components/TrainerChatPanel';
+import AdminQueryPanel from '../components/AdminQueryPanel';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
-type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'complaints' | 'profile';
+type Tab =
+  | 'overview'
+  | 'workouts'
+  | 'history'
+  | 'leaderboard'
+  | 'classes'
+  | 'fees'
+  | 'chat'
+  | 'queries'
+  | 'complaints'
+  | 'profile';
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -69,6 +83,7 @@ export default function MemberPortal() {
   const [ratingStars, setRatingStars] = useState(5);
   const [ratingComment, setRatingComment] = useState('');
   const [savingRating, setSavingRating] = useState(false);
+  const [chatPeerId, setChatPeerId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -488,6 +503,8 @@ export default function MemberPortal() {
                   ['leaderboard', 'Leaderboard', Trophy],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
+                  ['chat', 'Trainer Chat', MessageSquare],
+                  ['queries', 'Admin Query', HelpCircle],
                   ['complaints', 'Anonymous Complaint Box', MessageSquareWarning],
                   ['profile', 'My Profile & Logs', User],
                 ] as const
@@ -1174,6 +1191,10 @@ export default function MemberPortal() {
                   trainers={dashboard.settings.trainers}
                   compact
                   myRatings={dashboard.myTrainerRatings}
+                  onChatTrainer={(tr) => {
+                    setChatPeerId(tr.id);
+                    setTab('chat');
+                  }}
                   onRateTrainer={
                     user.status === 'active'
                       ? (tr) => {
@@ -1727,6 +1748,18 @@ export default function MemberPortal() {
             </div>
           </div>
         )}
+
+        {/* TRAINER IN-APP CHAT TAB */}
+        {tab === 'chat' && (
+          <TrainerChatPanel
+            mode="member"
+            currentUserId={user.id}
+            initialPeerId={chatPeerId}
+          />
+        )}
+
+        {/* IN-APP ADMIN QUERY TAB */}
+        {tab === 'queries' && <AdminQueryPanel />}
 
         {/* ANONYMOUS COMPLAINT BOX TAB */}
         {tab === 'complaints' && (
