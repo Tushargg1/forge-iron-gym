@@ -32,7 +32,10 @@ export default function CheckInPage() {
       });
       setStreak(res.streaks.currentStreak);
       setStatus('done');
-      setMessage('QR verified and attendance marked for today!');
+      setMessage('QR verified and attendance marked! Redirecting to your Workout Plan...');
+      setTimeout(() => {
+        navigate('/portal?tab=workouts', { replace: true });
+      }, 900);
     } catch (err: any) {
       setStatus('error');
       setMessage(err.message || 'Check-in failed');

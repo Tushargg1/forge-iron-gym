@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Dumbbell,
   Flame,
@@ -40,7 +40,13 @@ function buildLast30Days(): string[] {
 }
 
 export default function MemberPortal() {
-  const [tab, setTab] = useState<Tab>('overview');
+  const [searchParams] = useSearchParams();
+  const initialTab = (searchParams.get('tab') as Tab) || 'overview';
+  const [tab, setTab] = useState<Tab>(
+    ['overview', 'workouts', 'leaderboard', 'classes', 'fees', 'profile'].includes(initialTab)
+      ? initialTab
+      : 'overview'
+  );
   const [dashboard, setDashboard] = useState<any>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
@@ -97,8 +103,9 @@ export default function MemberPortal() {
         body: JSON.stringify({ workoutType, note, qrCode }),
       });
       setNote('');
-      setFeedback({ type: 'ok', text: 'Gym QR verified! Daily attendance logged and streak updated.' });
+      setFeedback({ type: 'ok', text: 'Gym QR verified! Daily attendance logged — here is your Workout Plan for today.' });
       await loadAll();
+      setTab('workouts');
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message });
     } finally {
