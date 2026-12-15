@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch } from '../api';
-import ExerciseVisual from './ExerciseVisual';
+import ExerciseVisual, { getExerciseGuide } from './ExerciseVisual';
 
 const PLAN_OPTIONS = [
   'Push Pull Legs',
@@ -671,15 +671,12 @@ export default function WorkoutPlanner({
                       border: `1px solid ${done ? 'rgba(29, 122, 79, 0.35)' : 'var(--border-subtle)'}`,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 220 }}>
-                      <button
-                        type="button"
-                        onClick={() => setPreviewEx(ex)}
-                        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                        title="Click to enlarge form guide"
-                      >
-                        <ExerciseVisual exerciseId={ex.id} name={ex.name} size={64} />
-                      </button>
+                    <div
+                      onClick={() => setPreviewEx(ex)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 220, cursor: 'pointer' }}
+                      title="Click to see how to perform this exercise"
+                    >
+                      <ExerciseVisual exerciseId={ex.id} name={ex.name} size={64} />
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <strong style={{ fontSize: '0.95rem' }}>{ex.name}</strong>
@@ -693,7 +690,7 @@ export default function WorkoutPlanner({
                           </span>
                         </div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                          {ex.recommendedReason}
+                          {ex.recommendedReason} · <span style={{ color: 'var(--accent)' }}>Tap for form guide</span>
                         </div>
                       </div>
                     </div>
@@ -778,27 +775,50 @@ export default function WorkoutPlanner({
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
-              maxWidth: 380,
+              maxWidth: 460,
               padding: 24,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               gap: 14,
-              textAlign: 'center',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
               <span className="badge badge-neutral">{previewEx.muscleGroup}</span>
-              <button type="button" onClick={() => setPreviewEx(null)} className="btn btn-ghost btn-sm">
+              <button type="button" onClick={() => setPreviewEx(null)} className="btn btn-ghost btn-sm" aria-label="Close form guide">
                 <X size={16} />
               </button>
             </div>
-            <ExerciseVisual exerciseId={previewEx.id} name={previewEx.name} size={160} />
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{previewEx.name}</h3>
-            <div className="mono tabular" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              {previewEx.sets} sets × {previewEx.reps} · {previewEx.durationMin} min · ~{previewEx.calories} kcal
+            <ExerciseVisual exerciseId={previewEx.id} name={previewEx.name} size={168} />
+            <div style={{ textAlign: 'center' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }}>{previewEx.name}</h3>
+              <div className="mono tabular" style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                {previewEx.sets} sets × {previewEx.reps} · {previewEx.durationMin} min · ~{previewEx.calories} kcal
+              </div>
             </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{previewEx.recommendedReason}</p>
+            <div
+              style={{
+                width: '100%',
+                padding: 14,
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                textAlign: 'left',
+              }}
+            >
+              <strong style={{ fontSize: '0.9rem' }}>How to Perform</strong>
+              <ol style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                {getExerciseGuide(previewEx.id).steps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+              <div style={{ fontSize: '0.82rem', color: 'var(--accent)', paddingTop: 4, borderTop: '1px solid var(--border-subtle)' }}>
+                <strong>Breathing:</strong> {getExerciseGuide(previewEx.id).breathing}
+              </div>
+            </div>
           </div>
         </div>
       )}
