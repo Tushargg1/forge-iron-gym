@@ -1,0 +1,285 @@
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Dumbbell, ArrowLeft, ShieldCheck, UserCheck } from 'lucide-react';
+import { apiFetch, setAuth } from '../api';
+
+export default function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [membershipPlan, setMembershipPlan] = useState('Quarterly Performance');
+  const [goal, setGoal] = useState('Strength & Hypertrophy');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
+      const payload =
+        mode === 'login'
+          ? { email, password }
+          : { name, email, phone, password, membershipPlan, goal };
+
+      const res = await apiFetch<{ token: string; user: any }>(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setAuth(res.token, res.user);
+      navigate(res.user.role === 'admin' ? '/admin' : '/portal');
+    } catch (err: any) {
+      setError(err.message || 'Authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function quickLogin(demoEmail: string, demoPassword: string) {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ token: string; user: any }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: demoEmail, password: demoPassword }),
+      });
+      setAuth(res.token, res.user);
+      navigate(res.user.role === 'admin' ? '/admin' : '/portal');
+    } catch (err: any) {
+      setError(err.message || 'Quick login failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <Link to="/" className="brand-mark">
+            <span className="brand-icon">
+              <Dumbbell size={18} />
+            </span>
+            <span>FORGE &amp; IRON</span>
+          </Link>
+          <Link to="/" className="btn btn-ghost btn-sm">
+            <ArrowLeft size={15} />
+            Back to Club
+          </Link>
+        </div>
+      </header>
+
+      <main
+        className="container"
+        style={{
+          flex: 1,
+          display: 'grid',
+          placeItems: 'center',
+          padding: '40px 24px',
+        }}
+      >
+        <div
+          className="panel"
+          style={{
+            width: '100%',
+            maxWidth: 460,
+            padding: 30,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 22,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h1 style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+                {mode === 'login' ? 'Member & Admin Sign In' : 'Join Forge & Iron'}
+              </h1>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 4 }}>
+                {mode === 'login'
+                  ? 'Access your daily check-in, streaks, classes, and fee status.'
+                  : 'Create your member profile and start tracking attendance today.'}
+              </p>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 6,
+              padding: 4,
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--bg-canvas)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+              }}
+              className={`btn btn-sm ${mode === 'login' ? 'btn-primary' : 'btn-ghost'}`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError('');
+              }}
+              className={`btn btn-sm ${mode === 'register' ? 'btn-primary' : 'btn-ghost'}`}
+            >
+              New Member
+            </button>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              style={{
+                padding: '10px 12px',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--status-danger-soft)',
+                border: '1px solid rgba(225, 75, 75, 0.35)',
+                color: 'var(--status-danger)',
+                fontSize: '0.875rem',
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {mode === 'register' && (
+              <>
+                <label className="field">
+                  <span className="field-label">Full Name</span>
+                  <input
+                    className="input"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jordan Vance"
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Phone Number</span>
+                  <input
+                    className="input"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+1 (555) 000-1234"
+                  />
+                </label>
+              </>
+            )}
+
+            <label className="field">
+              <span className="field-label">Email Address</span>
+              <input
+                className="input"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@forgeiron.gym"
+              />
+            </label>
+
+            <label className="field">
+              <span className="field-label">Password</span>
+              <input
+                className="input"
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </label>
+
+            {mode === 'register' && (
+              <>
+                <label className="field">
+                  <span className="field-label">Membership Plan</span>
+                  <select
+                    className="select"
+                    value={membershipPlan}
+                    onChange={(e) => setMembershipPlan(e.target.value)}
+                  >
+                    <option value="Monthly Iron">Monthly Iron ($69 / 30 days)</option>
+                    <option value="Quarterly Performance">Quarterly Performance ($179 / 90 days)</option>
+                    <option value="Annual Elite">Annual Elite ($599 / 365 days)</option>
+                    <option value="Personal Coaching">Personal Coaching ($249 / 30 days)</option>
+                  </select>
+                </label>
+
+                <label className="field">
+                  <span className="field-label">Primary Training Goal</span>
+                  <input
+                    className="input"
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                    placeholder="Strength & Hypertrophy"
+                  />
+                </label>
+              </>
+            )}
+
+            <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: 6 }}>
+              {loading
+                ? 'Authenticating...'
+                : mode === 'login'
+                ? 'Sign In to Portal'
+                : 'Create Member Account'}
+            </button>
+          </form>
+
+          {/* Instant Demo Access */}
+          <div
+            style={{
+              paddingTop: 16,
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+              Instant Demo Access
+            </span>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={loading}
+                onClick={() => quickLogin('aarav@forgeiron.gym', 'member123')}
+              >
+                <UserCheck size={15} color="var(--status-ok)" />
+                Demo Member
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={loading}
+                onClick={() => quickLogin('admin@forgeiron.gym', 'admin123')}
+              >
+                <ShieldCheck size={15} color="var(--accent)" />
+                Demo Admin
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

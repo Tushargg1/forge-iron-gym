@@ -1,0 +1,445 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const { loadDb, saveDb, id } = require('../db');
+const { authenticate, requireAdmin } = require('../middleware/auth');
+const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
+
+const router = express.Router();
+
+router.use(authenticate, requireAdmin);
+
+function sanitizeUser(u) {
+  const { passwordHash, ...safe } = u;
+  return safe;
+}
+
+router.get('/overview', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const members = db.users.filter((u) => u.role === 'member');
+  const activeMembers = members.filter((u) => u.status === 'active');
+  const checkedInToday = db.attendance.filter((a) => a.date === today);
+
+  let overdueCount = 0;
+  let dueSoonCount = 0;
+  for (const m of activeMembers) {
+    const f = getFeeStatus(m.feeDueDate, today);
+    if (f.status === 'overdue') overdueCount += 1;
+    else if (f.status === 'due_soon') dueSoonCount += 1;
+  }
+
+  const totalRevenue = db.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  // 7-day attendance trend
+  const last7Days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(today, -i);
+    const count = db.attendance.filter((a) => a.date === d).length;
+    last7Days.push({ date: d, count });
+  }
+
+  return res.json({
+    kpis: {
+      totalMembers: members.length,
+      activeMembers: activeMembers.length,
+      checkedInToday: checkedInToday.length,
+      overdueCount,
+      dueSoonCount,
+      totalClasses: db.classes.length,
+      totalRevenue,
+    },
+    last7Days,
+    settings: db.settings,
+  });
+});
+
+// MEMBERS CRUD
+router.get('/members', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const members = db.users
+    .filter((u) => u.role === 'member')
+    .map((u) => {
+      const dates = db.attendance.filter((a) => a.userId === u.id).map((a) => a.date);
+      const streaks = computeStreaks(dates, today);
+      const feeInfo = getFeeStatus(u.feeDueDate, today);
+      return {
+        ...sanitizeUser(u),
+        streaks,
+        feeInfo,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return res.json({ members });
+});
+
+router.post('/members', (req, res) => {
+  const { name, email, phone, password, membershipPlan, goal, feeDueDate } = req.body || {};
+  if (!name || !email) {
+    return res.status(400).json({ error: 'Name and email are required' });
+  }
+
+  const db = loadDb();
+  const cleanEmail = String(email).trim().toLowerCase();
+  if (db.users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+    return res.status(409).json({ error: 'Email already exists' });
+  }
+
+  const plan = db.settings.plans.find((p) => p.name === membershipPlan) || db.settings.plans[0];
+  const today = toDateStr(new Date());
+  const colors = ['#E85D26', '#2E9E6B', '#3B82F6', '#D97706', '#8B5CF6', '#14B8A6'];
+
+  const newMember = {
+    id: id('usr'),
+    name: String(name).trim(),
+    email: cleanEmail,
+    phone: String(phone || '').trim(),
+    passwordHash: bcrypt.hashSync(String(password || 'member123'), 10),
+    role: 'member',
+    membershipPlan: plan.name,
+    feeAmount: plan.price,
+    lastPaidDate: today,
+    feeDueDate: feeDueDate || addDays(today, plan.durationDays),
+    status: 'active',
+    avatarColor: colors[db.users.length % colors.length],
+    joinedAt: today,
+    goal: String(goal || 'General Strength').trim(),
+  };
+
+  db.users.push(newMember);
+  saveDb(db);
+  return res.status(201).json({ member: sanitizeUser(newMember) });
+});
+
+router.patch('/members/:id', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const { name, phone, membershipPlan, feeAmount, feeDueDate, status, goal, password } =
+    req.body || {};
+
+  if (name !== undefined) user.name = String(name).trim();
+  if (phone !== undefined) user.phone = String(phone).trim();
+  if (membershipPlan !== undefined) {
+    user.membershipPlan = String(membershipPlan);
+    const matchedPlan = db.settings.plans.find((p) => p.name === membershipPlan);
+    if (matchedPlan && feeAmount === undefined) {
+      user.feeAmount = matchedPlan.price;
+    }
+  }
+  if (feeAmount !== undefined) user.feeAmount = Number(feeAmount);
+  if (feeDueDate !== undefined) user.feeDueDate = String(feeDueDate);
+  if (status !== undefined) user.status = String(status);
+  if (goal !== undefined) user.goal = String(goal).trim();
+  if (password && String(password).length >= 6) {
+    user.passwordHash = bcrypt.hashSync(String(password), 10);
+  }
+
+  saveDb(db);
+  return res.json({ member: sanitizeUser(user) });
+});
+
+router.delete('/members/:id', (req, res) => {
+  const db = loadDb();
+  const idx = db.users.findIndex((u) => u.id === req.params.id && u.role !== 'admin');
+  if (idx === -1) return res.status(404).json({ error: 'Member not found' });
+
+  const removed = db.users.splice(idx, 1)[0];
+  db.attendance = db.attendance.filter((a) => a.userId !== removed.id);
+  db.reminders = db.reminders.filter((r) => r.userId !== removed.id);
+  db.classes.forEach((c) => {
+    c.enrolledUserIds = c.enrolledUserIds.filter((uid) => uid !== removed.id);
+  });
+  saveDb(db);
+  return res.json({ deleted: removed.id });
+});
+
+// ATTENDANCE MANAGEMENT
+router.get('/attendance', (req, res) => {
+  const db = loadDb();
+  const { date, userId } = req.query;
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
+
+  let list = db.attendance.slice();
+  if (date) list = list.filter((a) => a.date === date);
+  if (userId) list = list.filter((a) => a.userId === userId);
+
+  list.sort((a, b) => b.date.localeCompare(a.date) || b.checkInTime.localeCompare(a.checkInTime));
+
+  const enriched = list.map((a) => {
+    const u = userMap.get(a.userId);
+    return {
+      ...a,
+      memberName: u ? u.name : 'Unknown',
+      memberEmail: u ? u.email : '',
+      avatarColor: u ? u.avatarColor : '#666',
+    };
+  });
+
+  return res.json({ attendance: enriched });
+});
+
+router.post('/attendance', (req, res) => {
+  const db = loadDb();
+  const { userId, date = toDateStr(new Date()), workoutType = 'Open Gym', note = '' } =
+    req.body || {};
+
+  if (!userId) return res.status(400).json({ error: 'userId is required' });
+  const user = db.users.find((u) => u.id === userId);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const existing = db.attendance.find((a) => a.userId === userId && a.date === date);
+  if (existing) {
+    return res.status(409).json({ error: `${user.name} already checked in on ${date}` });
+  }
+
+  const record = {
+    id: id('att'),
+    userId,
+    date,
+    checkInTime: new Date().toISOString(),
+    workoutType,
+    note,
+    markedBy: 'admin',
+  };
+
+  db.attendance.push(record);
+  saveDb(db);
+  return res.status(201).json({ record });
+});
+
+router.delete('/attendance/:id', (req, res) => {
+  const db = loadDb();
+  const idx = db.attendance.findIndex((a) => a.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Attendance record not found' });
+  db.attendance.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.id });
+});
+
+// CLASSES & EVENTS CRUD
+router.get('/classes', (req, res) => {
+  const db = loadDb();
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
+  const classes = db.classes.map((c) => ({
+    ...c,
+    enrolledCount: c.enrolledUserIds.length,
+    enrolledMembers: c.enrolledUserIds
+      .map((uid) => userMap.get(uid))
+      .filter(Boolean)
+      .map((u) => ({ id: u.id, name: u.name, email: u.email })),
+  }));
+  return res.json({ classes });
+});
+
+router.post('/classes', (req, res) => {
+  const {
+    title,
+    category = 'Class',
+    trainer,
+    dayOfWeek = 'Monday',
+    date = '',
+    startTime = '07:00',
+    endTime = '08:00',
+    location = 'Main Floor',
+    capacity = 20,
+    description = '',
+  } = req.body || {};
+
+  if (!title || !trainer) {
+    return res.status(400).json({ error: 'Title and trainer are required' });
+  }
+
+  const db = loadDb();
+  const newClass = {
+    id: id(category === 'Class' ? 'cls' : 'evt'),
+    title: String(title).trim(),
+    category,
+    trainer: String(trainer).trim(),
+    dayOfWeek,
+    date,
+    startTime,
+    endTime,
+    location: String(location).trim(),
+    capacity: Number(capacity) || 20,
+    description: String(description).trim(),
+    enrolledUserIds: [],
+  };
+
+  db.classes.push(newClass);
+  saveDb(db);
+  return res.status(201).json({ classItem: newClass });
+});
+
+router.patch('/classes/:id', (req, res) => {
+  const db = loadDb();
+  const cls = db.classes.find((c) => c.id === req.params.id);
+  if (!cls) return res.status(404).json({ error: 'Class not found' });
+
+  const fields = [
+    'title',
+    'category',
+    'trainer',
+    'dayOfWeek',
+    'date',
+    'startTime',
+    'endTime',
+    'location',
+    'description',
+  ];
+  for (const f of fields) {
+    if (req.body[f] !== undefined) cls[f] = req.body[f];
+  }
+  if (req.body.capacity !== undefined) cls.capacity = Number(req.body.capacity);
+
+  saveDb(db);
+  return res.json({ classItem: cls });
+});
+
+router.delete('/classes/:id', (req, res) => {
+  const db = loadDb();
+  const idx = db.classes.findIndex((c) => c.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Class not found' });
+  db.classes.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.id });
+});
+
+// PAYMENTS & FEE REMINDERS
+router.get('/payments', (req, res) => {
+  const db = loadDb();
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
+  const payments = db.payments
+    .slice()
+    .sort((a, b) => b.paidDate.localeCompare(a.paidDate))
+    .map((p) => {
+      const u = userMap.get(p.userId);
+      return {
+        ...p,
+        memberName: u ? u.name : 'Unknown',
+        memberEmail: u ? u.email : '',
+      };
+    });
+  return res.json({ payments });
+});
+
+router.post('/payments', (req, res) => {
+  const db = loadDb();
+  const { userId, amount, plan, method = 'Card', note = '', extendDays } = req.body || {};
+  const user = db.users.find((u) => u.id === userId);
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+
+  const today = toDateStr(new Date());
+  const selectedPlan =
+    db.settings.plans.find((p) => p.name === (plan || user.membershipPlan)) ||
+    db.settings.plans[0];
+  const daysToAdd = Number(extendDays || selectedPlan.durationDays || 30);
+
+  // If current due date is in the future, extend from due date; if overdue, extend from today
+  const baseDate = user.feeDueDate && user.feeDueDate > today ? user.feeDueDate : today;
+  const nextDueDate = addDays(baseDate, daysToAdd);
+
+  user.membershipPlan = selectedPlan.name;
+  user.feeAmount = Number(amount ?? selectedPlan.price);
+  user.lastPaidDate = today;
+  user.feeDueDate = nextDueDate;
+
+  const payment = {
+    id: id('pay'),
+    userId: user.id,
+    amount: user.feeAmount,
+    plan: user.membershipPlan,
+    paidDate: today,
+    nextDueDate,
+    method,
+    note: String(note || 'Membership fee renewal').trim(),
+    recordedBy: req.user.name,
+  };
+
+  db.payments.push(payment);
+
+  // Mark old fee reminders for this user as read
+  db.reminders.forEach((r) => {
+    if (r.userId === user.id && (r.type === 'fee_due' || r.type === 'fee_overdue')) {
+      r.read = true;
+    }
+  });
+
+  saveDb(db);
+  return res.status(201).json({ payment, member: sanitizeUser(user) });
+});
+
+router.post('/reminders', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const { target = 'due_and_overdue', userId, title, message } = req.body || {};
+
+  let recipients = [];
+  if (userId) {
+    const u = db.users.find((m) => m.id === userId);
+    if (u) recipients = [u];
+  } else if (target === 'all') {
+    recipients = db.users.filter((m) => m.role === 'member' && m.status === 'active');
+  } else {
+    recipients = db.users.filter((m) => {
+      if (m.role !== 'member' || m.status !== 'active') return false;
+      const f = getFeeStatus(m.feeDueDate, today);
+      return f.status === 'overdue' || f.status === 'due_soon';
+    });
+  }
+
+  const created = [];
+  for (const u of recipients) {
+    const f = getFeeStatus(u.feeDueDate, today);
+    const remType =
+      f.status === 'overdue'
+        ? 'fee_overdue'
+        : f.status === 'due_soon'
+        ? 'fee_due'
+        : 'announcement';
+
+    const remTitle =
+      title ||
+      (f.status === 'overdue'
+        ? 'Action Required: Membership Fee Overdue'
+        : f.status === 'due_soon'
+        ? `Fee Due in ${f.daysUntilDue} Days`
+        : 'Gym Administration Notice');
+
+    const remMessage =
+      message ||
+      `Hi ${u.name}, your ${u.membershipPlan} fee ($${u.feeAmount}) due date is ${u.feeDueDate}. Please renew to keep uninterrupted access.`;
+
+    const rem = {
+      id: id('rem'),
+      userId: u.id,
+      type: remType,
+      title: remTitle,
+      message: remMessage,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    db.reminders.push(rem);
+    created.push(rem);
+  }
+
+  saveDb(db);
+  return res.status(201).json({ sentCount: created.length, reminders: created });
+});
+
+// SETTINGS
+router.patch('/settings', (req, res) => {
+  const db = loadDb();
+  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'plans'];
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      db.settings[key] = req.body[key];
+    }
+  }
+  saveDb(db);
+  return res.json({ settings: db.settings });
+});
+
+module.exports = router;

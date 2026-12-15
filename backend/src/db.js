@@ -1,0 +1,451 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const { toDateStr, addDays } = require('./utils/streaks');
+
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const DB_FILE = path.join(DATA_DIR, 'gym-db.json');
+
+function id(prefix = 'id') {
+  return `${prefix}_${crypto.randomBytes(5).toString('hex')}`;
+}
+
+function createSeedData() {
+  const today = toDateStr(new Date());
+  const adminPass = bcrypt.hashSync('admin123', 10);
+  const memberPass = bcrypt.hashSync('member123', 10);
+
+  const plans = [
+    {
+      name: 'Monthly Iron',
+      price: 69,
+      durationDays: 30,
+      perks: ['24/7 Floor Access', 'Daily Attendance & Streaks', 'Open Turf & Conditioning'],
+    },
+    {
+      name: 'Quarterly Performance',
+      price: 179,
+      durationDays: 90,
+      perks: ['All Monthly Iron Perks', 'Unlimited Group Classes', 'Monthly InBody Scan'],
+    },
+    {
+      name: 'Annual Elite',
+      price: 599,
+      durationDays: 365,
+      perks: ['All Quarterly Perks', 'Priority Event Access', '2 Guest Passes / Month'],
+    },
+    {
+      name: 'Personal Coaching',
+      price: 249,
+      durationDays: 30,
+      perks: ['4x 1-on-1 Sessions', 'Custom Programming', 'Unlimited Classes & Recovery'],
+    },
+  ];
+
+  const users = [
+    {
+      id: 'usr_admin',
+      name: 'Marcus Vance',
+      email: 'admin@forgeiron.gym',
+      phone: '+1 (555) 201-8800',
+      passwordHash: adminPass,
+      role: 'admin',
+      membershipPlan: 'Annual Elite',
+      feeAmount: 0,
+      lastPaidDate: addDays(today, -30),
+      feeDueDate: addDays(today, 335),
+      status: 'active',
+      avatarColor: '#E85D26',
+      joinedAt: addDays(today, -420),
+      goal: 'Head Coach & Director',
+    },
+    {
+      id: 'usr_aarav',
+      name: 'Aarav Mehta',
+      email: 'aarav@forgeiron.gym',
+      phone: '+1 (555) 310-4412',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Quarterly Performance',
+      feeAmount: 179,
+      lastPaidDate: addDays(today, -86),
+      feeDueDate: addDays(today, 4), // Due soon!
+      status: 'active',
+      avatarColor: '#E85D26',
+      joinedAt: addDays(today, -180),
+      goal: 'Strength & Hypertrophy',
+    },
+    {
+      id: 'usr_elena',
+      name: 'Elena Rostova',
+      email: 'elena@forgeiron.gym',
+      phone: '+1 (555) 482-1903',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Annual Elite',
+      feeAmount: 599,
+      lastPaidDate: addDays(today, -120),
+      feeDueDate: addDays(today, 245),
+      status: 'active',
+      avatarColor: '#2E9E6B',
+      joinedAt: addDays(today, -240),
+      goal: 'Olympic Lifting',
+    },
+    {
+      id: 'usr_devon',
+      name: 'Devon Brooks',
+      email: 'devon@forgeiron.gym',
+      phone: '+1 (555) 609-7721',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Monthly Iron',
+      feeAmount: 69,
+      lastPaidDate: addDays(today, -34),
+      feeDueDate: addDays(today, -4), // Overdue!
+      status: 'active',
+      avatarColor: '#D97706',
+      joinedAt: addDays(today, -95),
+      goal: 'Athletic Conditioning',
+    },
+    {
+      id: 'usr_priya',
+      name: 'Priya Nair',
+      email: 'priya@forgeiron.gym',
+      phone: '+1 (555) 774-3309',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Personal Coaching',
+      feeAmount: 249,
+      lastPaidDate: addDays(today, -12),
+      feeDueDate: addDays(today, 18),
+      status: 'active',
+      avatarColor: '#3B82F6',
+      joinedAt: addDays(today, -150),
+      goal: 'Powerlifting Total',
+    },
+    {
+      id: 'usr_lucas',
+      name: 'Lucas Meyer',
+      email: 'lucas@forgeiron.gym',
+      phone: '+1 (555) 819-5504',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Monthly Iron',
+      feeAmount: 69,
+      lastPaidDate: addDays(today, -28),
+      feeDueDate: addDays(today, 2), // Due soon!
+      status: 'active',
+      avatarColor: '#8B5CF6',
+      joinedAt: addDays(today, -60),
+      goal: 'Endurance & Mobility',
+    },
+    {
+      id: 'usr_maya',
+      name: 'Maya Chen',
+      email: 'maya@forgeiron.gym',
+      phone: '+1 (555) 902-1140',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Annual Elite',
+      feeAmount: 599,
+      lastPaidDate: addDays(today, -45),
+      feeDueDate: addDays(today, 320),
+      status: 'active',
+      avatarColor: '#EC4899',
+      joinedAt: addDays(today, -300),
+      goal: 'Functional Fitness',
+    },
+    {
+      id: 'usr_omar',
+      name: 'Omar Farooq',
+      email: 'omar@forgeiron.gym',
+      phone: '+1 (555) 338-9087',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Quarterly Performance',
+      feeAmount: 179,
+      lastPaidDate: addDays(today, -95),
+      feeDueDate: addDays(today, -5), // Overdue!
+      status: 'active',
+      avatarColor: '#14B8A6',
+      joinedAt: addDays(today, -110),
+      goal: 'Body Recomposition',
+    },
+  ];
+
+  // Build realistic attendance streaks
+  const attendance = [];
+  const addStreakDays = (userId, consecutiveDays, workoutTypes, includeToday = true) => {
+    const startOffset = includeToday ? 0 : 1;
+    for (let i = startOffset; i < consecutiveDays + startOffset; i++) {
+      const d = addDays(today, -i);
+      attendance.push({
+        id: id('att'),
+        userId,
+        date: d,
+        checkInTime: `${d}T06:${String(15 + (i % 40)).padStart(2, '0')}:00.000Z`,
+        workoutType: workoutTypes[i % workoutTypes.length],
+        note: i === 0 ? 'Morning session logged' : '',
+        markedBy: 'self',
+      });
+    }
+  };
+
+  // Elena leads with 19-day streak
+  addStreakDays('usr_elena', 19, ['Olympic Lifting', 'Strength', 'Mobility'], true);
+  // Maya has 14-day streak
+  addStreakDays('usr_maya', 14, ['HIIT', 'Functional', 'Conditioning'], true);
+  // Aarav has 11-day streak (not yet checked in today so he can test clicking Check-In!)
+  addStreakDays('usr_aarav', 11, ['Strength', 'Hypertrophy', 'Conditioning'], false);
+  // Priya has 8-day streak
+  addStreakDays('usr_priya', 8, ['Powerlifting', 'Strength', 'Mobility'], true);
+  // Lucas has 5-day streak
+  addStreakDays('usr_lucas', 5, ['Cardio', 'Mobility', 'Open Gym'], false);
+  // Devon has 3-day streak
+  addStreakDays('usr_devon', 3, ['HIIT', 'Boxing', 'Open Gym'], true);
+  // Omar has 2-day streak
+  addStreakDays('usr_omar', 2, ['Strength', 'Cardio'], false);
+
+  const classes = [
+    {
+      id: 'cls_1',
+      title: 'Iron Foundations & Barbell Technique',
+      category: 'Class',
+      trainer: 'Marcus Vance',
+      dayOfWeek: 'Monday',
+      date: '',
+      startTime: '06:30',
+      endTime: '07:30',
+      location: 'Main Lifting Platform',
+      capacity: 16,
+      description: 'Compound barbell mechanics focusing on squat, press, and deadlift bracing.',
+      enrolledUserIds: ['usr_aarav', 'usr_elena', 'usr_priya'],
+    },
+    {
+      id: 'cls_2',
+      title: 'Metabolic Engine HIIT',
+      category: 'Class',
+      trainer: 'Sora Takahashi',
+      dayOfWeek: 'Tuesday',
+      date: '',
+      startTime: '18:00',
+      endTime: '18:50',
+      location: 'Turf Conditioning Zone',
+      capacity: 20,
+      description: 'High-output sleds, rowers, ski-ergs, and kettlebell intervals.',
+      enrolledUserIds: ['usr_maya', 'usr_devon', 'usr_lucas'],
+    },
+    {
+      id: 'cls_3',
+      title: 'Olympic Snatch & Clean Clinic',
+      category: 'Class',
+      trainer: 'Elena Rostova',
+      dayOfWeek: 'Wednesday',
+      date: '',
+      startTime: '07:00',
+      endTime: '08:15',
+      location: 'Platform Bay B',
+      capacity: 12,
+      description: 'Technical speed under the bar, pulling mechanics, and overhead stability.',
+      enrolledUserIds: ['usr_elena', 'usr_priya'],
+    },
+    {
+      id: 'cls_4',
+      title: 'Boxing & Footwork Conditioning',
+      category: 'Class',
+      trainer: 'Dante Morales',
+      dayOfWeek: 'Thursday',
+      date: '',
+      startTime: '19:00',
+      endTime: '20:00',
+      location: 'Combat Studio',
+      capacity: 18,
+      description: 'Heavy bag combinations, defensive footwork, and rotational core power.',
+      enrolledUserIds: ['usr_devon', 'usr_aarav', 'usr_omar'],
+    },
+    {
+      id: 'cls_5',
+      title: 'Athletic Mobility & Breathwork',
+      category: 'Class',
+      trainer: 'Nadia Lindqvist',
+      dayOfWeek: 'Friday',
+      date: '',
+      startTime: '17:30',
+      endTime: '18:30',
+      location: 'Recovery Loft',
+      capacity: 22,
+      description: 'End-range joint control, thoracic decompression, and parasympathetic recovery.',
+      enrolledUserIds: ['usr_lucas', 'usr_maya'],
+    },
+    {
+      id: 'evt_1',
+      title: 'Winter Strength Classic — Internal Meet',
+      category: 'Event',
+      trainer: 'Marcus Vance',
+      dayOfWeek: 'Saturday',
+      date: addDays(today, 5),
+      startTime: '09:00',
+      endTime: '13:00',
+      location: 'Main Floor',
+      capacity: 40,
+      description: 'Friendly three-lift showcase with calibrated plates, judges, and leaderboard points.',
+      enrolledUserIds: ['usr_elena', 'usr_priya', 'usr_aarav', 'usr_maya'],
+    },
+    {
+      id: 'evt_2',
+      title: 'Performance Nutrition & Recovery Workshop',
+      category: 'Workshop',
+      trainer: 'Dr. Nina Patel',
+      dayOfWeek: 'Sunday',
+      date: addDays(today, 9),
+      startTime: '11:00',
+      endTime: '12:30',
+      location: 'Lounge & Mezzanine',
+      capacity: 30,
+      description: 'Practical protein timing, hydration electrolytes, and sleep protocols for lifters.',
+      enrolledUserIds: ['usr_aarav', 'usr_lucas'],
+    },
+  ];
+
+  const payments = [
+    {
+      id: 'pay_1',
+      userId: 'usr_aarav',
+      amount: 179,
+      plan: 'Quarterly Performance',
+      paidDate: addDays(today, -86),
+      nextDueDate: addDays(today, 4),
+      method: 'Card',
+      note: 'Q3 renewal',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_2',
+      userId: 'usr_elena',
+      amount: 599,
+      plan: 'Annual Elite',
+      paidDate: addDays(today, -120),
+      nextDueDate: addDays(today, 245),
+      method: 'Bank Transfer',
+      note: 'Annual upfront',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_3',
+      userId: 'usr_priya',
+      amount: 249,
+      plan: 'Personal Coaching',
+      paidDate: addDays(today, -12),
+      nextDueDate: addDays(today, 18),
+      method: 'UPI',
+      note: 'Monthly coaching cycle',
+      recordedBy: 'Marcus Vance',
+    },
+  ];
+
+  const reminders = [
+    {
+      id: 'rem_1',
+      userId: 'usr_aarav',
+      type: 'fee_due',
+      title: 'Membership Fee Due in 4 Days',
+      message: `Your Quarterly Performance plan ($179) is due on ${addDays(today, 4)}. Renew at the front desk or contact admin.`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'rem_2',
+      userId: 'usr_devon',
+      type: 'fee_overdue',
+      title: 'Membership Fee Overdue',
+      message: `Your Monthly Iron plan ($69) was due on ${addDays(today, -4)}. Please settle your balance to keep uninterrupted floor access.`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'rem_3',
+      userId: 'usr_lucas',
+      type: 'fee_due',
+      title: 'Membership Fee Due in 2 Days',
+      message: `Your Monthly Iron plan ($69) is due on ${addDays(today, 2)}.`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'rem_4',
+      userId: 'usr_omar',
+      type: 'fee_overdue',
+      title: 'Membership Fee Overdue',
+      message: `Your Quarterly Performance plan ($179) was due on ${addDays(today, -5)}.`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    },
+  ];
+
+  const settings = {
+    gymName: 'FORGE & IRON',
+    subtitle: 'Athletic Club & Strength Foundry',
+    openHours: 'Mon–Sat 5:00 AM – 11:00 PM · Sun 6:00 AM – 9:00 PM',
+    address: '420 Foundry District, Suite 100',
+    contactEmail: 'desk@forgeiron.gym',
+    contactPhone: '+1 (555) 201-8800',
+    announcement: `Winter Strength Classic is scheduled for ${addDays(today, 5)} at 09:00 AM. Reserve your platform slot in Classes & Events.`,
+    plans,
+  };
+
+  return {
+    users,
+    attendance,
+    classes,
+    payments,
+    reminders,
+    settings,
+  };
+}
+
+let dbCache = null;
+
+function loadDb() {
+  if (dbCache) return dbCache;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(DB_FILE)) {
+    dbCache = createSeedData();
+    saveDb(dbCache);
+    return dbCache;
+  }
+  try {
+    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    dbCache = JSON.parse(raw);
+    return dbCache;
+  } catch (err) {
+    dbCache = createSeedData();
+    saveDb(dbCache);
+    return dbCache;
+  }
+}
+
+function saveDb(data = dbCache) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  const tmpFile = `${DB_FILE}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpFile, DB_FILE);
+  dbCache = data;
+}
+
+function resetDb() {
+  dbCache = createSeedData();
+  saveDb(dbCache);
+  return dbCache;
+}
+
+module.exports = {
+  id,
+  loadDb,
+  saveDb,
+  resetDb,
+};

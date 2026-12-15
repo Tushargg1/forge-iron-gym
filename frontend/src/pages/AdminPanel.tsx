@@ -1,0 +1,1150 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Dumbbell,
+  LayoutDashboard,
+  Users,
+  CheckSquare,
+  Calendar,
+  CreditCard,
+  Settings,
+  LogOut,
+  Plus,
+  Trash2,
+  Send,
+  CheckCircle2,
+  X,
+  Edit3,
+} from 'lucide-react';
+import { apiFetch, clearAuth, getStoredUser } from '../api';
+
+type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'settings';
+
+export default function AdminPanel() {
+  const [tab, setTab] = useState<AdminTab>('overview');
+  const [overview, setOverview] = useState<any>(null);
+  const [members, setMembers] = useState<any[]>([]);
+  const [attendance, setAttendance] = useState<any[]>([]);
+  const [classes, setClasses] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Filters & Forms
+  const [memberSearch, setMemberSearch] = useState('');
+  const [attDateFilter, setAttDateFilter] = useState('');
+  const [showAddMember, setShowAddMember] = useState(false);
+  const [newMember, setNewMember] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: 'member123',
+    membershipPlan: 'Monthly Iron',
+    goal: 'General Strength',
+  });
+
+  const [editingMember, setEditingMember] = useState<any>(null);
+  const [attForm, setAttForm] = useState({
+    userId: '',
+    date: new Date().toISOString().slice(0, 10),
+    workoutType: 'Strength',
+    note: '',
+  });
+
+  const [showAddClass, setShowAddClass] = useState(false);
+  const [classForm, setClassForm] = useState({
+    title: '',
+    category: 'Class',
+    trainer: '',
+    dayOfWeek: 'Monday',
+    date: '',
+    startTime: '07:00',
+    endTime: '08:00',
+    location: 'Main Floor',
+    capacity: 20,
+    description: '',
+  });
+
+  const [settingsForm, setSettingsForm] = useState<any>(null);
+  const navigate = useNavigate();
+  const currentUser = getStoredUser();
+
+  async function loadAll() {
+    try {
+      const [ov, mem, att, cls, pay] = await Promise.all([
+        apiFetch('/admin/overview'),
+        apiFetch('/admin/members'),
+        apiFetch('/admin/attendance'),
+        apiFetch('/admin/classes'),
+        apiFetch('/admin/payments'),
+      ]);
+      setOverview(ov);
+      setMembers(mem.members || []);
+      setAttendance(att.attendance || []);
+      setClasses(cls.classes || []);
+      setPayments(pay.payments || []);
+      setSettingsForm(ov.settings);
+      if (mem.members?.length && !attForm.userId) {
+        setAttForm((prev) => ({ ...prev, userId: mem.members[0].id }));
+      }
+    } catch (err: any) {
+      if (err.message.toLowerCase().includes('auth') || err.message.toLowerCase().includes('admin')) {
+        clearAuth();
+        navigate('/login');
+      } else {
+        setToast({ type: 'err', text: err.message });
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  function notify(type: 'ok' | 'err', text: string) {
+    setToast({ type, text });
+  }
+
+  async function handleAddMember(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/members', {
+        method: 'POST',
+        body: JSON.stringify(newMember),
+      });
+      setShowAddMember(false);
+      setNewMember({
+        name: '',
+        email: '',
+        phone: '',
+        password: 'member123',
+        membershipPlan: 'Monthly Iron',
+        goal: 'General Strength',
+      });
+      notify('ok', 'Member created successfully.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleSaveMemberEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingMember) return;
+    try {
+      await apiFetch(`/admin/members/${editingMember.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editingMember.name,
+          phone: editingMember.phone,
+          membershipPlan: editingMember.membershipPlan,
+          feeDueDate: editingMember.feeDueDate,
+          status: editingMember.status,
+          goal: editingMember.goal,
+        }),
+      });
+      setEditingMember(null);
+      notify('ok', 'Member updated.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleDeleteMember(id: string, name: string) {
+    if (!window.confirm(`Delete member ${name}? This removes their attendance and bookings.`)) return;
+    try {
+      await apiFetch(`/admin/members/${id}`, { method: 'DELETE' });
+      notify('ok', `Removed ${name}.`);
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleMarkAttendance(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/attendance', {
+        method: 'POST',
+        body: JSON.stringify(attForm),
+      });
+      notify('ok', 'Attendance marked.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleDeleteAttendance(id: string) {
+    try {
+      await apiFetch(`/admin/attendance/${id}`, { method: 'DELETE' });
+      notify('ok', 'Attendance entry removed.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleCreateClass(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/classes', {
+        method: 'POST',
+        body: JSON.stringify(classForm),
+      });
+      setShowAddClass(false);
+      setClassForm({
+        title: '',
+        category: 'Class',
+        trainer: '',
+        dayOfWeek: 'Monday',
+        date: '',
+        startTime: '07:00',
+        endTime: '08:00',
+        location: 'Main Floor',
+        capacity: 20,
+        description: '',
+      });
+      notify('ok', 'Class/Event published.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleDeleteClass(id: string, title: string) {
+    if (!window.confirm(`Delete "${title}"?`)) return;
+    try {
+      await apiFetch(`/admin/classes/${id}`, { method: 'DELETE' });
+      notify('ok', 'Class/Event deleted.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleRecordPayment(member: any) {
+    try {
+      await apiFetch('/admin/payments', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: member.id,
+          plan: member.membershipPlan,
+          amount: member.feeAmount,
+          method: 'Card',
+          note: 'Admin desk renewal',
+        }),
+      });
+      notify('ok', `Recorded $${member.feeAmount} payment for ${member.name}. Due date extended.`);
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleSendReminders(userId?: string) {
+    try {
+      const res = await apiFetch<{ sentCount: number }>('/admin/reminders', {
+        method: 'POST',
+        body: JSON.stringify(userId ? { userId } : { target: 'due_and_overdue' }),
+      });
+      notify('ok', `Sent ${res.sentCount} fee reminder notification(s).`);
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/settings', {
+        method: 'PATCH',
+        body: JSON.stringify(settingsForm),
+      });
+      notify('ok', 'Gym settings saved.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
+        Loading Admin Command Center...
+      </div>
+    );
+  }
+
+  const filteredMembers = members.filter(
+    (m) =>
+      m.name.toLowerCase().includes(memberSearch.toLowerCase()) ||
+      m.email.toLowerCase().includes(memberSearch.toLowerCase())
+  );
+
+  const filteredAttendance = attDateFilter
+    ? attendance.filter((a) => a.date === attDateFilter)
+    : attendance;
+
+  const maxBar = Math.max(1, ...(overview?.last7Days || []).map((d: any) => d.count));
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <Link to="/" className="brand-mark">
+            <span className="brand-icon">
+              <Dumbbell size={18} />
+            </span>
+            <span>FORGE &amp; IRON · ADMIN</span>
+          </Link>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Link to="/portal" className="btn btn-secondary btn-sm">
+              Member View
+            </Link>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+              {currentUser?.name}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                clearAuth();
+                navigate('/login');
+              }}
+              className="btn btn-ghost btn-sm"
+            >
+              <LogOut size={15} />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="container" style={{ padding: '28px 24px 64px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+        {/* Navigation Tabs */}
+        <div
+          style={{
+            display: 'flex',
+            gap: 8,
+            flexWrap: 'wrap',
+            borderBottom: '1px solid var(--border-subtle)',
+            paddingBottom: 14,
+          }}
+        >
+          {(
+            [
+              ['overview', 'Overview', LayoutDashboard],
+              ['members', 'Members', Users],
+              ['attendance', 'Attendance', CheckSquare],
+              ['classes', 'Classes & Events', Calendar],
+              ['fees', 'Fees & Reminders', CreditCard],
+              ['settings', 'Gym Settings', Settings],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`btn btn-sm ${tab === key ? 'btn-primary' : 'btn-secondary'}`}
+            >
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {toast && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-sm)',
+              backgroundColor:
+                toast.type === 'ok' ? 'var(--status-ok-soft)' : 'var(--status-danger-soft)',
+              color: toast.type === 'ok' ? 'var(--status-ok)' : 'var(--status-danger)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '0.875rem',
+            }}
+          >
+            <span>{toast.text}</span>
+            <button type="button" onClick={() => setToast(null)} className="btn btn-ghost btn-sm">
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {/* OVERVIEW */}
+        {tab === 'overview' && overview && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
+                gap: 14,
+              }}
+            >
+              <div className="panel" style={{ padding: 20 }}>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Active Members</div>
+                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, marginTop: 4 }}>
+                  {overview.kpis.activeMembers}
+                </div>
+              </div>
+              <div className="panel" style={{ padding: 20 }}>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Checked In Today</div>
+                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-ok)', marginTop: 4 }}>
+                  {overview.kpis.checkedInToday}
+                </div>
+              </div>
+              <div className="panel" style={{ padding: 20 }}>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Overdue Fees</div>
+                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-danger)', marginTop: 4 }}>
+                  {overview.kpis.overdueCount}
+                </div>
+              </div>
+              <div className="panel" style={{ padding: 20 }}>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Due Within 7 Days</div>
+                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--status-warn)', marginTop: 4 }}>
+                  {overview.kpis.dueSoonCount}
+                </div>
+              </div>
+              <div className="panel" style={{ padding: 20 }}>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Recorded Revenue</div>
+                <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+                  ${overview.kpis.totalRevenue}
+                </div>
+              </div>
+            </div>
+
+            <div className="panel" style={{ padding: 24 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                <div>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>7-Day Daily Check-In Volume</h2>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    Verified member attendance across the past week
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSendReminders()}
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Send size={14} />
+                  Notify Due &amp; Overdue Members
+                </button>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(7, 1fr)',
+                  gap: 12,
+                  alignItems: 'end',
+                  height: 160,
+                  paddingTop: 16,
+                }}
+              >
+                {overview.last7Days.map((d: any) => (
+                  <div
+                    key={d.date}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 6,
+                      height: '100%',
+                      justifyContent: 'flex-end',
+                    }}
+                  >
+                    <span className="mono tabular" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {d.count}
+                    </span>
+                    <div
+                      style={{
+                        width: '100%',
+                        maxWidth: 44,
+                        height: `${Math.max(10, (d.count / maxBar) * 100)}%`,
+                        backgroundColor: 'var(--accent)',
+                        borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                      }}
+                    />
+                    <span className="mono tabular" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      {d.date.slice(5)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MEMBERS */}
+        {tab === 'members' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <input
+                className="input"
+                style={{ maxWidth: 320 }}
+                placeholder="Search members by name or email..."
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowAddMember(!showAddMember)}
+                className="btn btn-primary btn-sm"
+              >
+                <Plus size={15} />
+                Add Member
+              </button>
+            </div>
+
+            {showAddMember && (
+              <form
+                onSubmit={handleAddMember}
+                className="panel"
+                style={{
+                  padding: 20,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                  gap: 12,
+                }}
+              >
+                <label className="field">
+                  <span className="field-label">Full Name</span>
+                  <input
+                    className="input"
+                    required
+                    value={newMember.name}
+                    onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Email</span>
+                  <input
+                    className="input"
+                    type="email"
+                    required
+                    value={newMember.email}
+                    onChange={(e) => setNewMember({ ...newMember, email: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Phone</span>
+                  <input
+                    className="input"
+                    value={newMember.phone}
+                    onChange={(e) => setNewMember({ ...newMember, phone: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Plan</span>
+                  <select
+                    className="select"
+                    value={newMember.membershipPlan}
+                    onChange={(e) => setNewMember({ ...newMember, membershipPlan: e.target.value })}
+                  >
+                    {(overview?.settings.plans || []).map((p: any) => (
+                      <option key={p.name} value={p.name}>
+                        {p.name} (${p.price})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field-label">Initial Password</span>
+                  <input
+                    className="input"
+                    value={newMember.password}
+                    onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                  />
+                </label>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    Save Member
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddMember(false)}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {editingMember && (
+              <form
+                onSubmit={handleSaveMemberEdit}
+                className="panel"
+                style={{
+                  padding: 20,
+                  borderColor: 'var(--accent)',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
+                  gap: 12,
+                }}
+              >
+                <label className="field">
+                  <span className="field-label">Name</span>
+                  <input
+                    className="input"
+                    value={editingMember.name}
+                    onChange={(e) => setEditingMember({ ...editingMember, name: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Plan</span>
+                  <select
+                    className="select"
+                    value={editingMember.membershipPlan}
+                    onChange={(e) =>
+                      setEditingMember({ ...editingMember, membershipPlan: e.target.value })
+                    }
+                  >
+                    {(overview?.settings.plans || []).map((p: any) => (
+                      <option key={p.name} value={p.name}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field-label">Fee Due Date</span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={editingMember.feeDueDate}
+                    onChange={(e) =>
+                      setEditingMember({ ...editingMember, feeDueDate: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Status</span>
+                  <select
+                    className="select"
+                    value={editingMember.status}
+                    onChange={(e) => setEditingMember({ ...editingMember, status: e.target.value })}
+                  >
+                    <option value="active">active</option>
+                    <option value="paused">paused</option>
+                    <option value="inactive">inactive</option>
+                  </select>
+                </label>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    Update
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingMember(null)}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="panel table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Streak</th>
+                    <th>Fee Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMembers.map((m) => (
+                    <tr key={m.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{m.name}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{m.email}</div>
+                      </td>
+                      <td>{m.membershipPlan}</td>
+                      <td className="mono tabular">{m.streaks.currentStreak}d</td>
+                      <td className="mono tabular">
+                        <div>{m.feeDueDate}</div>
+                        <span
+                          className={`badge ${
+                            m.feeInfo.status === 'paid'
+                              ? 'badge-ok'
+                              : m.feeInfo.status === 'due_soon'
+                              ? 'badge-warn'
+                              : 'badge-danger'
+                          }`}
+                        >
+                          {m.feeInfo.status}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="badge badge-neutral">{m.status}</span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button
+                            type="button"
+                            onClick={() => setEditingMember(m)}
+                            className="btn btn-secondary btn-sm"
+                            aria-label={`Edit ${m.name}`}
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMember(m.id, m.name)}
+                            className="btn btn-danger btn-sm"
+                            aria-label={`Delete ${m.name}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ATTENDANCE */}
+        {tab === 'attendance' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <form
+              onSubmit={handleMarkAttendance}
+              className="panel"
+              style={{
+                padding: 20,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
+                gap: 12,
+                alignItems: 'end',
+              }}
+            >
+              <label className="field">
+                <span className="field-label">Member</span>
+                <select
+                  className="select"
+                  value={attForm.userId}
+                  onChange={(e) => setAttForm({ ...attForm, userId: e.target.value })}
+                >
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span className="field-label">Date</span>
+                <input
+                  className="input"
+                  type="date"
+                  value={attForm.date}
+                  onChange={(e) => setAttForm({ ...attForm, date: e.target.value })}
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Workout</span>
+                <input
+                  className="input"
+                  value={attForm.workoutType}
+                  onChange={(e) => setAttForm({ ...attForm, workoutType: e.target.value })}
+                />
+              </label>
+              <button type="submit" className="btn btn-primary btn-sm">
+                <CheckCircle2 size={15} />
+                Mark Attendance
+              </button>
+            </form>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Filter Date:</label>
+              <input
+                className="input"
+                type="date"
+                style={{ maxWidth: 180 }}
+                value={attDateFilter}
+                onChange={(e) => setAttDateFilter(e.target.value)}
+              />
+              {attDateFilter && (
+                <button type="button" onClick={() => setAttDateFilter('')} className="btn btn-ghost btn-sm">
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="panel table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Member</th>
+                    <th>Workout</th>
+                    <th>Marked By</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAttendance.slice(0, 60).map((a) => (
+                    <tr key={a.id}>
+                      <td className="mono tabular">{a.date}</td>
+                      <td style={{ fontWeight: 600 }}>{a.memberName}</td>
+                      <td>{a.workoutType}</td>
+                      <td>
+                        <span className="badge badge-neutral">{a.markedBy}</span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAttendance(a.id)}
+                          className="btn btn-danger btn-sm"
+                          aria-label="Delete attendance record"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* CLASSES & EVENTS */}
+        {tab === 'classes' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setShowAddClass(!showAddClass)}
+                className="btn btn-primary btn-sm"
+              >
+                <Plus size={15} />
+                Create Class / Event
+              </button>
+            </div>
+
+            {showAddClass && (
+              <form
+                onSubmit={handleCreateClass}
+                className="panel"
+                style={{
+                  padding: 20,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                  gap: 12,
+                }}
+              >
+                <label className="field">
+                  <span className="field-label">Title</span>
+                  <input
+                    className="input"
+                    required
+                    value={classForm.title}
+                    onChange={(e) => setClassForm({ ...classForm, title: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Category</span>
+                  <select
+                    className="select"
+                    value={classForm.category}
+                    onChange={(e) => setClassForm({ ...classForm, category: e.target.value })}
+                  >
+                    <option value="Class">Class</option>
+                    <option value="Event">Event</option>
+                    <option value="Workshop">Workshop</option>
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field-label">Trainer</span>
+                  <input
+                    className="input"
+                    required
+                    value={classForm.trainer}
+                    onChange={(e) => setClassForm({ ...classForm, trainer: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Day</span>
+                  <input
+                    className="input"
+                    value={classForm.dayOfWeek}
+                    onChange={(e) => setClassForm({ ...classForm, dayOfWeek: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Start Time</span>
+                  <input
+                    className="input"
+                    type="time"
+                    value={classForm.startTime}
+                    onChange={(e) => setClassForm({ ...classForm, startTime: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">End Time</span>
+                  <input
+                    className="input"
+                    type="time"
+                    value={classForm.endTime}
+                    onChange={(e) => setClassForm({ ...classForm, endTime: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Location</span>
+                  <input
+                    className="input"
+                    value={classForm.location}
+                    onChange={(e) => setClassForm({ ...classForm, location: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Capacity</span>
+                  <input
+                    className="input"
+                    type="number"
+                    value={classForm.capacity}
+                    onChange={(e) =>
+                      setClassForm({ ...classForm, capacity: Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label className="field" style={{ gridColumn: '1 / -1' }}>
+                  <span className="field-label">Description</span>
+                  <input
+                    className="input"
+                    value={classForm.description}
+                    onChange={(e) => setClassForm({ ...classForm, description: e.target.value })}
+                  />
+                </label>
+                <div>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    Publish
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="panel table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Coach</th>
+                    <th>Timing</th>
+                    <th>Enrolled</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {classes.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{c.title}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{c.location}</div>
+                      </td>
+                      <td>
+                        <span className="badge badge-neutral">{c.category}</span>
+                      </td>
+                      <td>{c.trainer}</td>
+                      <td className="mono tabular">
+                        {c.dayOfWeek} {c.startTime}–{c.endTime}
+                      </td>
+                      <td className="mono tabular">
+                        {c.enrolledCount}/{c.capacity}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteClass(c.id, c.title)}
+                          className="btn btn-danger btn-sm"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* FEES & REMINDERS */}
+        {tab === 'fees' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Member Fee Due Tracker</h2>
+              <button
+                type="button"
+                onClick={() => handleSendReminders()}
+                className="btn btn-primary btn-sm"
+              >
+                <Send size={14} />
+                Send Reminders to All Due / Overdue
+              </button>
+            </div>
+
+            <div className="panel table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Fee</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members
+                    .slice()
+                    .sort((a, b) => a.feeInfo.daysUntilDue - b.feeInfo.daysUntilDue)
+                    .map((m) => (
+                      <tr key={m.id}>
+                        <td style={{ fontWeight: 600 }}>{m.name}</td>
+                        <td>{m.membershipPlan}</td>
+                        <td className="mono tabular">${m.feeAmount}</td>
+                        <td className="mono tabular">{m.feeDueDate}</td>
+                        <td>
+                          <span
+                            className={`badge ${
+                              m.feeInfo.status === 'paid'
+                                ? 'badge-ok'
+                                : m.feeInfo.status === 'due_soon'
+                                ? 'badge-warn'
+                                : 'badge-danger'
+                            }`}
+                          >
+                            {m.feeInfo.status === 'overdue'
+                              ? `Overdue ${Math.abs(m.feeInfo.daysUntilDue)}d`
+                              : m.feeInfo.status === 'due_soon'
+                              ? `Due in ${m.feeInfo.daysUntilDue}d`
+                              : 'Paid'}
+                          </span>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button
+                              type="button"
+                              onClick={() => handleRecordPayment(m)}
+                              className="btn btn-secondary btn-sm"
+                            >
+                              Record Payment
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSendReminders(m.id)}
+                              className="btn btn-ghost btn-sm"
+                            >
+                              <Send size={14} />
+                              Remind
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="panel table-wrap">
+              <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Recent Payment Ledger</h3>
+              </div>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Paid Date</th>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Next Due Date</th>
+                    <th>Recorded By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="mono tabular">{p.paidDate}</td>
+                      <td style={{ fontWeight: 600 }}>{p.memberName}</td>
+                      <td>{p.plan}</td>
+                      <td className="mono tabular">${p.amount}</td>
+                      <td className="mono tabular">{p.nextDueDate}</td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{p.recordedBy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* SETTINGS */}
+        {tab === 'settings' && settingsForm && (
+          <form
+            onSubmit={handleSaveSettings}
+            className="panel"
+            style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 680 }}
+          >
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Gym &amp; Announcement Settings</h2>
+            <label className="field">
+              <span className="field-label">Gym Name</span>
+              <input
+                className="input"
+                value={settingsForm.gymName}
+                onChange={(e) => setSettingsForm({ ...settingsForm, gymName: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span className="field-label">Operating Hours</span>
+              <input
+                className="input"
+                value={settingsForm.openHours}
+                onChange={(e) => setSettingsForm({ ...settingsForm, openHours: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span className="field-label">Address</span>
+              <input
+                className="input"
+                value={settingsForm.address}
+                onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span className="field-label">Live Public Announcement Banner</span>
+              <textarea
+                className="textarea"
+                value={settingsForm.announcement}
+                onChange={(e) => setSettingsForm({ ...settingsForm, announcement: e.target.value })}
+              />
+            </label>
+            <div>
+              <button type="submit" className="btn btn-primary">
+                Save Club Settings
+              </button>
+            </div>
+          </form>
+        )}
+      </main>
+    </div>
+  );
+}
