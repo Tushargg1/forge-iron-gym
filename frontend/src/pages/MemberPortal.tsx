@@ -736,6 +736,112 @@ export default function MemberPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Leaderboard & Upcoming Classes on Member Home */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
+                gap: 18,
+              }}
+            >
+              {/* Top 5 Streak Leaderboard */}
+              <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Trophy size={17} color="var(--accent)" />
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Club Leaderboard</h2>
+                  </div>
+                  <button type="button" onClick={() => setTab('leaderboard')} className="btn btn-ghost btn-sm">
+                    Full Board
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {leaderboard.slice(0, 5).map((m, idx) => {
+                    const isMe = m.id === user.id;
+                    return (
+                      <div
+                        key={m.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '9px 12px',
+                          borderRadius: 'var(--radius-md)',
+                          backgroundColor: isMe ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                          border: `1px solid ${isMe ? 'var(--accent)' : 'var(--border-subtle)'}`,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <span className="mono tabular" style={{ width: 22, fontWeight: 700, color: idx === 0 ? 'var(--accent)' : 'var(--text-muted)' }}>
+                            #{idx + 1}
+                          </span>
+                          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                            {m.name} {isMe ? '(You)' : ''}
+                          </span>
+                        </div>
+                        <span className="badge badge-accent mono tabular">
+                          <Flame size={12} />
+                          {m.currentStreak}d
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Classes & Events Preview */}
+              <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Calendar size={17} color="var(--accent)" />
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Classes &amp; Events</h2>
+                  </div>
+                  <button type="button" onClick={() => setTab('classes')} className="btn btn-ghost btn-sm">
+                    All Schedule
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {classes.slice(0, 4).map((cls) => {
+                    const isFull = cls.enrolledCount >= cls.capacity && !cls.isBooked;
+                    return (
+                      <div
+                        key={cls.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          padding: '10px 12px',
+                          borderRadius: 'var(--radius-md)',
+                          backgroundColor: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {cls.title}
+                          </div>
+                          <div className="mono tabular" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                            {cls.dayOfWeek} · {cls.startTime}–{cls.endTime} · {cls.enrolledCount}/{cls.capacity}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={togglingClassId === cls.id || isFull}
+                          onClick={() => handleToggleClass(cls.id)}
+                          className={`btn btn-sm ${cls.isBooked ? 'btn-secondary' : 'btn-primary'}`}
+                        >
+                          {cls.isBooked ? 'Booked' : isFull ? 'Full' : 'Reserve'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
