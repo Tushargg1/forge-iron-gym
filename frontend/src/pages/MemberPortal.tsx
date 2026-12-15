@@ -597,13 +597,14 @@ export default function MemberPortal() {
                 return (
                   <div
                     key={cls.id}
-                    className="panel"
+                    className="panel panel-interactive"
                     style={{
                       padding: 20,
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       gap: 16,
+                      borderLeft: cls.category !== 'Class' ? '3px solid var(--accent)' : undefined,
                     }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -629,6 +630,14 @@ export default function MemberPortal() {
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                         Coach: {cls.trainer} · {cls.location}
+                      </div>
+                      <div className="capacity-track" aria-hidden="true">
+                        <div
+                          className="capacity-fill"
+                          style={{
+                            width: `${Math.min(100, Math.round((cls.enrolledCount / Math.max(1, cls.capacity)) * 100))}%`,
+                          }}
+                        />
                       </div>
                     </div>
 

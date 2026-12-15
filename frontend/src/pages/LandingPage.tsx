@@ -151,7 +151,7 @@ export default function LandingPage() {
       )}
 
       {/* Hero Section */}
-      <section style={{ padding: '72px 0 64px' }}>
+      <section className="hero-backdrop" style={{ padding: '72px 0 64px' }}>
         <div
           className="container"
           style={{
@@ -369,13 +369,14 @@ export default function LandingPage() {
             {filteredClasses.map((cls) => (
               <div
                 key={cls.id}
-                className="panel"
+                className="panel panel-interactive"
                 style={{
                   padding: 22,
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   gap: 16,
+                  borderLeft: cls.category !== 'Class' ? '3px solid var(--accent)' : undefined,
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -429,6 +430,14 @@ export default function LandingPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>Coach: {cls.trainer}</span>
                     <span>{cls.location}</span>
+                  </div>
+                  <div className="capacity-track" aria-hidden="true">
+                    <div
+                      className="capacity-fill"
+                      style={{
+                        width: `${Math.min(100, Math.round((cls.enrolledCount / Math.max(1, cls.capacity)) * 100))}%`,
+                      }}
+                    />
                   </div>
                 </div>
               </div>
@@ -507,7 +516,7 @@ export default function LandingPage() {
             {(data?.settings.plans || []).map((plan, i) => (
               <div
                 key={plan.name}
-                className="panel"
+                className="panel panel-interactive"
                 style={{
                   padding: 24,
                   display: 'flex',
@@ -515,6 +524,7 @@ export default function LandingPage() {
                   justifyContent: 'space-between',
                   gap: 20,
                   borderColor: i === 1 ? 'var(--accent)' : 'var(--border-subtle)',
+                  boxShadow: i === 1 ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

@@ -80,7 +80,7 @@ export default function LoginPage() {
       </header>
 
       <main
-        className="container"
+        className="container hero-backdrop"
         style={{
           flex: 1,
           display: 'grid',
