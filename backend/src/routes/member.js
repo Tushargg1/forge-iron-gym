@@ -49,11 +49,13 @@ router.get('/dashboard', (req, res) => {
 
   const { passwordHash, ...safeUser } = user;
   const { checkInCode, ...publicSettings } = db.settings;
+  const todayAttendance = userAttendance.find((a) => a.date === today) || null;
 
   return res.json({
     user: safeUser,
     streaks,
     feeInfo,
+    todayAttendance,
     attendanceDates: dates,
     recentAttendance: userAttendance.slice(0, 14),
     reminders,
@@ -76,10 +78,11 @@ function extractQrCode(raw) {
   return val.toUpperCase();
 }
 
-router.post('/checkin', (req, res) => {
+function handleQrAttendanceScan(req, res, forcedAction = null) {
   const db = loadDb();
   const today = toDateStr(new Date());
-  const { workoutType = 'Strength', note = '', qrCode = '' } = req.body || {};
+  const { workoutType, note = '', qrCode = '', action = 'auto' } = req.body || {};
+  const mode = forcedAction || String(action || 'auto').toLowerCase();
 
   const expectedCode = (db.settings.checkInCode || 'FORGE-IRON-CHECKIN').trim().toUpperCase();
   const scannedCode = extractQrCode(qrCode);
@@ -89,32 +92,136 @@ router.post('/checkin', (req, res) => {
     });
   }
 
+  const user = db.users.find((u) => u.id === req.user.id);
+  const defaultFocus =
+    user && (user.role === 'trainer' || user.role === 'worker')
+      ? user.designation || (user.role === 'trainer' ? 'Coaching Shift' : 'Facility Shift')
+      : 'Open Gym';
+
   const existing = db.attendance.find(
     (a) => a.userId === req.user.id && a.date === today
   );
-  if (existing) {
-    return res.status(409).json({ error: 'You have already checked in today.' });
+  const nowIso = new Date().toISOString();
+
+  if (!existing) {
+    if (mode === 'checkout') {
+      return res.status(400).json({
+        error: 'You have not marked Entry yet today. Scan QR to mark Entry first.',
+      });
+    }
+    const record = {
+      id: id('att'),
+      userId: req.user.id,
+      date: today,
+      checkInTime: nowIso,
+      checkOutTime: null,
+      durationMinutes: null,
+      workoutType: String(workoutType || defaultFocus).trim(),
+      note: String(note).trim(),
+      markedBy: 'qr-scan',
+      exitMarkedBy: null,
+    };
+    db.attendance.push(record);
+    saveDb(db);
+
+    const dates = db.attendance
+      .filter((a) => a.userId === req.user.id)
+      .map((a) => a.date);
+    const streaks = computeStreaks(dates, today);
+    return res.status(201).json({ action: 'checkin', record, streaks });
   }
 
-  const record = {
-    id: id('att'),
-    userId: req.user.id,
-    date: today,
-    checkInTime: new Date().toISOString(),
-    workoutType: String(workoutType).trim() || 'Open Gym',
-    note: String(note).trim(),
-    markedBy: 'qr-scan',
-  };
+  if (!existing.checkOutTime) {
+    if (mode === 'checkin') {
+      return res.status(409).json({
+        error: 'Entry already marked today. Scan QR again when leaving to mark Exit.',
+      });
+    }
+    const startMs = new Date(existing.checkInTime).getTime();
+    const endMs = new Date(nowIso).getTime();
+    existing.checkOutTime = nowIso;
+    existing.durationMinutes = Math.max(1, Math.round((endMs - startMs) / 60000));
+    existing.exitMarkedBy = 'qr-scan';
+    if (note && !existing.note) existing.note = String(note).trim();
+    saveDb(db);
 
-  db.attendance.push(record);
-  saveDb(db);
+    const dates = db.attendance
+      .filter((a) => a.userId === req.user.id)
+      .map((a) => a.date);
+    const streaks = computeStreaks(dates, today);
+    return res.json({ action: 'checkout', record: existing, streaks });
+  }
 
-  const dates = db.attendance
-    .filter((a) => a.userId === req.user.id)
-    .map((a) => a.date);
+  return res.status(409).json({
+    error: 'Entry and Exit have both already been marked for today.',
+  });
+}
+
+router.post('/checkin', (req, res) => handleQrAttendanceScan(req, res, null));
+router.post('/checkout', (req, res) => handleQrAttendanceScan(req, res, 'checkout'));
+
+router.get('/staff-overview', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (!['trainer', 'worker', 'admin'].includes(user.role)) {
+    return res.status(403).json({ error: 'Staff or trainer access required' });
+  }
+
+  const userAttendance = db.attendance
+    .filter((a) => a.userId === user.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const dates = userAttendance.map((a) => a.date);
   const streaks = computeStreaks(dates, today);
+  const todayAttendance = userAttendance.find((a) => a.date === today) || null;
 
-  return res.status(201).json({ record, streaks });
+  const userMap = new Map(db.users.map((u) => [u.id, u]));
+  const todayFloorLog = db.attendance
+    .filter((a) => a.date === today)
+    .sort((a, b) => b.checkInTime.localeCompare(a.checkInTime))
+    .map((a) => {
+      const u = userMap.get(a.userId);
+      return {
+        id: a.id,
+        userId: a.userId,
+        name: u ? u.name : 'Unknown',
+        role: u ? u.role : 'member',
+        designation: u?.designation || '',
+        checkInTime: a.checkInTime,
+        checkOutTime: a.checkOutTime || null,
+        durationMinutes: a.durationMinutes || null,
+        workoutType: a.workoutType,
+      };
+    });
+
+  const classes = db.classes.map((c) => ({
+    id: c.id,
+    title: c.title,
+    category: c.category,
+    trainer: c.trainer,
+    dayOfWeek: c.dayOfWeek,
+    date: c.date,
+    startTime: c.startTime,
+    endTime: c.endTime,
+    location: c.location,
+    capacity: c.capacity,
+    enrolledCount: c.enrolledUserIds.length,
+    isMyClass: c.trainer.toLowerCase().includes(user.name.split(' ')[0].toLowerCase()),
+  }));
+
+  const { passwordHash, ...safeUser } = user;
+  const { checkInCode, ...publicSettings } = db.settings;
+
+  return res.json({
+    user: safeUser,
+    streaks,
+    todayAttendance,
+    recentAttendance: userAttendance.slice(0, 20),
+    todayFloorLog,
+    classes,
+    settings: publicSettings,
+  });
 });
 
 router.get('/leaderboard', (req, res) => {

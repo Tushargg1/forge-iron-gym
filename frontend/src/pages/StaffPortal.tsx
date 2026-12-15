@@ -1,0 +1,615 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Dumbbell,
+  Flame,
+  LogIn,
+  LogOut,
+  Menu,
+  QrCode,
+  ShieldCheck,
+  Users,
+  X,
+} from 'lucide-react';
+import { apiFetch, clearAuth } from '../api';
+import ThemeToggle from '../components/ThemeToggle';
+import QrScannerModal from '../components/QrScannerModal';
+import TrainerShowcase from '../components/TrainerShowcase';
+import { formatClockTime, formatDuration } from '../utils/timeFormat';
+
+type StaffTab = 'attendance' | 'floor' | 'classes' | 'club';
+
+export default function StaffPortal() {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<StaffTab>('attendance');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [scanMode, setScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
+  const [shiftNote, setShiftNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const navigate = useNavigate();
+
+  async function loadAll() {
+    try {
+      const res = await apiFetch('/member/staff-overview');
+      setData(res);
+    } catch (err: any) {
+      if (err.message.toLowerCase().includes('auth') || err.message.includes('401')) {
+        clearAuth();
+        navigate('/login');
+      } else if (err.message.toLowerCase().includes('staff')) {
+        navigate('/portal');
+      } else {
+        setFeedback({ type: 'err', text: err.message });
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  async function handleQrScan(qrCode: string) {
+    setShowQrScanner(false);
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const res = await apiFetch<{ action: 'checkin' | 'checkout'; record: any }>(
+        '/member/checkin',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            qrCode,
+            action: scanMode,
+            note: shiftNote,
+            workoutType: data?.user?.designation || 'Shift Duty',
+          }),
+        }
+      );
+      setShiftNote('');
+      setFeedback({
+        type: 'ok',
+        text:
+          res.action === 'checkout'
+            ? `Exit marked at ${formatClockTime(res.record.checkOutTime)} (${formatDuration(
+                res.record.durationMinutes
+              )} logged).`
+            : `Entry attendance marked at ${formatClockTime(res.record.checkInTime)}!`,
+      });
+      await loadAll();
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function openScanner(mode: 'auto' | 'checkin' | 'checkout') {
+    setScanMode(mode);
+    setShowQrScanner(true);
+  }
+
+  if (loading) {
+    return (
+      <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
+        Loading Staff &amp; Trainer Desk...
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const { user, streaks, todayAttendance, recentAttendance, todayFloorLog, classes, settings } = data;
+  const isTrainer = user.role === 'trainer';
+  const hasEntry = Boolean(todayAttendance);
+  const hasExit = Boolean(todayAttendance?.checkOutTime);
+
+  return (
+    <div>
+      {/* Mobile Header */}
+      <header className="portal-mobile-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={17} />
+          </button>
+          <Link to="/" className="brand-mark">
+            <span className="brand-icon">
+              <Dumbbell size={16} />
+            </span>
+            <span>FORGE &amp; IRON · {isTrainer ? 'TRAINER' : 'STAFF'}</span>
+          </Link>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+            zIndex: 65,
+          }}
+        />
+      )}
+
+      <div className="portal-shell">
+        <aside className={`portal-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Link to="/" className="brand-mark">
+                <span className="brand-icon">
+                  <Dumbbell size={18} />
+                </span>
+                <span>FORGE &amp; IRON</span>
+              </Link>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setSidebarOpen(false)}
+                style={{ display: sidebarOpen ? 'inline-flex' : 'none' }}
+                aria-label="Close sidebar"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span className={`badge ${isTrainer ? 'badge-accent' : 'badge-ok'}`}>
+                  {isTrainer ? 'Trainer' : 'Operations Staff'}
+                </span>
+                <span className="mono tabular" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  {streaks.currentStreak}d streak
+                </span>
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>{user.name}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                {user.designation || user.goal}
+              </div>
+              {user.shiftTiming && (
+                <div className="mono tabular" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  Shift: {user.shiftTiming}
+                </div>
+              )}
+            </div>
+
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label="Staff Navigation">
+              {(
+                [
+                  ['attendance', 'QR Entry & Exit', QrCode],
+                  ['floor', 'Today Floor Log', Users],
+                  ['classes', 'Classes & Schedule', Calendar],
+                  ['club', 'Facilities & Coaches', ShieldCheck],
+                ] as const
+              ).map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTab(key);
+                    setSidebarOpen(false);
+                  }}
+                  className={`btn sidebar-nav-btn ${tab === key ? 'btn-primary' : 'btn-ghost'}`}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              paddingTop: 14,
+              borderTop: '1px solid var(--border-subtle)',
+            }}
+          >
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => {
+                clearAuth();
+                navigate('/login');
+              }}
+              className="btn btn-ghost btn-sm"
+            >
+              <LogOut size={15} />
+              Sign Out
+            </button>
+          </div>
+        </aside>
+
+        <main className="portal-main">
+          {feedback && (
+            <div
+              role="status"
+              style={{
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor:
+                  feedback.type === 'ok' ? 'var(--status-ok-soft)' : 'var(--status-danger-soft)',
+                color: feedback.type === 'ok' ? 'var(--status-ok)' : 'var(--status-danger)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '0.875rem',
+              }}
+            >
+              <span>{feedback.text}</span>
+              <button type="button" onClick={() => setFeedback(null)} className="btn btn-ghost btn-sm">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
+          {tab === 'attendance' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              {/* Hero Banner */}
+              <div
+                className="panel"
+                style={{
+                  position: 'relative',
+                  overflow: 'hidden',
+                  minHeight: 190,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  padding: 24,
+                  backgroundImage:
+                    'linear-gradient(180deg, rgba(11,11,13,0.28) 0%, rgba(11,11,13,0.9) 100%), url(/images/training-zone.jpg)',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  color: '#f4f1ea',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-end',
+                    flexWrap: 'wrap',
+                    gap: 16,
+                    width: '100%',
+                  }}
+                >
+                  <div>
+                    <h1 style={{ fontSize: 'clamp(1.45rem, 3vw, 2rem)', fontWeight: 700, color: '#f4f1ea' }}>
+                      {user.name}
+                    </h1>
+                    <p style={{ color: 'rgba(244, 241, 234, 0.84)', fontSize: '0.92rem', marginTop: 4 }}>
+                      {user.designation || user.role} ·{' '}
+                      {!hasEntry
+                        ? 'Scan reception QR to mark Entry Attendance'
+                        : !hasExit
+                        ? `On Duty since ${formatClockTime(todayAttendance.checkInTime)} — Scan QR to mark Exit`
+                        : `Shift complete (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
+                            todayAttendance.checkOutTime
+                          )})`}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    {!hasEntry && (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        className="btn btn-primary btn-sm"
+                        onClick={() => openScanner('checkin')}
+                      >
+                        <LogIn size={15} />
+                        Scan QR: Mark Entry
+                      </button>
+                    )}
+                    {hasEntry && !hasExit && (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        className="btn btn-primary btn-sm"
+                        onClick={() => openScanner('checkout')}
+                      >
+                        <LogOut size={15} />
+                        Scan QR: Mark Exit
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* KPI Strip */}
+              <div className="kpi-grid">
+                <div className="panel kpi-card">
+                  <div className="kpi-head">
+                    <span>Entry Time Today</span>
+                    <span className="stat-icon-chip"><LogIn size={16} /></span>
+                  </div>
+                  <div className="kpi-value" style={{ fontSize: '1.3rem' }}>
+                    {hasEntry ? formatClockTime(todayAttendance.checkInTime) : 'Not Marked'}
+                  </div>
+                </div>
+                <div className="panel kpi-card">
+                  <div className="kpi-head">
+                    <span>Exit Time Today</span>
+                    <span className="stat-icon-chip"><LogOut size={16} /></span>
+                  </div>
+                  <div className="kpi-value" style={{ fontSize: '1.3rem' }}>
+                    {hasExit ? formatClockTime(todayAttendance.checkOutTime) : hasEntry ? 'On Floor' : '—'}
+                  </div>
+                </div>
+                <div className="panel kpi-card">
+                  <div className="kpi-head">
+                    <span>Attendance Streak</span>
+                    <span className="stat-icon-chip"><Flame size={16} /></span>
+                  </div>
+                  <div className="kpi-value" style={{ color: 'var(--accent)' }}>
+                    {streaks.currentStreak} days
+                  </div>
+                </div>
+                <div className="panel kpi-card">
+                  <div className="kpi-head">
+                    <span>Total Shifts</span>
+                    <span className="stat-icon-chip"><CheckCircle2 size={16} /></span>
+                  </div>
+                  <div className="kpi-value">{streaks.totalCheckIns}</div>
+                </div>
+              </div>
+
+              {/* Unified QR Scanner Entry / Exit Action Card */}
+              <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Staff Attendance &amp; Exit QR Terminal</h2>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      Use the gym reception QR code to clock Entry at arrival and Exit when leaving.
+                    </p>
+                  </div>
+                  <span className={`badge ${hasExit ? 'badge-ok' : hasEntry ? 'badge-accent' : 'badge-warn'}`}>
+                    {hasExit ? 'Completed Today' : hasEntry ? 'Checked In · Active' : 'Pending Entry'}
+                  </span>
+                </div>
+
+                {!hasExit && (
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                    <label className="field" style={{ flex: '1 1 240px' }}>
+                      <span className="field-label">Shift / Handover Note (optional)</span>
+                      <input
+                        className="input"
+                        value={shiftNote}
+                        onChange={(e) => setShiftNote(e.target.value)}
+                        placeholder={
+                          hasEntry
+                            ? 'e.g. Closing checklists complete, weights re-racked'
+                            : 'e.g. Morning platform supervision'
+                        }
+                      />
+                    </label>
+                    {!hasEntry ? (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        className="btn btn-primary"
+                        onClick={() => openScanner('checkin')}
+                      >
+                        <QrCode size={17} />
+                        Scan Gym QR — Mark Entry
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        className="btn btn-primary"
+                        onClick={() => openScanner('checkout')}
+                      >
+                        <QrCode size={17} />
+                        Scan Gym QR — Mark Exit
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Recent Shift & Entry/Exit Table */}
+              <div className="panel table-wrap">
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Recent Attendance &amp; Exit Log</h3>
+                </div>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Role / Assignment</th>
+                      <th>Entry Time</th>
+                      <th>Exit Time</th>
+                      <th>Duration</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(recentAttendance || []).map((a: any) => (
+                      <tr key={a.id}>
+                        <td className="mono tabular" style={{ fontWeight: 600 }}>{a.date}</td>
+                        <td>{a.workoutType}</td>
+                        <td className="mono tabular">{formatClockTime(a.checkInTime)}</td>
+                        <td className="mono tabular">
+                          {a.checkOutTime ? (
+                            formatClockTime(a.checkOutTime)
+                          ) : (
+                            <span className="badge badge-accent">Active</span>
+                          )}
+                        </td>
+                        <td className="mono tabular">{formatDuration(a.durationMinutes)}</td>
+                        <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{a.note || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {tab === 'floor' && (
+            <div className="panel table-wrap">
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Today&apos;s Live Floor Log</h2>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Real-time check-ins and exits across members, trainers, and workers today.
+                  </p>
+                </div>
+                <span className="badge badge-accent mono tabular">
+                  {todayFloorLog.length} total entries
+                </span>
+              </div>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Focus / Shift</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {todayFloorLog.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                        No check-ins recorded yet today.
+                      </td>
+                    </tr>
+                  ) : (
+                    todayFloorLog.map((row: any) => (
+                      <tr key={row.id}>
+                        <td style={{ fontWeight: 600 }}>{row.name}</td>
+                        <td>
+                          <span
+                            className={`badge ${
+                              row.role === 'trainer'
+                                ? 'badge-accent'
+                                : row.role === 'worker'
+                                ? 'badge-ok'
+                                : 'badge-neutral'
+                            }`}
+                          >
+                            {row.role}
+                          </span>
+                        </td>
+                        <td style={{ fontSize: '0.84rem' }}>{row.workoutType}</td>
+                        <td className="mono tabular">{formatClockTime(row.checkInTime)}</td>
+                        <td className="mono tabular">
+                          {row.checkOutTime ? (
+                            formatClockTime(row.checkOutTime)
+                          ) : (
+                            <span className="badge badge-ok">On Floor</span>
+                          )}
+                        </td>
+                        <td className="mono tabular">{formatDuration(row.durationMinutes)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {tab === 'classes' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>
+                {isTrainer ? 'Club Schedule & Your Assigned Classes' : 'Weekly Club Class Schedule'}
+              </h2>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+                  gap: 16,
+                }}
+              >
+                {(classes || []).map((cls: any) => (
+                  <div
+                    key={cls.id}
+                    className="panel"
+                    style={{
+                      padding: 20,
+                      borderColor: cls.isMyClass ? 'var(--accent)' : undefined,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className={`badge ${cls.isMyClass ? 'badge-accent' : 'badge-neutral'}`}>
+                        {cls.isMyClass ? 'Your Class' : cls.category}
+                      </span>
+                      <span className="mono tabular" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        {cls.dayOfWeek}
+                      </span>
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>{cls.title}</div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      Coach: {cls.trainer} · {cls.location}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <span className="mono tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <Clock size={13} color="var(--accent)" />
+                        {cls.startTime}–{cls.endTime}
+                      </span>
+                      <span className="mono tabular">
+                        {cls.enrolledCount}/{cls.capacity} booked
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'club' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Coaching Team</h2>
+              <TrainerShowcase trainers={settings?.trainers || []} compact />
+            </div>
+          )}
+        </main>
+      </div>
+
+      {showQrScanner && (
+        <QrScannerModal
+          title={
+            scanMode === 'checkout'
+              ? 'Scan Gym QR — Exit Marker'
+              : 'Scan Gym QR — Entry Attendance'
+          }
+          onScan={handleQrScan}
+          onClose={() => setShowQrScanner(false)}
+        />
+      )}
+    </div>
+  );
+}

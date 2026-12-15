@@ -62,6 +62,82 @@ function createSeedData() {
       goal: 'Head Coach & Director',
     },
     {
+      id: 'usr_trainer_vikram',
+      name: 'Vikramaditya Singh (Coach)',
+      email: 'vikram@forgeiron.gym',
+      phone: '+91 98201 44501',
+      passwordHash: bcrypt.hashSync('trainer123', 10),
+      role: 'trainer',
+      designation: 'Head Strength & Powerlifting Coach',
+      department: 'Coaching',
+      shiftTiming: '05:30 AM – 01:30 PM',
+      membershipPlan: 'Staff Access',
+      feeAmount: 0,
+      lastPaidDate: today,
+      feeDueDate: addDays(today, 365),
+      status: 'active',
+      avatarColor: '#E85D26',
+      joinedAt: addDays(today, -400),
+      goal: 'Head Strength & Powerlifting Coach',
+    },
+    {
+      id: 'usr_trainer_arjun',
+      name: 'Arjun Rathore (Coach)',
+      email: 'arjun@forgeiron.gym',
+      phone: '+91 98450 22190',
+      passwordHash: bcrypt.hashSync('trainer123', 10),
+      role: 'trainer',
+      designation: 'HIIT & Metabolic Conditioning Lead',
+      department: 'Coaching',
+      shiftTiming: '01:00 PM – 09:00 PM',
+      membershipPlan: 'Staff Access',
+      feeAmount: 0,
+      lastPaidDate: today,
+      feeDueDate: addDays(today, 365),
+      status: 'active',
+      avatarColor: '#2E9E6B',
+      joinedAt: addDays(today, -310),
+      goal: 'HIIT & Metabolic Conditioning Lead',
+    },
+    {
+      id: 'usr_worker_suresh',
+      name: 'Suresh Nair',
+      email: 'suresh@forgeiron.gym',
+      phone: '+91 98802 61740',
+      passwordHash: bcrypt.hashSync('worker123', 10),
+      role: 'worker',
+      designation: 'Front Desk & Floor Operations',
+      department: 'Operations',
+      shiftTiming: '05:30 AM – 02:00 PM',
+      membershipPlan: 'Staff Access',
+      feeAmount: 0,
+      lastPaidDate: today,
+      feeDueDate: addDays(today, 365),
+      status: 'active',
+      avatarColor: '#3B82F6',
+      joinedAt: addDays(today, -280),
+      goal: 'Front Desk & Floor Operations',
+    },
+    {
+      id: 'usr_worker_ramesh',
+      name: 'Ramesh Yadav',
+      email: 'ramesh@forgeiron.gym',
+      phone: '+91 97401 33980',
+      passwordHash: bcrypt.hashSync('worker123', 10),
+      role: 'worker',
+      designation: 'Equipment Maintenance & Hygiene',
+      department: 'Facility',
+      shiftTiming: '01:30 PM – 10:30 PM',
+      membershipPlan: 'Staff Access',
+      feeAmount: 0,
+      lastPaidDate: today,
+      feeDueDate: addDays(today, 365),
+      status: 'active',
+      avatarColor: '#14B8A6',
+      joinedAt: addDays(today, -210),
+      goal: 'Equipment Maintenance & Hygiene',
+    },
+    {
       id: 'usr_aarav',
       name: 'Aarav Mehta',
       email: 'aarav@forgeiron.gym',
@@ -290,14 +366,21 @@ function createSeedData() {
     const startOffset = includeToday ? 0 : 1;
     for (let i = startOffset; i < consecutiveDays + startOffset; i++) {
       const d = addDays(today, -i);
+      const minStr = String(15 + (i % 40)).padStart(2, '0');
+      const checkInIso = `${d}T06:${minStr}:00.000Z`;
+      const hasExited = i > 0;
+      const checkOutIso = hasExited ? `${d}T07:${minStr}:00.000Z` : null;
       attendance.push({
         id: id('att'),
         userId,
         date: d,
-        checkInTime: `${d}T06:${String(15 + (i % 40)).padStart(2, '0')}:00.000Z`,
+        checkInTime: checkInIso,
+        checkOutTime: checkOutIso,
+        durationMinutes: hasExited ? 60 : null,
         workoutType: workoutTypes[i % workoutTypes.length],
         note: sampleNotes[i % sampleNotes.length],
         markedBy: 'self',
+        exitMarkedBy: hasExited ? 'self' : null,
       });
     }
   };
@@ -322,6 +405,11 @@ function createSeedData() {
   addStreakDays('usr_devon', 3, ['HIIT', 'Boxing', 'Open Gym'], true);
   // Omar has 2-day streak
   addStreakDays('usr_omar', 2, ['Strength', 'Cardio'], false);
+  // Seed Trainer & Worker shift attendance (up to yesterday so they can scan today)
+  addStreakDays('usr_trainer_vikram', 12, ['Coaching Shift Duty'], false);
+  addStreakDays('usr_trainer_arjun', 9, ['Evening Coaching Shift'], true);
+  addStreakDays('usr_worker_suresh', 14, ['Front Desk Operations'], false);
+  addStreakDays('usr_worker_ramesh', 10, ['Facility Maintenance'], true);
 
   const classes = [
     {
@@ -769,6 +857,16 @@ function loadDb() {
     }
     if (dbCache.settings && !dbCache.settings.trainers) {
       dbCache.settings.trainers = createSeedData().settings.trainers;
+    }
+    const hasStaffUsers = (dbCache.users || []).some(
+      (u) => u.role === 'trainer' || u.role === 'worker'
+    );
+    if (!hasStaffUsers) {
+      const seeded = createSeedData();
+      const staffUsers = seeded.users.filter((u) => u.role === 'trainer' || u.role === 'worker');
+      dbCache.users.push(...staffUsers);
+      const staffIds = new Set(staffUsers.map((u) => u.id));
+      dbCache.attendance.push(...seeded.attendance.filter((a) => staffIds.has(a.userId)));
     }
     purgeExpiredInactiveData(dbCache);
     return dbCache;

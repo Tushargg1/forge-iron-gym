@@ -22,6 +22,8 @@ import {
   Menu,
   Eye,
   MessageSquareWarning,
+  Award,
+  LogOut as ExitIcon,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -30,13 +32,15 @@ import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
-type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
+type AdminTab = 'overview' | 'members' | 'staff' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
 
 export default function AdminPanel() {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [overview, setOverview] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
+  const [staff, setStaff] = useState<any[]>([]);
   const [attendance, setAttendance] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
@@ -47,6 +51,18 @@ export default function AdminPanel() {
   // Filters & Forms
   const [memberSearch, setMemberSearch] = useState('');
   const [attDateFilter, setAttDateFilter] = useState('');
+  const [attRoleFilter, setAttRoleFilter] = useState<'all' | 'member' | 'trainer' | 'worker'>('all');
+  const [showAddStaff, setShowAddStaff] = useState(false);
+  const [newStaff, setNewStaff] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    role: 'trainer' as 'trainer' | 'worker',
+    designation: '',
+    department: '',
+    shiftTiming: '06:00 AM – 02:00 PM',
+  });
   const [showAddMember, setShowAddMember] = useState(false);
   const [newMember, setNewMember] = useState({
     name: '',
@@ -110,9 +126,10 @@ export default function AdminPanel() {
 
   async function loadAll() {
     try {
-      const [ov, mem, att, cls, pay, cmp] = await Promise.all([
+      const [ov, mem, stf, att, cls, pay, cmp] = await Promise.all([
         apiFetch('/admin/overview'),
         apiFetch('/admin/members'),
+        apiFetch('/admin/staff'),
         apiFetch('/admin/attendance'),
         apiFetch('/admin/classes'),
         apiFetch('/admin/payments'),
@@ -120,6 +137,7 @@ export default function AdminPanel() {
       ]);
       setOverview(ov);
       setMembers(mem.members || []);
+      setStaff(stf.staff || []);
       setAttendance(att.attendance || []);
       setClasses(cls.classes || []);
       setPayments(pay.payments || []);
@@ -252,6 +270,73 @@ export default function AdminPanel() {
     } catch (err: any) {
       setAttendance(prev);
       notify('err', `${err.message || 'Could not delete entry.'} Reverted — please try again.`);
+    }
+  }
+
+  async function handleMarkAttendanceExit(id: string, name: string) {
+    const nowIso = new Date().toISOString();
+    const prev = attendance;
+    setAttendance((list) =>
+      list.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              checkOutTime: nowIso,
+              durationMinutes: Math.max(
+                1,
+                Math.round((new Date(nowIso).getTime() - new Date(a.checkInTime).getTime()) / 60000)
+              ),
+              exitMarkedBy: 'admin',
+            }
+          : a
+      )
+    );
+    try {
+      await apiFetch(`/admin/attendance/${id}/exit`, { method: 'POST' });
+      notify('ok', `Exit marked for ${name}.`);
+      loadAll().catch(() => {});
+    } catch (err: any) {
+      setAttendance(prev);
+      notify('err', `${err.message || 'Could not mark exit.'} Reverted.`);
+    }
+  }
+
+  async function handleAddStaff(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/staff', {
+        method: 'POST',
+        body: JSON.stringify(newStaff),
+      });
+      setShowAddStaff(false);
+      setNewStaff({
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+        role: 'trainer',
+        designation: '',
+        department: '',
+        shiftTiming: '06:00 AM – 02:00 PM',
+      });
+      notify('ok', 'Trainer / staff login account created.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleDeleteStaff(id: string, name: string) {
+    if (!window.confirm(`Remove staff account for ${name}?`)) return;
+    const prev = staff;
+    setStaff((s) => s.filter((item) => item.id !== id));
+    try {
+      await apiFetch(`/admin/staff/${id}`, { method: 'DELETE' });
+      notify('ok', `Removed staff account ${name}.`);
+      loadAll().catch(() => {});
+    } catch (err: any) {
+      setStaff(prev);
+      notify('err', err.message);
     }
   }
 
@@ -396,9 +481,11 @@ export default function AdminPanel() {
       m.email.toLowerCase().includes(memberSearch.toLowerCase())
   );
 
-  const filteredAttendance = attDateFilter
-    ? attendance.filter((a) => a.date === attDateFilter)
-    : attendance;
+  const filteredAttendance = attendance.filter((a) => {
+    const dateOk = attDateFilter ? a.date === attDateFilter : true;
+    const roleOk = attRoleFilter === 'all' ? true : (a.userRole || 'member') === attRoleFilter;
+    return dateOk && roleOk;
+  });
 
   const maxBar = Math.max(1, ...(overview?.last7Days || []).map((d: any) => d.count));
 
@@ -486,6 +573,7 @@ export default function AdminPanel() {
                 [
                   ['overview', 'Overview', LayoutDashboard],
                   ['members', 'Members', Users],
+                  ['staff', 'Trainers & Workers', Award],
                   ['attendance', 'Attendance & QR', CheckSquare],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
@@ -1116,7 +1204,7 @@ export default function AdminPanel() {
               }}
             >
               <label className="field">
-                <span className="field-label">Member</span>
+                <span className="field-label">Member / Trainer / Worker</span>
                 <select
                   className="select"
                   value={attForm.userId}
@@ -1124,7 +1212,12 @@ export default function AdminPanel() {
                 >
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.name}
+                      [Member] {m.name}
+                    </option>
+                  ))}
+                  {staff.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      [{s.role === 'trainer' ? 'Trainer' : 'Worker'}] {s.name}
                     </option>
                   ))}
                 </select>
@@ -1152,7 +1245,7 @@ export default function AdminPanel() {
               </button>
             </form>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Filter Date:</label>
               <input
                 className="input"
@@ -1184,6 +1277,18 @@ export default function AdminPanel() {
                   All Dates
                 </button>
               )}
+              <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', flexWrap: 'wrap' }}>
+                {(['all', 'member', 'trainer', 'worker'] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setAttRoleFilter(r)}
+                    className={`btn btn-sm ${attRoleFilter === r ? 'btn-primary' : 'btn-secondary'}`}
+                  >
+                    {r === 'all' ? 'All Roles' : r === 'member' ? 'Members' : r === 'trainer' ? 'Trainers' : 'Workers'}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {(() => {
@@ -1225,9 +1330,11 @@ export default function AdminPanel() {
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>Member</th>
-                          <th>Workout</th>
-                          <th>Note</th>
+                          <th>Name &amp; Role</th>
+                          <th>Focus / Shift</th>
+                          <th>Entry</th>
+                          <th>Exit</th>
+                          <th>Duration</th>
                           <th>Marked By</th>
                           <th>Action</th>
                         </tr>
@@ -1235,21 +1342,61 @@ export default function AdminPanel() {
                       <tbody>
                         {rows.map((a) => (
                           <tr key={a.id}>
-                            <td style={{ fontWeight: 600 }}>{a.memberName}</td>
-                            <td>{a.workoutType}</td>
-                            <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{a.note || '—'}</td>
+                            <td>
+                              <div style={{ fontWeight: 600 }}>{a.memberName}</div>
+                              <span
+                                className={`badge ${
+                                  a.userRole === 'trainer'
+                                    ? 'badge-accent'
+                                    : a.userRole === 'worker'
+                                    ? 'badge-ok'
+                                    : 'badge-neutral'
+                                }`}
+                                style={{ marginTop: 2 }}
+                              >
+                                {a.userRole || 'member'}
+                              </span>
+                            </td>
+                            <td>
+                              <div>{a.workoutType}</div>
+                              {a.note && (
+                                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{a.note}</div>
+                              )}
+                            </td>
+                            <td className="mono tabular">{formatClockTime(a.checkInTime)}</td>
+                            <td className="mono tabular">
+                              {a.checkOutTime ? (
+                                formatClockTime(a.checkOutTime)
+                              ) : (
+                                <span className="badge badge-warn">On Floor</span>
+                              )}
+                            </td>
+                            <td className="mono tabular">{formatDuration(a.durationMinutes)}</td>
                             <td>
                               <span className="badge badge-neutral">{a.markedBy}</span>
                             </td>
                             <td>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteAttendance(a.id)}
-                                className="btn btn-danger btn-sm"
-                                aria-label="Delete attendance record"
-                              >
-                                <Trash2 size={14} />
-                              </button>
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                {!a.checkOutTime && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkAttendanceExit(a.id, a.memberName)}
+                                    className="btn btn-secondary btn-sm"
+                                    title="Mark Exit now"
+                                  >
+                                    <ExitIcon size={13} />
+                                    Exit
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAttendance(a.id)}
+                                  className="btn btn-danger btn-sm"
+                                  aria-label="Delete attendance record"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1743,6 +1890,173 @@ export default function AdminPanel() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* STAFF (TRAINERS & WORKERS) LOGINS */}
+        {tab === 'staff' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Trainer &amp; Worker Login Accounts</h2>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  Staff sign in at /login and scan the same front-desk QR to log Entry Attendance and Exit times.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddStaff(!showAddStaff)}
+                className="btn btn-primary btn-sm"
+              >
+                <Plus size={15} />
+                Add Trainer / Worker
+              </button>
+            </div>
+
+            {showAddStaff && (
+              <form
+                onSubmit={handleAddStaff}
+                className="panel"
+                style={{
+                  padding: 20,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                  gap: 12,
+                  alignItems: 'end',
+                }}
+              >
+                <label className="field">
+                  <span className="field-label">Full Name</span>
+                  <input
+                    className="input"
+                    required
+                    value={newStaff.name}
+                    onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
+                    placeholder="e.g. Rajesh Verma"
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Role</span>
+                  <select
+                    className="select"
+                    value={newStaff.role}
+                    onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value as 'trainer' | 'worker' })}
+                  >
+                    <option value="trainer">Trainer / Coach</option>
+                    <option value="worker">Worker / Operations Staff</option>
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field-label">Designation</span>
+                  <input
+                    className="input"
+                    required
+                    value={newStaff.designation}
+                    onChange={(e) => setNewStaff({ ...newStaff, designation: e.target.value })}
+                    placeholder="e.g. Strength Coach / Front Desk"
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Shift Timing</span>
+                  <input
+                    className="input"
+                    value={newStaff.shiftTiming}
+                    onChange={(e) => setNewStaff({ ...newStaff, shiftTiming: e.target.value })}
+                    placeholder="06:00 AM – 02:00 PM"
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Email</span>
+                  <input
+                    className="input"
+                    type="email"
+                    required
+                    value={newStaff.email}
+                    onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
+                    placeholder="staff@forgeiron.gym"
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Phone</span>
+                  <input
+                    className="input"
+                    value={newStaff.phone}
+                    onChange={(e) => setNewStaff({ ...newStaff, phone: e.target.value })}
+                    placeholder="+91 98..."
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">Password (min 6 chars)</span>
+                  <input
+                    className="input"
+                    value={newStaff.password}
+                    onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })}
+                    placeholder="Leave blank for default"
+                  />
+                </label>
+                <button type="submit" className="btn btn-primary btn-sm">
+                  Create Staff Account
+                </button>
+              </form>
+            )}
+
+            <div className="panel table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role &amp; Designation</th>
+                    <th>Shift Timing</th>
+                    <th>Today Entry / Exit</th>
+                    <th>Streak</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {staff.map((s) => (
+                    <tr key={s.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{s.name}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{s.email}</div>
+                      </td>
+                      <td>
+                        <span className={`badge ${s.role === 'trainer' ? 'badge-accent' : 'badge-ok'}`}>
+                          {s.role}
+                        </span>
+                        <div style={{ fontSize: '0.82rem', marginTop: 4 }}>{s.designation}</div>
+                      </td>
+                      <td className="mono tabular" style={{ fontSize: '0.82rem' }}>{s.shiftTiming || '—'}</td>
+                      <td>
+                        {s.todayRecord ? (
+                          <div className="mono tabular" style={{ fontSize: '0.8rem' }}>
+                            <div>In: {formatClockTime(s.todayRecord.checkInTime)}</div>
+                            <div>
+                              Out:{' '}
+                              {s.todayRecord.checkOutTime
+                                ? `${formatClockTime(s.todayRecord.checkOutTime)} (${formatDuration(s.todayRecord.durationMinutes)})`
+                                : 'On Floor'}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="badge badge-neutral">Not Checked In</span>
+                        )}
+                      </td>
+                      <td className="mono tabular">{s.streaks?.currentStreak ?? 0}d</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStaff(s.id, s.name)}
+                          className="btn btn-danger btn-sm"
+                          aria-label={`Remove ${s.name}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

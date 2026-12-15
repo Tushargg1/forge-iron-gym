@@ -27,6 +27,7 @@ import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 import TrainerShowcase from '../components/TrainerShowcase';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
 type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'complaints' | 'profile';
 
@@ -62,6 +63,7 @@ export default function MemberPortal() {
   const [loading, setLoading] = useState(true);
   const [checkingIn, setCheckingIn] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
+  const [qrScanMode, setQrScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -132,14 +134,27 @@ export default function MemberPortal() {
     setCheckingIn(true);
     setFeedback(null);
     try {
-      await apiFetch('/member/checkin', {
+      const res = await apiFetch<{ action?: 'checkin' | 'checkout'; record?: any }>('/member/checkin', {
         method: 'POST',
-        body: JSON.stringify({ workoutType, note, qrCode }),
+        body: JSON.stringify({ workoutType, note, qrCode, action: qrScanMode }),
       });
       setNote('');
-      setFeedback({ type: 'ok', text: 'Gym QR verified! Daily attendance logged — here is your Workout Plan for today.' });
-      await loadAll();
-      setTab('workouts');
+      if (res.action === 'checkout') {
+        setFeedback({
+          type: 'ok',
+          text: `Exit marked at ${formatClockTime(res.record?.checkOutTime)} (${formatDuration(
+            res.record?.durationMinutes
+          )} logged). See you next session!`,
+        });
+        await loadAll();
+      } else {
+        setFeedback({
+          type: 'ok',
+          text: 'Gym QR verified! Daily entry logged — here is your Workout Plan for today.',
+        });
+        await loadAll();
+        setTab('workouts');
+      }
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message });
     } finally {
@@ -294,7 +309,7 @@ export default function MemberPortal() {
 
   if (!dashboard) return null;
 
-  const { user, streaks, feeInfo, attendanceDates, recentAttendance, reminders } = dashboard;
+  const { user, streaks, feeInfo, todayAttendance, attendanceDates, recentAttendance, reminders } = dashboard;
   const unreadReminders = (reminders || []).filter((r: any) => !r.read);
   const last30 = buildLast30Days();
   const dateSet = new Set<string>(attendanceDates || []);
@@ -657,7 +672,14 @@ export default function MemberPortal() {
                     Welcome back, {user.name.split(' ')[0]}
                   </h1>
                   <p style={{ color: 'rgba(244, 241, 234, 0.82)', fontSize: '0.95rem', marginTop: 4 }}>
-                    {user.goal} · {streaks.checkedInToday ? 'Today’s session is verified.' : 'Scan the reception QR when you arrive.'}
+                    {user.goal} ·{' '}
+                    {!streaks.checkedInToday
+                      ? 'Scan the reception QR when you arrive.'
+                      : !todayAttendance?.checkOutTime
+                      ? `Entered at ${formatClockTime(todayAttendance?.checkInTime)} — Scan QR when leaving to mark Exit.`
+                      : `Completed (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
+                          todayAttendance.checkOutTime
+                        )}).`}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -665,10 +687,26 @@ export default function MemberPortal() {
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => setShowQrScanner(true)}
+                      onClick={() => {
+                        setQrScanMode('checkin');
+                        setShowQrScanner(true);
+                      }}
                     >
                       <QrCode size={15} />
-                      Scan Gym QR
+                      Scan QR: Mark Entry
+                    </button>
+                  )}
+                  {streaks.checkedInToday && !todayAttendance?.checkOutTime && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        setQrScanMode('checkout');
+                        setShowQrScanner(true);
+                      }}
+                    >
+                      <LogOut size={15} />
+                      Scan QR: Mark Exit
                     </button>
                   )}
                   <button
@@ -757,18 +795,48 @@ export default function MemberPortal() {
                       backgroundColor: 'var(--status-ok-soft)',
                       border: '1px solid rgba(46, 158, 107, 0.3)',
                       color: 'var(--text-primary)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
                     }}
                   >
-                    <strong>Session logged for today.</strong>
-                    <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                      Great work, {user.name}. Come back tomorrow to keep your{' '}
-                      <span className="mono tabular">{streaks.currentStreak}-day</span> streak alive.
-                    </p>
+                    <div>
+                      <strong>
+                        {todayAttendance?.checkOutTime
+                          ? 'Entry & Exit completed for today.'
+                          : `Entry logged today at ${formatClockTime(todayAttendance?.checkInTime)}.`}
+                      </strong>
+                      <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                        {todayAttendance?.checkOutTime
+                          ? `Out at ${formatClockTime(todayAttendance.checkOutTime)} (${formatDuration(
+                              todayAttendance.durationMinutes
+                            )}) · `
+                          : 'Scan the reception QR before leaving to mark your Exit · '}
+                        <span className="mono tabular">{streaks.currentStreak}-day</span> streak active.
+                      </p>
+                    </div>
+                    {!todayAttendance?.checkOutTime && (
+                      <div>
+                        <button
+                          type="button"
+                          disabled={checkingIn}
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setQrScanMode('checkout');
+                            setShowQrScanner(true);
+                          }}
+                        >
+                          <QrCode size={15} />
+                          Scan Gym QR to Mark Exit
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
+                      setQrScanMode('checkin');
                       setShowQrScanner(true);
                     }}
                     style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
@@ -1656,6 +1724,11 @@ export default function MemberPortal() {
 
       {showQrScanner && (
         <QrScannerModal
+          title={
+            qrScanMode === 'checkout'
+              ? 'Scan Gym QR — Exit Marker'
+              : 'Scan Gym Front-Desk QR (Entry / Exit)'
+          }
           onScan={handleCheckInWithQr}
           onClose={() => setShowQrScanner(false)}
         />

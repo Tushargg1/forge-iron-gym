@@ -3,15 +3,16 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import MemberPortal from './pages/MemberPortal';
 import AdminPanel from './pages/AdminPanel';
+import StaffPortal from './pages/StaffPortal';
 import CheckInPage from './pages/CheckInPage';
 import { getStoredUser, getToken } from './api';
 
 function RequireAuth({
   children,
-  adminOnly = false,
+  allowedRoles,
 }: {
   children: React.ReactNode;
-  adminOnly?: boolean;
+  allowedRoles?: string[];
 }) {
   const token = getToken();
   const user = getStoredUser();
@@ -19,7 +20,9 @@ function RequireAuth({
   if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
-  if (adminOnly && user.role !== 'admin') {
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    if (user.role === 'admin') return <Navigate to="/admin" replace />;
+    if (user.role === 'trainer' || user.role === 'worker') return <Navigate to="/staff" replace />;
     return <Navigate to="/portal" replace />;
   }
   return <>{children}</>;
@@ -36,15 +39,23 @@ export default function App() {
         <Route
           path="/portal"
           element={
-            <RequireAuth>
+            <RequireAuth allowedRoles={['member', 'admin']}>
               <MemberPortal />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/staff"
+          element={
+            <RequireAuth allowedRoles={['trainer', 'worker', 'admin']}>
+              <StaffPortal />
             </RequireAuth>
           }
         />
         <Route
           path="/admin"
           element={
-            <RequireAuth adminOnly>
+            <RequireAuth allowedRoles={['admin']}>
               <AdminPanel />
             </RequireAuth>
           }

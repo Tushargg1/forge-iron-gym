@@ -101,10 +101,20 @@ export default function LandingPage() {
             <ThemeToggle />
             {user ? (
               <Link
-                to={user.role === 'admin' ? '/admin' : '/portal'}
+                to={
+                  user.role === 'admin'
+                    ? '/admin'
+                    : user.role === 'trainer' || user.role === 'worker'
+                    ? '/staff'
+                    : '/portal'
+                }
                 className="btn btn-primary btn-sm"
               >
-                {user.role === 'admin' ? 'Admin Panel' : 'Member Portal'}
+                {user.role === 'admin'
+                  ? 'Admin Panel'
+                  : user.role === 'trainer' || user.role === 'worker'
+                  ? 'Staff & Trainer Portal'
+                  : 'Member Portal'}
                 <ArrowRight size={15} />
               </Link>
             ) : (

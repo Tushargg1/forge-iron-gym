@@ -5,9 +5,14 @@ import { Camera, QrCode, X } from 'lucide-react';
 interface QrScannerModalProps {
   onScan: (decodedText: string) => void;
   onClose: () => void;
+  title?: string;
 }
 
-export default function QrScannerModal({ onScan, onClose }: QrScannerModalProps) {
+export default function QrScannerModal({
+  onScan,
+  onClose,
+  title = 'Scan Gym Front-Desk QR (Entry / Exit)',
+}: QrScannerModalProps) {
   const [manualCode, setManualCode] = useState('');
   const [cameraError, setCameraError] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -85,7 +90,7 @@ export default function QrScannerModal({ onScan, onClose }: QrScannerModalProps)
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Camera size={18} color="var(--accent)" />
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Scan Gym Front-Desk QR</h2>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{title}</h2>
           </div>
           <button type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close scanner">
             <X size={16} />

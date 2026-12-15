@@ -308,6 +308,8 @@ router.get('/attendance', (req, res) => {
       ...a,
       memberName: u ? u.name : 'Unknown',
       memberEmail: u ? u.email : '',
+      userRole: u ? u.role : 'member',
+      designation: u?.designation || '',
       avatarColor: u ? u.avatarColor : '#666',
     };
   });
@@ -322,7 +324,7 @@ router.post('/attendance', (req, res) => {
 
   if (!userId) return res.status(400).json({ error: 'userId is required' });
   const user = db.users.find((u) => u.id === userId);
-  if (!user) return res.status(404).json({ error: 'Member not found' });
+  if (!user) return res.status(404).json({ error: 'User not found' });
 
   const existing = db.attendance.find((a) => a.userId === userId && a.date === date);
   if (existing) {
@@ -334,14 +336,133 @@ router.post('/attendance', (req, res) => {
     userId,
     date,
     checkInTime: new Date().toISOString(),
+    checkOutTime: null,
+    durationMinutes: null,
     workoutType,
     note,
     markedBy: 'admin',
+    exitMarkedBy: null,
   };
 
   db.attendance.push(record);
   saveDb(db);
-  return res.status(201).json({ record });
+  return res.status(201).json({
+    record: {
+      ...record,
+      memberName: user.name,
+      memberEmail: user.email,
+      userRole: user.role,
+      designation: user.designation || '',
+      avatarColor: user.avatarColor || '#666',
+    },
+  });
+});
+
+router.post('/attendance/:id/exit', (req, res) => {
+  const db = loadDb();
+  const record = db.attendance.find((a) => a.id === req.params.id);
+  if (!record) return res.status(404).json({ error: 'Attendance record not found' });
+  if (record.checkOutTime) {
+    return res.status(409).json({ error: 'Exit already marked for this record' });
+  }
+  const nowIso = new Date().toISOString();
+  const startMs = new Date(record.checkInTime).getTime();
+  record.checkOutTime = nowIso;
+  record.durationMinutes = Math.max(1, Math.round((new Date(nowIso).getTime() - startMs) / 60000));
+  record.exitMarkedBy = 'admin';
+  saveDb(db);
+  return res.json({ record });
+});
+
+// STAFF (TRAINERS & WORKERS) LOGIN ACCOUNTS
+router.get('/staff', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const staff = db.users
+    .filter((u) => u.role === 'trainer' || u.role === 'worker')
+    .map((u) => {
+      const userAtt = db.attendance
+        .filter((a) => a.userId === u.id)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const streaks = computeStreaks(userAtt.map((a) => a.date), today);
+      const todayRecord = userAtt.find((a) => a.date === today) || null;
+      return {
+        ...sanitizeUser(u),
+        streaks,
+        todayRecord,
+      };
+    })
+    .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+
+  return res.json({ staff });
+});
+
+router.post('/staff', (req, res) => {
+  const {
+    name,
+    email,
+    phone = '',
+    password,
+    role = 'trainer',
+    designation = '',
+    department = '',
+    shiftTiming = '',
+  } = req.body || {};
+
+  if (!name || !email) {
+    return res.status(400).json({ error: 'Name and email are required' });
+  }
+  if (!['trainer', 'worker'].includes(role)) {
+    return res.status(400).json({ error: 'Role must be trainer or worker' });
+  }
+
+  const db = loadDb();
+  const cleanEmail = String(email).trim().toLowerCase();
+  if (db.users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+    return res.status(409).json({ error: 'An account with this email already exists' });
+  }
+
+  const today = toDateStr(new Date());
+  const colors = ['#E85D26', '#2E9E6B', '#3B82F6', '#14B8A6'];
+  const defaultPass = role === 'trainer' ? 'trainer123' : 'worker123';
+  const finalDesignation =
+    String(designation).trim() || (role === 'trainer' ? 'Floor Strength Coach' : 'Gym Operations Staff');
+
+  const staffUser = {
+    id: id('usr'),
+    name: String(name).trim(),
+    email: cleanEmail,
+    phone: String(phone).trim(),
+    passwordHash: bcrypt.hashSync(String(password || defaultPass), 10),
+    role,
+    designation: finalDesignation,
+    department: String(department).trim() || (role === 'trainer' ? 'Coaching' : 'Operations'),
+    shiftTiming: String(shiftTiming).trim() || '06:00 AM – 02:00 PM',
+    membershipPlan: 'Staff Access',
+    feeAmount: 0,
+    lastPaidDate: today,
+    feeDueDate: addDays(today, 365),
+    status: 'active',
+    avatarColor: colors[db.users.length % colors.length],
+    joinedAt: today,
+    goal: finalDesignation,
+  };
+
+  db.users.push(staffUser);
+  saveDb(db);
+  return res.status(201).json({ staffMember: sanitizeUser(staffUser) });
+});
+
+router.delete('/staff/:id', (req, res) => {
+  const db = loadDb();
+  const idx = db.users.findIndex(
+    (u) => u.id === req.params.id && (u.role === 'trainer' || u.role === 'worker')
+  );
+  if (idx === -1) return res.status(404).json({ error: 'Staff account not found' });
+  const removed = db.users.splice(idx, 1)[0];
+  db.attendance = db.attendance.filter((a) => a.userId !== removed.id);
+  saveDb(db);
+  return res.json({ deleted: removed.id });
 });
 
 router.delete('/attendance/:id', (req, res) => {

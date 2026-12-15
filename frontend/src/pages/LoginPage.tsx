@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Dumbbell, ArrowLeft, ShieldCheck, UserCheck } from 'lucide-react';
+import { Dumbbell, ArrowLeft, ShieldCheck, UserCheck, Wrench, Award } from 'lucide-react';
 import { apiFetch, setAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+
+function getHomePathForRole(role?: string) {
+  if (role === 'admin') return '/admin';
+  if (role === 'trainer' || role === 'worker') return '/staff';
+  return '/portal';
+}
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -35,7 +41,7 @@ export default function LoginPage() {
         body: JSON.stringify(payload),
       });
       setAuth(res.token, res.user);
-      navigate(redirectPath || (res.user.role === 'admin' ? '/admin' : '/portal'));
+      navigate(redirectPath || getHomePathForRole(res.user.role));
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
     } finally {
@@ -52,7 +58,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: demoEmail, password: demoPassword }),
       });
       setAuth(res.token, res.user);
-      navigate(redirectPath || (res.user.role === 'admin' ? '/admin' : '/portal'));
+      navigate(redirectPath || getHomePathForRole(res.user.role));
     } catch (err: any) {
       setError(err.message || 'Quick login failed');
     } finally {
@@ -123,11 +129,11 @@ export default function LoginPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h1 style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-                {mode === 'login' ? 'Member & Admin Sign In' : 'Join Forge & Iron'}
+                {mode === 'login' ? 'Portal Sign In' : 'Join Forge & Iron'}
               </h1>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 4 }}>
                 {mode === 'login'
-                  ? 'Access your daily check-in, streaks, classes, and fee status.'
+                  ? 'Sign in as Member, Trainer, Floor Staff, or Admin.'
                   : 'Create your member profile and start tracking attendance today.'}
               </p>
             </div>
@@ -321,6 +327,46 @@ export default function LoginPage() {
                 </span>
                 <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
                   admin@forgeiron.gym
+                </span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={loading}
+                onClick={() => quickLogin('vikram@forgeiron.gym', 'trainer123')}
+                style={{
+                  flexDirection: 'column',
+                  gap: 2,
+                  padding: '10px 12px',
+                  height: 'auto',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
+                  <Award size={15} color="var(--accent)" />
+                  Demo Trainer
+                </span>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                  vikram@forgeiron.gym
+                </span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={loading}
+                onClick={() => quickLogin('suresh@forgeiron.gym', 'worker123')}
+                style={{
+                  flexDirection: 'column',
+                  gap: 2,
+                  padding: '10px 12px',
+                  height: 'auto',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
+                  <Wrench size={15} color="var(--status-ok)" />
+                  Demo Worker
+                </span>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                  suresh@forgeiron.gym
                 </span>
               </button>
             </div>
