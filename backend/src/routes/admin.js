@@ -1,6 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { loadDb, saveDb, id } = require('../db');
+const { loadDb, saveDb, id, purgeExpiredInactiveData } = require('../db');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 
@@ -131,7 +131,14 @@ router.patch('/members/:id', (req, res) => {
   }
   if (feeAmount !== undefined) user.feeAmount = Number(feeAmount);
   if (feeDueDate !== undefined) user.feeDueDate = String(feeDueDate);
-  if (status !== undefined) user.status = String(status);
+  if (status !== undefined) {
+    user.status = String(status);
+    if (user.status === 'active') {
+      user.inactiveSince = null;
+    } else if (!user.inactiveSince) {
+      user.inactiveSince = toDateStr(new Date());
+    }
+  }
   if (goal !== undefined) user.goal = String(goal).trim();
   if (password && String(password).length >= 6) {
     user.passwordHash = bcrypt.hashSync(String(password), 10);
@@ -432,14 +439,21 @@ router.post('/reminders', (req, res) => {
 // SETTINGS
 router.patch('/settings', (req, res) => {
   const db = loadDb();
-  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'checkInCode', 'plans'];
+  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'checkInCode', 'inactiveRetentionDays', 'plans'];
   for (const key of allowed) {
     if (req.body[key] !== undefined) {
-      db.settings[key] = req.body[key];
+      db.settings[key] = key === 'inactiveRetentionDays' ? Math.max(1, Number(req.body[key])) : req.body[key];
     }
   }
+  const purgedUsers = purgeExpiredInactiveData(db);
   saveDb(db);
-  return res.json({ settings: db.settings });
+  return res.json({ settings: db.settings, purgedUsers });
+});
+
+router.post('/purge-inactive', (req, res) => {
+  const db = loadDb();
+  const purgedUsers = purgeExpiredInactiveData(db);
+  return res.json({ purgedUsers, retentionDays: Number(db.settings?.inactiveRetentionDays ?? 50) });
 });
 
 router.post('/rotate-qr', (req, res) => {

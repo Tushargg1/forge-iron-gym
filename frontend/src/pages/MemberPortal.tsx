@@ -16,13 +16,15 @@ import {
   User,
   QrCode,
   MessageCircle,
+  Activity,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
+import WorkoutPlanner from '../components/WorkoutPlanner';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
-type Tab = 'overview' | 'leaderboard' | 'classes' | 'fees' | 'profile';
+type Tab = 'overview' | 'workouts' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -299,6 +301,14 @@ export default function MemberPortal() {
           </button>
           <button
             type="button"
+            onClick={() => setTab('workouts')}
+            className={`btn btn-sm ${tab === 'workouts' ? 'btn-primary' : 'btn-secondary'}`}
+          >
+            <Activity size={15} />
+            Workout Plan &amp; Calories
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('leaderboard')}
             className={`btn btn-sm ${tab === 'leaderboard' ? 'btn-primary' : 'btn-secondary'}`}
           >
@@ -527,6 +537,9 @@ export default function MemberPortal() {
             </div>
           </div>
         )}
+
+        {/* WORKOUT PLAN & CALORIES TAB */}
+        {tab === 'workouts' && <WorkoutPlanner />}
 
         {/* LEADERBOARD TAB */}
         {tab === 'leaderboard' && (

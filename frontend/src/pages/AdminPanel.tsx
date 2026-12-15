@@ -1352,9 +1352,46 @@ export default function AdminPanel() {
                 onChange={(e) => setSettingsForm({ ...settingsForm, announcement: e.target.value })}
               />
             </label>
-            <div>
+            <label className="field">
+              <span className="field-label">Inactive Member Data Retention (Days before auto-delete)</span>
+              <input
+                className="input"
+                type="number"
+                min={1}
+                max={365}
+                value={settingsForm.inactiveRetentionDays ?? 50}
+                onChange={(e) =>
+                  setSettingsForm({
+                    ...settingsForm,
+                    inactiveRetentionDays: Number(e.target.value),
+                  })
+                }
+              />
+            </label>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button type="submit" className="btn btn-primary">
                 Save Club Settings
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={async () => {
+                  try {
+                    const res = await apiFetch<{ purgedUsers: number; retentionDays: number }>(
+                      '/admin/purge-inactive',
+                      { method: 'POST' }
+                    );
+                    notify(
+                      'ok',
+                      `Cleanup complete (${res.purgedUsers} expired inactive member(s) purged past ${res.retentionDays} days).`
+                    );
+                    await loadAll();
+                  } catch (err: any) {
+                    notify('err', err.message);
+                  }
+                }}
+              >
+                Purge Expired Inactive Data Now
               </button>
             </div>
           </form>

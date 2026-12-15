@@ -1,7 +1,12 @@
 const express = require('express');
 const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
-const { computeStreaks, getFeeStatus, toDateStr } = require('../utils/streaks');
+const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
+const {
+  computeBmi,
+  getRecommendedExercises,
+  generateWeeklyPlan,
+} = require('../utils/workoutEngine');
 
 const router = express.Router();
 
@@ -202,6 +207,204 @@ router.get('/payments', (req, res) => {
     .filter((p) => p.userId === req.user.id)
     .sort((a, b) => b.paidDate.localeCompare(a.paidDate));
   return res.json({ payments: history });
+});
+
+function buildBiometrics(user, today) {
+  const age = Number(user.age || 26);
+  const heightCm = Number(user.heightCm || 174);
+  const weightKg = Number(user.weightKg || 72);
+  const heightFixed = Boolean(user.heightFixed);
+  const lastHeight = user.lastHeightUpdatedAt || user.joinedAt || today;
+  const lastWeight = user.lastWeightUpdatedAt || user.joinedAt || today;
+  const heightReminderDue = !heightFixed && lastHeight <= addDays(today, -90);
+  const weightReminderDue = lastWeight <= addDays(today, -30);
+
+  return {
+    age,
+    heightCm,
+    heightFixed,
+    weightKg,
+    bmi: computeBmi(weightKg, heightCm),
+    lastHeightUpdatedAt: lastHeight,
+    lastWeightUpdatedAt: lastWeight,
+    heightReminderDue,
+    weightReminderDue,
+    daysPerWeek: Number(user.daysPerWeek || 4),
+    goal: user.goal || 'Strength & Hypertrophy',
+    weightHistory: user.weightHistory || [
+      { date: lastWeight, weightKg, bmi: computeBmi(weightKg, heightCm) },
+    ],
+  };
+}
+
+router.get('/workout', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const biometrics = buildBiometrics(user, today);
+  const planType = user.workoutPlanType || 'Push Pull Legs';
+  const profile = {
+    age: biometrics.age,
+    heightCm: biometrics.heightCm,
+    weightKg: biometrics.weightKg,
+    daysPerWeek: biometrics.daysPerWeek,
+    goal: biometrics.goal,
+  };
+
+  const weeklySchedule =
+    planType === 'Custom' && Array.isArray(user.customSchedule)
+      ? user.customSchedule
+      : generateWeeklyPlan(planType, profile);
+
+  const recommendedExercises = getRecommendedExercises(profile);
+  const logs = (db.workoutLogs || []).filter((l) => l.userId === user.id);
+  const todayLogs = logs.filter((l) => l.date === today);
+  const todayCompletedIds = todayLogs.map((l) => l.exerciseId);
+  const todayCalories = todayLogs.reduce((s, l) => s + Number(l.calories || 0), 0);
+
+  const sevenDaysAgo = addDays(today, -6);
+  const thirtyDaysAgo = addDays(today, -29);
+  const weeklyCalories = logs
+    .filter((l) => l.date >= sevenDaysAgo && l.date <= today)
+    .reduce((s, l) => s + Number(l.calories || 0), 0);
+  const monthlyCalories = logs
+    .filter((l) => l.date >= thirtyDaysAgo && l.date <= today)
+    .reduce((s, l) => s + Number(l.calories || 0), 0);
+
+  const last7Days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(today, -i);
+    const dayLogs = logs.filter((l) => l.date === d);
+    last7Days.push({
+      date: d,
+      calories: dayLogs.reduce((s, l) => s + Number(l.calories || 0), 0),
+      count: dayLogs.length,
+    });
+  }
+
+  return res.json({
+    activeMembership: user.status === 'active',
+    membershipStatus: user.status,
+    inactiveRetentionDays: Number(db.settings?.inactiveRetentionDays ?? 50),
+    biometrics,
+    planType,
+    weeklySchedule,
+    recommendedExercises,
+    todayCompletedIds,
+    progress: {
+      todayCalories,
+      todayCompletedCount: todayLogs.length,
+      weeklyCalories,
+      monthlyCalories,
+      last7Days,
+      monthlyExercisesDone: logs.filter((l) => l.date >= thirtyDaysAgo && l.date <= today).length,
+    },
+  });
+});
+
+router.post('/workout/plan', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.status !== 'active') {
+    return res.status(403).json({ error: 'Active membership required to modify workout plans.' });
+  }
+
+  const { planType, customSchedule } = req.body || {};
+  if (planType) user.workoutPlanType = String(planType);
+  if (Array.isArray(customSchedule)) {
+    user.customSchedule = customSchedule;
+  } else if (user.workoutPlanType === 'Custom' && !Array.isArray(user.customSchedule)) {
+    user.customSchedule = generateWeeklyPlan('Custom', {
+      age: user.age || 26,
+      heightCm: user.heightCm || 174,
+      weightKg: user.weightKg || 72,
+      daysPerWeek: user.daysPerWeek || 4,
+      goal: user.goal || 'Strength & Hypertrophy',
+    });
+  }
+
+  saveDb(db);
+  return res.json({ planType: user.workoutPlanType, customSchedule: user.customSchedule });
+});
+
+router.post('/workout/toggle-exercise', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.status !== 'active') {
+    return res.status(403).json({ error: 'Active membership required to log workouts.' });
+  }
+
+  const { exerciseId, name, muscleGroup = 'General', durationMin = 10, calories = 60 } = req.body || {};
+  if (!exerciseId || !name) {
+    return res.status(400).json({ error: 'exerciseId and name are required' });
+  }
+
+  if (!db.workoutLogs) db.workoutLogs = [];
+  const idx = db.workoutLogs.findIndex(
+    (l) => l.userId === user.id && l.date === today && l.exerciseId === exerciseId
+  );
+
+  let completed = false;
+  if (idx >= 0) {
+    db.workoutLogs.splice(idx, 1);
+    completed = false;
+  } else {
+    db.workoutLogs.push({
+      id: id('wlog'),
+      userId: user.id,
+      date: today,
+      exerciseId,
+      name,
+      muscleGroup,
+      durationMin: Number(durationMin) || 10,
+      calories: Number(calories) || 60,
+      completedAt: new Date().toISOString(),
+    });
+    completed = true;
+  }
+
+  saveDb(db);
+  return res.json({ completed, exerciseId });
+});
+
+router.patch('/biometrics', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { age, heightCm, heightFixed, weightKg, daysPerWeek, goal } = req.body || {};
+  if (age !== undefined) user.age = Number(age);
+  if (heightFixed !== undefined) user.heightFixed = Boolean(heightFixed);
+  if (heightCm !== undefined && Number(heightCm) > 0) {
+    user.heightCm = Number(heightCm);
+    user.lastHeightUpdatedAt = today;
+  }
+  if (daysPerWeek !== undefined) user.daysPerWeek = Math.min(6, Math.max(3, Number(daysPerWeek)));
+  if (goal !== undefined) user.goal = String(goal).trim();
+
+  if (weightKg !== undefined && Number(weightKg) > 0) {
+    const newW = Number(weightKg);
+    user.weightKg = newW;
+    user.lastWeightUpdatedAt = today;
+    if (!Array.isArray(user.weightHistory)) user.weightHistory = [];
+    const bmi = computeBmi(newW, user.heightCm || 174);
+    const lastEntry = user.weightHistory[user.weightHistory.length - 1];
+    if (lastEntry && lastEntry.date === today) {
+      lastEntry.weightKg = newW;
+      lastEntry.bmi = bmi;
+    } else {
+      user.weightHistory.push({ date: today, weightKg: newW, bmi });
+    }
+  }
+
+  saveDb(db);
+  return res.json({ biometrics: buildBiometrics(user, today) });
 });
 
 module.exports = router;

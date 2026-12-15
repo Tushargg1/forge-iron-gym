@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { toDateStr, addDays } = require('./utils/streaks');
+const { computeBmi } = require('./utils/workoutEngine');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'gym-db.json');
@@ -75,6 +76,21 @@ function createSeedData() {
       avatarColor: '#E85D26',
       joinedAt: addDays(today, -180),
       goal: 'Strength & Hypertrophy',
+      age: 26,
+      heightCm: 176,
+      heightFixed: false,
+      weightKg: 74,
+      lastHeightUpdatedAt: addDays(today, -120),
+      lastWeightUpdatedAt: addDays(today, -32), // Triggers monthly weight reminder!
+      daysPerWeek: 5,
+      workoutPlanType: 'Push Pull Legs',
+      customSchedule: null,
+      weightHistory: [
+        { date: addDays(today, -92), weightKg: 76.5, bmi: computeBmi(76.5, 176) },
+        { date: addDays(today, -62), weightKg: 75.2, bmi: computeBmi(75.2, 176) },
+        { date: addDays(today, -32), weightKg: 74.0, bmi: computeBmi(74.0, 176) },
+      ],
+      inactiveSince: null,
     },
     {
       id: 'usr_elena',
@@ -524,8 +540,37 @@ function createSeedData() {
     contactPhone: '+91 80 4120 8800',
     announcement: `Winter Strength Classic is scheduled for ${addDays(today, 5)} at 09:00 AM. Reserve your platform slot in Classes & Events.`,
     checkInCode: 'FORGE-IRON-CHECKIN',
+    inactiveRetentionDays: 50,
     plans,
   };
+
+  // Seed 14 days of workout exercise completion logs for Aarav so weekly/monthly calorie charts are populated
+  const workoutLogs = [];
+  const sampleExercises = [
+    { exerciseId: 'ex_bench', name: 'Barbell Bench Press', muscleGroup: 'Chest', durationMin: 14, calories: 104 },
+    { exerciseId: 'ex_incline_db', name: 'Incline Dumbbell Press', muscleGroup: 'Chest', durationMin: 12, calories: 81 },
+    { exerciseId: 'ex_ohp', name: 'Overhead Barbell / DB Press', muscleGroup: 'Shoulders', durationMin: 11, calories: 75 },
+    { exerciseId: 'ex_lat_pulldown', name: 'Lat Pulldown / Assisted Pull-Up', muscleGroup: 'Back', durationMin: 12, calories: 81 },
+    { exerciseId: 'ex_squat', name: 'Barbell / Goblet Squat', muscleGroup: 'Quads', durationMin: 15, calories: 120 },
+  ];
+  for (let i = 1; i <= 14; i++) {
+    const d = addDays(today, -i);
+    const count = 2 + (i % 3);
+    for (let j = 0; j < count; j++) {
+      const ex = sampleExercises[(i + j) % sampleExercises.length];
+      workoutLogs.push({
+        id: id('wlog'),
+        userId: 'usr_aarav',
+        date: d,
+        exerciseId: ex.exerciseId,
+        name: ex.name,
+        muscleGroup: ex.muscleGroup,
+        durationMin: ex.durationMin,
+        calories: ex.calories,
+        completedAt: `${d}T07:30:00.000Z`,
+      });
+    }
+  }
 
   return {
     users,
@@ -533,8 +578,31 @@ function createSeedData() {
     classes,
     payments,
     reminders,
+    workoutLogs,
     settings,
   };
+}
+
+function purgeExpiredInactiveData(db) {
+  const retentionDays = Number(db.settings?.inactiveRetentionDays ?? 50);
+  const cutoff = addDays(toDateStr(new Date()), -retentionDays);
+  let purgedUsers = 0;
+
+  db.users.forEach((u) => {
+    if (u.role === 'member' && u.status !== 'active' && u.inactiveSince && u.inactiveSince <= cutoff) {
+      db.workoutLogs = (db.workoutLogs || []).filter((l) => l.userId !== u.id);
+      db.attendance = (db.attendance || []).filter((a) => a.userId !== u.id);
+      u.weightHistory = [];
+      u.customSchedule = null;
+      u.purgedAt = toDateStr(new Date());
+      purgedUsers += 1;
+    }
+  });
+
+  if (purgedUsers > 0) {
+    saveDb(db);
+  }
+  return purgedUsers;
 }
 
 let dbCache = null;
@@ -552,6 +620,11 @@ function loadDb() {
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     dbCache = JSON.parse(raw);
+    if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
+    if (dbCache.settings && dbCache.settings.inactiveRetentionDays === undefined) {
+      dbCache.settings.inactiveRetentionDays = 50;
+    }
+    purgeExpiredInactiveData(dbCache);
     return dbCache;
   } catch (err) {
     dbCache = createSeedData();
@@ -581,4 +654,5 @@ module.exports = {
   loadDb,
   saveDb,
   resetDb,
+  purgeExpiredInactiveData,
 };

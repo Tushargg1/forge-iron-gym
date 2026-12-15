@@ -1,0 +1,591 @@
+import { useEffect, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Circle,
+  Dumbbell,
+  Flame,
+  Plus,
+  Scale,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { apiFetch } from '../api';
+
+const PLAN_OPTIONS = [
+  'Push Pull Legs',
+  'Upper / Lower',
+  'Full Body',
+  'Bro Split (5-Day)',
+  'Custom',
+] as const;
+
+const GOAL_OPTIONS = [
+  'Strength & Hypertrophy',
+  'Fat Loss & Conditioning',
+  'Powerlifting & Strength',
+  'Endurance & Mobility',
+  'General Fitness',
+];
+
+function getTodayWeekday(): string {
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return names[new Date().getDay()];
+}
+
+export default function WorkoutPlanner() {
+  const [data, setData] = useState<any>(null);
+  const [selectedDay, setSelectedDay] = useState<string>(getTodayWeekday());
+  const [loading, setLoading] = useState(true);
+  const [savingBio, setSavingBio] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const [bioForm, setBioForm] = useState({
+    age: 26,
+    heightCm: 176,
+    heightFixed: false,
+    weightKg: 74,
+    daysPerWeek: 4,
+    goal: 'Strength & Hypertrophy',
+  });
+
+  async function loadWorkout() {
+    try {
+      const res = await apiFetch('/member/workout');
+      setData(res);
+      setBioForm({
+        age: res.biometrics.age,
+        heightCm: res.biometrics.heightCm,
+        heightFixed: res.biometrics.heightFixed,
+        weightKg: res.biometrics.weightKg,
+        daysPerWeek: res.biometrics.daysPerWeek,
+        goal: res.biometrics.goal,
+      });
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadWorkout();
+  }, []);
+
+  async function handleSaveBiometrics(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingBio(true);
+    setMsg(null);
+    try {
+      await apiFetch('/member/biometrics', {
+        method: 'PATCH',
+        body: JSON.stringify(bioForm),
+      });
+      setMsg({ type: 'ok', text: 'Body metrics & goal saved. Recommendations updated!' });
+      await loadWorkout();
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    } finally {
+      setSavingBio(false);
+    }
+  }
+
+  async function handleSelectPlan(planType: string) {
+    setMsg(null);
+    try {
+      await apiFetch('/member/workout/plan', {
+        method: 'POST',
+        body: JSON.stringify({ planType }),
+      });
+      await loadWorkout();
+      setMsg({ type: 'ok', text: `Switched weekly plan to ${planType}.` });
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    }
+  }
+
+  async function handleToggleExercise(ex: any) {
+    setTogglingId(ex.id);
+    setMsg(null);
+    try {
+      await apiFetch('/member/workout/toggle-exercise', {
+        method: 'POST',
+        body: JSON.stringify({
+          exerciseId: ex.id,
+          name: ex.name,
+          muscleGroup: ex.muscleGroup,
+          durationMin: ex.durationMin,
+          calories: ex.calories,
+        }),
+      });
+      await loadWorkout();
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  async function handleAddCustomExercise(ex: any) {
+    if (!data) return;
+    const updated = data.weeklySchedule.map((d: any) => {
+      if (d.day !== selectedDay) return d;
+      if (d.exercises.some((e: any) => e.id === ex.id)) return d;
+      return { ...d, isRest: false, exercises: [...d.exercises, ex] };
+    });
+    try {
+      await apiFetch('/member/workout/plan', {
+        method: 'POST',
+        body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
+      });
+      await loadWorkout();
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    }
+  }
+
+  async function handleRemoveCustomExercise(exId: string) {
+    if (!data) return;
+    const updated = data.weeklySchedule.map((d: any) => {
+      if (d.day !== selectedDay) return d;
+      return { ...d, exercises: d.exercises.filter((e: any) => e.id !== exId) };
+    });
+    try {
+      await apiFetch('/member/workout/plan', {
+        method: 'POST',
+        body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
+      });
+      await loadWorkout();
+    } catch (err: any) {
+      setMsg({ type: 'err', text: err.message });
+    }
+  }
+
+  if (loading) {
+    return <div style={{ color: 'var(--text-secondary)' }}>Loading intelligent workout planner...</div>;
+  }
+
+  if (!data) return null;
+
+  const {
+    activeMembership,
+    inactiveRetentionDays,
+    biometrics,
+    planType,
+    weeklySchedule,
+    recommendedExercises,
+    todayCompletedIds,
+    progress,
+  } = data;
+
+  const dayObj = weeklySchedule.find((d: any) => d.day === selectedDay) || weeklySchedule[0];
+  const completedSet = new Set<string>(todayCompletedIds || []);
+  const maxCal = Math.max(100, ...(progress.last7Days || []).map((d: any) => d.calories));
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Inactive Membership Notice */}
+      {!activeMembership && (
+        <div
+          role="alert"
+          style={{
+            padding: '14px 18px',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--status-danger-soft)',
+            border: '1px solid rgba(197, 48, 48, 0.35)',
+            color: 'var(--status-danger)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <AlertTriangle size={20} />
+          <div>
+            <strong>Membership Inactive</strong> — Workout tracking is paused until renewed. Your
+            saved progress is retained for <span className="mono">{inactiveRetentionDays}</span> days
+            before automatic cleanup.
+          </div>
+        </div>
+      )}
+
+      {/* Monthly Weight / Height Reminder */}
+      {(biometrics.weightReminderDue || biometrics.heightReminderDue) && (
+        <div
+          role="status"
+          style={{
+            padding: '14px 18px',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--status-warn-soft)',
+            border: '1px solid rgba(180, 116, 0, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Scale size={18} color="var(--status-warn)" />
+            <span style={{ fontSize: '0.9rem' }}>
+              {biometrics.weightReminderDue && (
+                <strong>Monthly Weight Check-In Due: </strong>
+              )}
+              Update your current weight{' '}
+              {biometrics.heightReminderDue ? 'and height (or mark height as fixed) ' : ''}
+              below to keep calorie &amp; exercise targets accurate.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {msg && (
+        <div
+          style={{
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-sm)',
+            backgroundColor: msg.type === 'ok' ? 'var(--status-ok-soft)' : 'var(--status-danger-soft)',
+            color: msg.type === 'ok' ? 'var(--status-ok)' : 'var(--status-danger)',
+            fontSize: '0.875rem',
+          }}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      {/* Calorie & Progress KPIs */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 195px), 1fr))',
+          gap: 14,
+        }}
+      >
+        <div className="panel" style={{ padding: 20 }}>
+          <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Today&apos;s Burnt Calories</div>
+          <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+            {progress.todayCalories} kcal
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+            {progress.todayCompletedCount} exercises done today
+          </div>
+        </div>
+        <div className="panel" style={{ padding: 20 }}>
+          <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Weekly Progress (7d)</div>
+          <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
+            {progress.weeklyCalories.toLocaleString('en-IN')} kcal
+          </div>
+        </div>
+        <div className="panel" style={{ padding: 20 }}>
+          <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Monthly Progress (30d)</div>
+          <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--status-ok)', marginTop: 4 }}>
+            {progress.monthlyCalories.toLocaleString('en-IN')} kcal
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+            {progress.monthlyExercisesDone} exercises logged
+          </div>
+        </div>
+        <div className="panel" style={{ padding: 20 }}>
+          <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Body Mass Index</div>
+          <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
+            {biometrics.bmi}
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+            {biometrics.weightKg} kg · {biometrics.heightCm} cm
+          </div>
+        </div>
+      </div>
+
+      {/* Biometrics & Smart Goal Settings + 7-Day Calorie Chart */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
+          gap: 18,
+        }}
+      >
+        <form onSubmit={handleSaveBiometrics} className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Sparkles size={17} color="var(--accent)" />
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Body Metrics &amp; Smart Goal</h2>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+            <label className="field">
+              <span className="field-label">Age</span>
+              <input
+                className="input"
+                type="number"
+                min={14}
+                max={90}
+                value={bioForm.age}
+                onChange={(e) => setBioForm({ ...bioForm, age: Number(e.target.value) })}
+              />
+            </label>
+            <label className="field">
+              <span className="field-label">Height (cm)</span>
+              <input
+                className="input"
+                type="number"
+                min={100}
+                max={230}
+                disabled={bioForm.heightFixed}
+                value={bioForm.heightCm}
+                onChange={(e) => setBioForm({ ...bioForm, heightCm: Number(e.target.value) })}
+              />
+            </label>
+            <label className="field">
+              <span className="field-label">Weight (kg)</span>
+              <input
+                className="input"
+                type="number"
+                step="0.1"
+                min={30}
+                max={220}
+                value={bioForm.weightKg}
+                onChange={(e) => setBioForm({ ...bioForm, weightKg: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={bioForm.heightFixed}
+              onChange={(e) => setBioForm({ ...bioForm, heightFixed: e.target.checked })}
+            />
+            Mark height as fixed (stop height update reminders)
+          </label>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <label className="field">
+              <span className="field-label">Workout Days / Week</span>
+              <select
+                className="select"
+                value={bioForm.daysPerWeek}
+                onChange={(e) => setBioForm({ ...bioForm, daysPerWeek: Number(e.target.value) })}
+              >
+                <option value={3}>3 days / week</option>
+                <option value={4}>4 days / week</option>
+                <option value={5}>5 days / week</option>
+                <option value={6}>6 days / week</option>
+              </select>
+            </label>
+            <label className="field">
+              <span className="field-label">End Goal</span>
+              <select
+                className="select"
+                value={bioForm.goal}
+                onChange={(e) => setBioForm({ ...bioForm, goal: e.target.value })}
+              >
+                {GOAL_OPTIONS.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-sm" disabled={savingBio}>
+            {savingBio ? 'Updating...' : 'Save Metrics & Refresh Recommendations'}
+          </button>
+        </form>
+
+        {/* 7-Day Calorie Burn + Weight History */}
+        <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+          <div>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>7-Day Calorie Burn</h2>
+            <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+              Calories burned from completed exercises
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(7, 1fr)',
+              gap: 10,
+              alignItems: 'end',
+              height: 120,
+            }}
+          >
+            {(progress.last7Days || []).map((d: any) => (
+              <div key={d.date} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
+                <span className="mono tabular" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                  {d.calories}
+                </span>
+                <div
+                  style={{
+                    width: '100%',
+                    maxWidth: 34,
+                    height: `${Math.max(8, (d.calories / maxCal) * 100)}%`,
+                    backgroundColor: 'var(--accent)',
+                    borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                  }}
+                />
+                <span className="mono tabular" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  {d.date.slice(5)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 10, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            <strong>Saved Weight History:</strong>{' '}
+            {(biometrics.weightHistory || [])
+              .slice(-4)
+              .map((w: any) => `${w.date}: ${w.weightKg}kg`)
+              .join(' → ')}
+          </div>
+        </div>
+      </div>
+
+      {/* Weekly Plan Selector & Daily Exercises */}
+      <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Weekly Workout Plan</h2>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+              Tailored for {biometrics.age} yrs · {biometrics.heightCm} cm · {biometrics.weightKg} kg · {biometrics.goal}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {PLAN_OPTIONS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                disabled={!activeMembership}
+                onClick={() => handleSelectPlan(p)}
+                className={`btn btn-sm ${planType === p ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Day Selector */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {weeklySchedule.map((d: any) => (
+            <button
+              key={d.day}
+              type="button"
+              onClick={() => setSelectedDay(d.day)}
+              className={`btn btn-sm ${selectedDay === d.day ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ border: '1px solid var(--border-subtle)' }}
+            >
+              {d.day.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+
+        {dayObj && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Dumbbell size={17} color="var(--accent)" />
+                <strong style={{ fontSize: '1.05rem' }}>
+                  {dayObj.day}: {dayObj.focus}
+                </strong>
+              </div>
+              <span className="badge badge-accent mono tabular">
+                <Flame size={13} />
+                {dayObj.exercises.reduce((s: number, e: any) => s + Number(e.calories || 0), 0)} kcal target
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {dayObj.exercises.map((ex: any) => {
+                const done = completedSet.has(ex.id);
+                return (
+                  <div
+                    key={ex.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: 12,
+                      padding: '12px 14px',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: done ? 'var(--status-ok-soft)' : 'var(--bg-surface)',
+                      border: `1px solid ${done ? 'rgba(29, 122, 79, 0.35)' : 'var(--border-subtle)'}`,
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <strong style={{ fontSize: '0.95rem' }}>{ex.name}</strong>
+                        <span className="badge badge-neutral">{ex.muscleGroup}</span>
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                        <span className="mono tabular">{ex.sets} sets × {ex.reps}</span> ·{' '}
+                        <span className="mono tabular">{ex.durationMin} min</span> ·{' '}
+                        <span className="mono tabular" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                          ~{ex.calories} kcal
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {ex.recommendedReason}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <button
+                        type="button"
+                        disabled={!activeMembership || togglingId === ex.id}
+                        onClick={() => handleToggleExercise(ex)}
+                        className={`btn btn-sm ${done ? 'btn-primary' : 'btn-secondary'}`}
+                      >
+                        {done ? <CheckCircle2 size={15} /> : <Circle size={15} />}
+                        {done ? 'Done' : 'Mark Done'}
+                      </button>
+                      {planType === 'Custom' && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCustomExercise(ex.id)}
+                          className="btn btn-danger btn-sm"
+                          aria-label={`Remove ${ex.name}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Smart Recommended Exercises Picker for Custom Plan */}
+        {planType === 'Custom' && (
+          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Activity size={16} color="var(--accent)" />
+              <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>
+                Recommended Exercises for {selectedDay} (Click to Add)
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {recommendedExercises.map((ex: any) => {
+                const already = dayObj?.exercises.some((e: any) => e.id === ex.id);
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    disabled={already || !activeMembership}
+                    onClick={() => handleAddCustomExercise(ex)}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <Plus size={14} />
+                    {ex.name} ({ex.calories} kcal)
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
