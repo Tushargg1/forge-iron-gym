@@ -39,11 +39,19 @@ router.get('/overview', (req, res) => {
     last7Days.push({ date: d, count });
   }
 
+  const staffUsers = db.users.filter((u) => u.role === 'trainer' || u.role === 'worker');
+  const staffIds = new Set(staffUsers.map((u) => u.id));
+  const staffOnFloorToday = checkedInToday.filter((a) => staffIds.has(a.userId) && !a.checkOutTime).length;
+  const membersOnFloorToday = checkedInToday.filter((a) => !staffIds.has(a.userId) && !a.checkOutTime).length;
+
   return res.json({
     kpis: {
       totalMembers: members.length,
       activeMembers: activeMembers.length,
+      totalStaff: staffUsers.length,
       checkedInToday: checkedInToday.length,
+      membersOnFloorToday,
+      staffOnFloorToday,
       overdueCount,
       dueSoonCount,
       totalClasses: db.classes.length,
@@ -271,6 +279,32 @@ router.get('/members/:id/record', (req, res) => {
   const heightCm = Number(user.heightCm || 174);
   const weightKg = Number(user.weightKg || 72);
 
+  const totalMinutesLogged = attendanceList.reduce(
+    (s, a) => s + Number(a.durationMinutes || 0),
+    0
+  );
+  const monthlyMinutesLogged = attendanceList
+    .filter((a) => a.date >= thirtyDaysAgo && a.date <= today)
+    .reduce((s, a) => s + Number(a.durationMinutes || 0), 0);
+
+  const firstName = user.name.split(' ')[0].toLowerCase();
+  const assignedClasses =
+    user.role === 'trainer'
+      ? db.classes
+          .filter((c) => c.trainer.toLowerCase().includes(firstName))
+          .map((c) => ({
+            id: c.id,
+            title: c.title,
+            category: c.category,
+            dayOfWeek: c.dayOfWeek,
+            startTime: c.startTime,
+            endTime: c.endTime,
+            location: c.location,
+            capacity: c.capacity,
+            enrolledCount: c.enrolledUserIds.length,
+          }))
+      : [];
+
   return res.json({
     member: {
       ...sanitizeUser(user),
@@ -278,15 +312,20 @@ router.get('/members/:id/record', (req, res) => {
     },
     streaks,
     feeInfo,
-    recentAttendance: attendanceList.slice(0, 20),
+    recentAttendance: attendanceList.slice(0, 30),
     workoutLogs: workoutLogs.slice(0, 30),
     calorieSummary: {
       weeklyCalories,
       monthlyCalories,
       totalWorkoutsLogged: workoutLogs.length,
     },
+    attendanceSummary: {
+      totalMinutesLogged,
+      monthlyHours: Math.round((monthlyMinutesLogged / 60) * 10) / 10,
+    },
     payments,
     enrolledClasses,
+    assignedClasses,
   });
 });
 
@@ -451,6 +490,34 @@ router.post('/staff', (req, res) => {
   db.users.push(staffUser);
   saveDb(db);
   return res.status(201).json({ staffMember: sanitizeUser(staffUser) });
+});
+
+router.patch('/staff/:id', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find(
+    (u) => u.id === req.params.id && (u.role === 'trainer' || u.role === 'worker')
+  );
+  if (!user) return res.status(404).json({ error: 'Staff account not found' });
+
+  const { name, phone, role, designation, department, shiftTiming, status, password } =
+    req.body || {};
+
+  if (name !== undefined) user.name = String(name).trim();
+  if (phone !== undefined) user.phone = String(phone).trim();
+  if (role === 'trainer' || role === 'worker') user.role = role;
+  if (designation !== undefined) {
+    user.designation = String(designation).trim();
+    user.goal = user.designation;
+  }
+  if (department !== undefined) user.department = String(department).trim();
+  if (shiftTiming !== undefined) user.shiftTiming = String(shiftTiming).trim();
+  if (status !== undefined) user.status = String(status);
+  if (password && String(password).length >= 6) {
+    user.passwordHash = bcrypt.hashSync(String(password), 10);
+  }
+
+  saveDb(db);
+  return res.json({ staffMember: sanitizeUser(user) });
 });
 
 router.delete('/staff/:id', (req, res) => {

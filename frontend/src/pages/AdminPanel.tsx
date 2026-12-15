@@ -74,6 +74,7 @@ export default function AdminPanel() {
   });
 
   const [editingMember, setEditingMember] = useState<any>(null);
+  const [editingStaff, setEditingStaff] = useState<any>(null);
   const [attForm, setAttForm] = useState({
     userId: '',
     date: new Date().toISOString().slice(0, 10),
@@ -320,6 +321,22 @@ export default function AdminPanel() {
         shiftTiming: '06:00 AM – 02:00 PM',
       });
       notify('ok', 'Trainer / staff login account created.');
+      await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleSaveStaffEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingStaff) return;
+    try {
+      await apiFetch(`/admin/staff/${editingStaff.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(editingStaff),
+      });
+      setEditingStaff(null);
+      notify('ok', 'Trainer / staff details updated.');
       await loadAll();
     } catch (err: any) {
       notify('err', err.message);
@@ -663,6 +680,18 @@ export default function AdminPanel() {
                 <div className="kpi-value" style={{ color: 'var(--status-ok)' }}>
                   {overview.kpis.checkedInToday}
                 </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                  On Floor: {overview.kpis.membersOnFloorToday ?? 0} members · {overview.kpis.staffOnFloorToday ?? 0} staff
+                </div>
+              </div>
+              <div className="panel kpi-card">
+                <div className="kpi-head">
+                  <span>Trainers &amp; Staff</span>
+                  <span className="stat-icon-chip"><Award size={16} /></span>
+                </div>
+                <div className="kpi-value">
+                  {overview.kpis.totalStaff ?? staff.length}
+                </div>
               </div>
               <div className="panel kpi-card">
                 <div className="kpi-head">
@@ -763,7 +792,7 @@ export default function AdminPanel() {
             >
               <div className="panel table-wrap">
                 <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Recent Member Check-Ins</h3>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Recent Entries &amp; Exits (All Roles)</h3>
                   <button type="button" onClick={() => setTab('attendance')} className="btn btn-ghost btn-sm">
                     View All
                   </button>
@@ -772,18 +801,26 @@ export default function AdminPanel() {
                   <thead>
                     <tr>
                       <th>Date</th>
-                      <th>Member</th>
-                      <th>Workout</th>
-                      <th>Note</th>
+                      <th>Name &amp; Role</th>
+                      <th>Entry / Exit</th>
+                      <th>Focus / Shift</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {attendance.slice(0, 6).map((a) => (
+                    {attendance.slice(0, 8).map((a) => (
                       <tr key={a.id}>
                         <td className="mono tabular">{a.date}</td>
-                        <td style={{ fontWeight: 600 }}>{a.memberName}</td>
+                        <td>
+                          <div style={{ fontWeight: 600 }}>{a.memberName}</div>
+                          <span className={`badge ${a.userRole === 'trainer' ? 'badge-accent' : a.userRole === 'worker' ? 'badge-ok' : 'badge-neutral'}`}>
+                            {a.userRole || 'member'}
+                          </span>
+                        </td>
+                        <td className="mono tabular" style={{ fontSize: '0.8rem' }}>
+                          <div>In: {formatClockTime(a.checkInTime)}</div>
+                          <div>Out: {a.checkOutTime ? formatClockTime(a.checkOutTime) : 'On Floor'}</div>
+                        </td>
                         <td>{a.workoutType}</td>
-                        <td style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{a.note || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -2000,16 +2037,106 @@ export default function AdminPanel() {
               </form>
             )}
 
+            {editingStaff && (
+              <form
+                onSubmit={handleSaveStaffEdit}
+                className="panel"
+                style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12, borderColor: 'var(--accent)' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>
+                    Edit Staff Details: {editingStaff.name}
+                  </h3>
+                  <button type="button" onClick={() => setEditingStaff(null)} className="btn btn-ghost btn-sm">
+                    <X size={15} />
+                  </button>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12 }}>
+                  <label className="field">
+                    <span className="field-label">Full Name</span>
+                    <input
+                      className="input"
+                      required
+                      value={editingStaff.name}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, name: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Role</span>
+                    <select
+                      className="select"
+                      value={editingStaff.role}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, role: e.target.value })}
+                    >
+                      <option value="trainer">Trainer / Coach</option>
+                      <option value="worker">Worker / Operations</option>
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Designation</span>
+                    <input
+                      className="input"
+                      value={editingStaff.designation || ''}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, designation: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Department</span>
+                    <input
+                      className="input"
+                      value={editingStaff.department || ''}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, department: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Shift Timing</span>
+                    <input
+                      className="input"
+                      value={editingStaff.shiftTiming || ''}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, shiftTiming: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Phone</span>
+                    <input
+                      className="input"
+                      value={editingStaff.phone || ''}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, phone: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Status</span>
+                    <select
+                      className="select"
+                      value={editingStaff.status}
+                      onChange={(e) => setEditingStaff({ ...editingStaff, status: e.target.value })}
+                    >
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </label>
+                </div>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    Save Staff Changes
+                  </button>
+                  <button type="button" onClick={() => setEditingStaff(null)} className="btn btn-ghost btn-sm">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
             <div className="panel table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Role &amp; Designation</th>
-                    <th>Shift Timing</th>
+                    <th>Name &amp; Contact</th>
+                    <th>Role, Designation &amp; Dept</th>
+                    <th>Shift &amp; Joined</th>
                     <th>Today Entry / Exit</th>
                     <th>Streak</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2018,14 +2145,21 @@ export default function AdminPanel() {
                       <td>
                         <div style={{ fontWeight: 600 }}>{s.name}</div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{s.email}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{s.phone || '—'}</div>
                       </td>
                       <td>
                         <span className={`badge ${s.role === 'trainer' ? 'badge-accent' : 'badge-ok'}`}>
                           {s.role}
-                        </span>
-                        <div style={{ fontSize: '0.82rem', marginTop: 4 }}>{s.designation}</div>
+                        </span>{' '}
+                        <span className="badge badge-neutral">{s.department || 'Gym'}</span>
+                        <div style={{ fontSize: '0.82rem', marginTop: 4, fontWeight: 500 }}>{s.designation}</div>
                       </td>
-                      <td className="mono tabular" style={{ fontSize: '0.82rem' }}>{s.shiftTiming || '—'}</td>
+                      <td>
+                        <div className="mono tabular" style={{ fontSize: '0.82rem' }}>{s.shiftTiming || '—'}</div>
+                        <div className="mono tabular" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                          Joined {s.joinedAt || '—'}
+                        </div>
+                      </td>
                       <td>
                         {s.todayRecord ? (
                           <div className="mono tabular" style={{ fontSize: '0.8rem' }}>
@@ -2043,14 +2177,39 @@ export default function AdminPanel() {
                       </td>
                       <td className="mono tabular">{s.streaks?.currentStreak ?? 0}d</td>
                       <td>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteStaff(s.id, s.name)}
-                          className="btn btn-danger btn-sm"
-                          aria-label={`Remove ${s.name}`}
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const rec = await apiFetch(`/admin/members/${s.id}/record`);
+                                setViewingRecord(rec);
+                              } catch (err: any) {
+                                notify('err', err.message);
+                              }
+                            }}
+                            className="btn btn-secondary btn-sm"
+                            title="View Full Staff Details & Entry/Exit Log"
+                          >
+                            <Eye size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingStaff({ ...s })}
+                            className="btn btn-secondary btn-sm"
+                            aria-label={`Edit ${s.name}`}
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteStaff(s.id, s.name)}
+                            className="btn btn-danger btn-sm"
+                            aria-label={`Remove ${s.name}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -2227,8 +2386,14 @@ export default function AdminPanel() {
               }}
             >
               <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Plan</div>
-                <div style={{ fontWeight: 600 }}>{viewingRecord.member.membershipPlan}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                  {viewingRecord.member.role === 'member' ? 'Plan' : 'Role & Designation'}
+                </div>
+                <div style={{ fontWeight: 600 }}>
+                  {viewingRecord.member.role === 'member'
+                    ? viewingRecord.member.membershipPlan
+                    : `${viewingRecord.member.role.toUpperCase()} · ${viewingRecord.member.designation || 'Staff'}`}
+                </div>
               </div>
               <div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Streak</div>
@@ -2236,19 +2401,105 @@ export default function AdminPanel() {
                   {viewingRecord.streaks.currentStreak}d (Best {viewingRecord.streaks.longestStreak}d)
                 </div>
               </div>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Body Metrics</div>
-                <div className="mono tabular" style={{ fontWeight: 600 }}>
-                  {viewingRecord.member.age || 25}y · {viewingRecord.member.heightCm || 174}cm · {viewingRecord.member.weightKg || 72}kg (BMI {viewingRecord.member.bmi})
-                </div>
-              </div>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>30d Calories</div>
-                <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--status-ok)' }}>
-                  {viewingRecord.calorieSummary.monthlyCalories.toLocaleString('en-IN')} kcal
-                </div>
+              {viewingRecord.member.role === 'member' ? (
+                <>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Body Metrics</div>
+                    <div className="mono tabular" style={{ fontWeight: 600 }}>
+                      {viewingRecord.member.age || 25}y · {viewingRecord.member.heightCm || 174}cm · {viewingRecord.member.weightKg || 72}kg (BMI {viewingRecord.member.bmi})
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>30d Calories</div>
+                    <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--status-ok)' }}>
+                      {viewingRecord.calorieSummary.monthlyCalories.toLocaleString('en-IN')} kcal
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Shift &amp; Department</div>
+                    <div style={{ fontWeight: 600 }}>
+                      {viewingRecord.member.shiftTiming || '—'} · {viewingRecord.member.department || 'Gym'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>30d Hours / Total Check-Ins</div>
+                    <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--status-ok)' }}>
+                      {viewingRecord.attendanceSummary?.monthlyHours ?? 0}h · {viewingRecord.streaks.totalCheckIns} shifts
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Entry &amp; Exit Attendance Log</h3>
+              <div className="panel table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Entry</th>
+                      <th>Exit</th>
+                      <th>Duration</th>
+                      <th>Focus / Shift</th>
+                      <th>Marked By</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(viewingRecord.recentAttendance || []).length === 0 ? (
+                      <tr><td colSpan={6} style={{ color: 'var(--text-secondary)' }}>No attendance entries yet.</td></tr>
+                    ) : (
+                      viewingRecord.recentAttendance.slice(0, 12).map((a: any) => (
+                        <tr key={a.id}>
+                          <td className="mono tabular">{a.date}</td>
+                          <td className="mono tabular">{formatClockTime(a.checkInTime)}</td>
+                          <td className="mono tabular">
+                            {a.checkOutTime ? formatClockTime(a.checkOutTime) : <span className="badge badge-warn">On Floor</span>}
+                          </td>
+                          <td className="mono tabular">{formatDuration(a.durationMinutes)}</td>
+                          <td>{a.workoutType}</td>
+                          <td><span className="badge badge-neutral">{a.markedBy}</span></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
+
+            {viewingRecord.assignedClasses?.length > 0 && (
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Assigned Classes &amp; Sessions</h3>
+                <div className="panel table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Class</th>
+                        <th>Day &amp; Timing</th>
+                        <th>Location</th>
+                        <th>Enrolled</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {viewingRecord.assignedClasses.map((c: any) => (
+                        <tr key={c.id}>
+                          <td style={{ fontWeight: 600 }}>{c.title}</td>
+                          <td className="mono tabular">{c.dayOfWeek} · {c.startTime}–{c.endTime}</td>
+                          <td>{c.location}</td>
+                          <td className="mono tabular">{c.enrolledCount}/{c.capacity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {viewingRecord.member.role === 'member' && (
+              <>
 
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Recent Workout Exercise Logs</h3>
@@ -2315,6 +2566,8 @@ export default function AdminPanel() {
                 </table>
               </div>
             </div>
+              </>
+            )}
           </div>
         </div>
       )}
