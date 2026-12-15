@@ -226,7 +226,7 @@ export default function MemberPortal() {
                     : `Membership Fee Due in ${feeInfo.daysUntilDue} days`}
                 </strong>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  {user.membershipPlan} (${user.feeAmount}) · Due date: {user.feeDueDate}
+                  {user.membershipPlan} (₹{Number(user.feeAmount).toLocaleString('en-IN')}) · Due date: {user.feeDueDate}
                 </span>
               </div>
             </div>
@@ -684,7 +684,7 @@ export default function MemberPortal() {
               <div>
                 <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Plan Fee</div>
                 <div className="mono tabular" style={{ fontWeight: 700, fontSize: '1.15rem', marginTop: 4 }}>
-                  ${user.feeAmount}
+                  ₹{Number(user.feeAmount).toLocaleString('en-IN')}
                 </div>
               </div>
               <div>
@@ -742,7 +742,7 @@ export default function MemberPortal() {
                       <tr key={p.id}>
                         <td className="mono tabular">{p.paidDate}</td>
                         <td>{p.plan}</td>
-                        <td className="mono tabular">${p.amount}</td>
+                        <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
                         <td>{p.method}</td>
                         <td className="mono tabular">{p.nextDueDate}</td>
                         <td style={{ color: 'var(--text-secondary)' }}>{p.note}</td>

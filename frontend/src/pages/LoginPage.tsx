@@ -220,10 +220,10 @@ export default function LoginPage() {
                     value={membershipPlan}
                     onChange={(e) => setMembershipPlan(e.target.value)}
                   >
-                    <option value="Monthly Iron">Monthly Iron ($69 / 30 days)</option>
-                    <option value="Quarterly Performance">Quarterly Performance ($179 / 90 days)</option>
-                    <option value="Annual Elite">Annual Elite ($599 / 365 days)</option>
-                    <option value="Personal Coaching">Personal Coaching ($249 / 30 days)</option>
+                    <option value="Monthly Iron">Monthly Iron (₹1,999 / 30 days)</option>
+                    <option value="Quarterly Performance">Quarterly Performance (₹4,999 / 90 days)</option>
+                    <option value="Annual Elite">Annual Elite (₹14,999 / 365 days)</option>
+                    <option value="Personal Coaching">Personal Coaching (₹6,999 / 30 days)</option>
                   </select>
                 </label>
 

@@ -239,7 +239,7 @@ export default function AdminPanel() {
           note: 'Admin desk renewal',
         }),
       });
-      notify('ok', `Recorded $${member.feeAmount} payment for ${member.name}. Due date extended.`);
+      notify('ok', `Recorded ₹${Number(member.feeAmount).toLocaleString('en-IN')} payment for ${member.name}. Due date extended.`);
       await loadAll();
     } catch (err: any) {
       notify('err', err.message);
@@ -418,7 +418,7 @@ export default function AdminPanel() {
               <div className="panel" style={{ padding: 20 }}>
                 <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Recorded Revenue</div>
                 <div className="mono tabular" style={{ fontSize: '1.9rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
-                  ${overview.kpis.totalRevenue}
+                  ₹{Number(overview.kpis.totalRevenue).toLocaleString('en-IN')}
                 </div>
               </div>
             </div>
@@ -640,7 +640,7 @@ export default function AdminPanel() {
                   >
                     {(overview?.settings.plans || []).map((p: any) => (
                       <option key={p.name} value={p.name}>
-                        {p.name} (${p.price})
+                        {p.name} (₹{Number(p.price).toLocaleString('en-IN')})
                       </option>
                     ))}
                   </select>
@@ -1110,7 +1110,7 @@ export default function AdminPanel() {
                       <tr key={m.id}>
                         <td style={{ fontWeight: 600 }}>{m.name}</td>
                         <td>{m.membershipPlan}</td>
-                        <td className="mono tabular">${m.feeAmount}</td>
+                        <td className="mono tabular">₹{Number(m.feeAmount).toLocaleString('en-IN')}</td>
                         <td className="mono tabular">{m.feeDueDate}</td>
                         <td>
                           <span
@@ -1175,7 +1175,7 @@ export default function AdminPanel() {
                       <td className="mono tabular">{p.paidDate}</td>
                       <td style={{ fontWeight: 600 }}>{p.memberName}</td>
                       <td>{p.plan}</td>
-                      <td className="mono tabular">${p.amount}</td>
+                      <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
                       <td className="mono tabular">{p.nextDueDate}</td>
                       <td style={{ color: 'var(--text-secondary)' }}>{p.recordedBy}</td>
                     </tr>

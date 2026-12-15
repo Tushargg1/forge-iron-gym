@@ -410,7 +410,7 @@ router.post('/reminders', (req, res) => {
 
     const remMessage =
       message ||
-      `Hi ${u.name}, your ${u.membershipPlan} fee ($${u.feeAmount}) due date is ${u.feeDueDate}. Please renew to keep uninterrupted access.`;
+      `Hi ${u.name}, your ${u.membershipPlan} fee (₹${u.feeAmount}) due date is ${u.feeDueDate}. Please renew to keep uninterrupted access.`;
 
     const rem = {
       id: id('rem'),

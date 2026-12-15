@@ -534,7 +534,7 @@ export default function LandingPage() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                     <span className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700 }}>
-                      ${plan.price}
+                      ₹{plan.price.toLocaleString('en-IN')}
                     </span>
                     <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
                       / {plan.durationDays} days
