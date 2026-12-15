@@ -640,23 +640,63 @@ button {
   50% { transform: translateX(3px); }
 }
 
+@keyframes wing-left {
+  0%, 100% { transform: rotate(-55deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes wing-right {
+  0%, 100% { transform: rotate(55deg); }
+  50% { transform: rotate(-5deg); }
+}
+
+@keyframes hip-hinge {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+@keyframes spin-wheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .anim-press {
-  animation: rep-vertical 1.5s ease-in-out infinite;
+  animation: rep-vertical 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .anim-squat {
-  animation: rep-down 1.8s ease-in-out infinite;
+  animation: rep-down 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .anim-pull {
-  animation: rep-down 1.6s ease-in-out infinite;
+  animation: rep-down 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .anim-curl {
   transform-origin: 36px 34px;
-  animation: rep-curl 1.5s ease-in-out infinite;
+  animation: rep-curl 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .anim-stride {
   animation: rep-stride 1.1s ease-in-out infinite;
+}
+
+.anim-wing-left {
+  transform-origin: 32px 27px;
+  animation: wing-left 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.anim-wing-right {
+  transform-origin: 32px 27px;
+  animation: wing-right 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.anim-hinge {
+  transform-origin: 25px 38px;
+  animation: hip-hinge 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.anim-spin {
+  transform-origin: center;
+  animation: spin-wheel 1.4s linear infinite;
 }

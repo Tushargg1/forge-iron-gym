@@ -215,6 +215,7 @@ export default function ExerciseVisual({
       case 'ex_bench':
       case 'ex_incline_db': {
         const isIncline = exerciseId === 'ex_incline_db';
+        const shoulderY = isIncline ? '35' : '42';
         return (
           <g>
             {/* Bench */}
@@ -240,16 +241,26 @@ export default function ExerciseVisual({
               strokeWidth="3.5"
               strokeLinecap="round"
             />
-            {/* Moving press */}
-            <g className="anim-press">
-              <line
-                x1="36"
-                y1={isIncline ? '35' : '42'}
-                x2="36"
-                y2="22"
-                stroke="var(--text-primary)"
-                strokeWidth="2.8"
-                strokeLinecap="round"
+            {/* Articulated arm connected from shoulder to bar */}
+            <line
+              x1="36"
+              y1={shoulderY}
+              x2="36"
+              y2="20"
+              stroke="var(--text-primary)"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            >
+              <animate attributeName="y2" values="30;17;30" dur="1.6s" repeatCount="indefinite" />
+            </line>
+            {/* Moving barbell */}
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 10; 0 -3; 0 10"
+                dur="1.6s"
+                repeatCount="indefinite"
               />
               <line x1="20" y1="20" x2="52" y2="20" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
               <rect x="17" y="15" width="4" height="10" rx="1" fill="var(--accent)" />
@@ -268,24 +279,39 @@ export default function ExerciseVisual({
             <line x1="32" y1="25" x2="32" y2="41" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
             <line x1="32" y1="41" x2="26" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
             <line x1="32" y1="41" x2="38" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-            <g className="anim-press">
-              {isLateral ? (
-                <>
-                  <line x1="32" y1="30" x2="14" y2="28" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
-                  <line x1="32" y1="30" x2="50" y2="28" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
-                  <rect x="10" y="25" width="5" height="6" rx="1" fill="var(--accent)" />
-                  <rect x="49" y="25" width="5" height="6" rx="1" fill="var(--accent)" />
-                </>
-              ) : (
-                <>
-                  <line x1="26" y1="28" x2="24" y2="15" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
-                  <line x1="38" y1="28" x2="40" y2="15" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+            {isLateral ? (
+              <>
+                <g className="anim-wing-left">
+                  <line x1="32" y1="27" x2="14" y2="27" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />
+                  <rect x="10" y="24" width="5" height="6" rx="1" fill="var(--accent)" />
+                </g>
+                <g className="anim-wing-right">
+                  <line x1="32" y1="27" x2="50" y2="27" stroke="var(--text-primary)" strokeWidth="2.6" strokeLinecap="round" />
+                  <rect x="49" y="24" width="5" height="6" rx="1" fill="var(--accent)" />
+                </g>
+              </>
+            ) : (
+              <>
+                <line x1="26" y1="28" x2="24" y2="14" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round">
+                  <animate attributeName="y2" values="23;11;23" dur="1.6s" repeatCount="indefinite" />
+                </line>
+                <line x1="38" y1="28" x2="40" y2="14" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round">
+                  <animate attributeName="y2" values="23;11;23" dur="1.6s" repeatCount="indefinite" />
+                </line>
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values="0 9; 0 -3; 0 9"
+                    dur="1.6s"
+                    repeatCount="indefinite"
+                  />
                   <line x1="16" y1="14" x2="48" y2="14" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
                   <rect x="14" y="10" width="4" height="8" rx="1" fill="var(--accent)" />
                   <rect x="46" y="10" width="4" height="8" rx="1" fill="var(--accent)" />
-                </>
-              )}
-            </g>
+                </g>
+              </>
+            )}
           </g>
         );
       }
@@ -295,25 +321,41 @@ export default function ExerciseVisual({
         const isSquat = exerciseId === 'ex_squat';
         return (
           <g>
-            <g className={isSquat ? 'anim-squat' : 'anim-press'}>
-              <circle cx="32" cy={isSquat ? '20' : '16'} r="4.5" fill="var(--text-primary)" />
-              <line x1="14" y1={isSquat ? '25' : '21'} x2="50" y2={isSquat ? '25' : '21'} stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
-              <rect x="12" y={isSquat ? '20' : '16'} width="4" height="10" rx="1" fill="var(--accent)" />
-              <rect x="48" y={isSquat ? '20' : '16'} width="4" height="10" rx="1" fill="var(--accent)" />
-              {isSquat ? (
-                <>
-                  <line x1="32" y1="25" x2="26" y2="39" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
-                  <line x1="26" y1="39" x2="36" y2="45" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-                  <line x1="36" y1="45" x2="32" y2="54" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-                </>
-              ) : (
-                <>
-                  <line x1="32" y1="21" x2="32" y2="40" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
-                  <line x1="32" y1="40" x2="28" y2="54" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-                  <line x1="32" y1="40" x2="36" y2="54" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-                </>
-              )}
-            </g>
+            {isSquat ? (
+              <>
+                {/* Squatting upper body + knees */}
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values="0 0; 0 11; 0 0"
+                    dur="1.8s"
+                    repeatCount="indefinite"
+                  />
+                  <circle cx="32" cy="18" r="4.5" fill="var(--text-primary)" />
+                  <line x1="14" y1="23" x2="50" y2="23" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+                  <rect x="12" y="18" width="4" height="10" rx="1" fill="var(--accent)" />
+                  <rect x="48" y="18" width="4" height="10" rx="1" fill="var(--accent)" />
+                  <line x1="32" y1="23" x2="26" y2="37" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
+                </g>
+                {/* Articulated knee-to-ankle */}
+                <line x1="26" y1="37" x2="36" y2="45" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round">
+                  <animate attributeName="y1" values="37;48;37" dur="1.8s" repeatCount="indefinite" />
+                  <animate attributeName="x1" values="26;23;26" dur="1.8s" repeatCount="indefinite" />
+                </line>
+                <line x1="36" y1="45" x2="32" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+              </>
+            ) : (
+              <g className="anim-press">
+                <circle cx="32" cy="16" r="4.5" fill="var(--text-primary)" />
+                <line x1="14" y1="21" x2="50" y2="21" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
+                <rect x="12" y="16" width="4" height="10" rx="1" fill="var(--accent)" />
+                <rect x="48" y="16" width="4" height="10" rx="1" fill="var(--accent)" />
+                <line x1="32" y1="21" x2="32" y2="40" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
+                <line x1="32" y1="40" x2="28" y2="54" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+                <line x1="32" y1="40" x2="36" y2="54" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+              </g>
+            )}
             <line x1="20" y1="57" x2="44" y2="57" stroke="var(--text-muted)" strokeWidth="2.5" />
           </g>
         );
@@ -323,16 +365,16 @@ export default function ExerciseVisual({
       case 'ex_barbell_row': {
         return (
           <g>
-            <g className="anim-press">
+            <g className="anim-hinge">
               <circle cx="43" cy="24" r="4.5" fill="var(--text-primary)" />
-              <line x1="40" y1="27" x2="25" y2="37" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="40" y1="27" x2="25" y2="38" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
               <line x1="36" y1="30" x2="36" y2="46" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
               <line x1="24" y1="47" x2="48" y2="47" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
               <circle cx="24" cy="47" r="4" fill="var(--accent)" />
               <circle cx="48" cy="47" r="4" fill="var(--accent)" />
             </g>
-            <line x1="25" y1="37" x2="23" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-            <line x1="25" y1="37" x2="31" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            <line x1="25" y1="38" x2="23" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            <line x1="25" y1="38" x2="31" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
           </g>
         );
       }
@@ -345,8 +387,18 @@ export default function ExerciseVisual({
             <line x1="16" y1="52" x2="24" y2="36" stroke="var(--text-muted)" strokeWidth="3" strokeLinecap="round" />
             <circle cx="20" cy="30" r="4" fill="var(--text-primary)" />
             <line x1="22" y1="34" x2="28" y2="46" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
-            <g className="anim-stride">
-              <line x1="28" y1="46" x2="44" y2="26" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
+            <line x1="28" y1="46" x2="44" y2="26" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round">
+              <animate attributeName="x2" values="38;47;38" dur="1.5s" repeatCount="indefinite" />
+              <animate attributeName="y2" values="33;23;33" dur="1.5s" repeatCount="indefinite" />
+            </line>
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="-5 6; 4 -4; -5 6"
+                dur="1.5s"
+                repeatCount="indefinite"
+              />
               <line x1="41" y1="18" x2="49" y2="32" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" />
             </g>
           </g>
@@ -360,14 +412,19 @@ export default function ExerciseVisual({
           <g>
             <line x1="48" y1="10" x2="48" y2="56" stroke="var(--text-muted)" strokeWidth="3" />
             <line x1="30" y1="10" x2="48" y2="10" stroke="var(--text-muted)" strokeWidth="3" />
-            <g className="anim-pull">
-              <line x1="32" y1="10" x2="32" y2="22" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2" />
-              <line x1="22" y1="22" x2="42" y2="22" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" />
-            </g>
+            <line x1="32" y1="10" x2="32" y2="22" stroke="var(--accent)" strokeWidth="2" strokeDasharray="3 2">
+              <animate attributeName="y2" values="18;30;18" dur="1.6s" repeatCount="indefinite" />
+            </line>
+            <line x1="22" y1="22" x2="42" y2="22" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round">
+              <animate attributeName="y1" values="18;30;18" dur="1.6s" repeatCount="indefinite" />
+              <animate attributeName="y2" values="18;30;18" dur="1.6s" repeatCount="indefinite" />
+            </line>
             <circle cx="28" cy="28" r="4" fill="var(--text-primary)" />
             <line x1="28" y1="33" x2="28" y2="46" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
             <line x1="28" y1="46" x2="22" y2="56" stroke="var(--text-primary)" strokeWidth="3" strokeLinecap="round" />
-            <line x1="28" y1="34" x2="36" y2="24" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="28" y1="34" x2="36" y2="22" stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round">
+              <animate attributeName="y2" values="18;30;18" dur="1.6s" repeatCount="indefinite" />
+            </line>
           </g>
         );
       }
