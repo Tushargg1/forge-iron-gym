@@ -255,26 +255,48 @@ export default function LoginPage() {
             }}
           >
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
-              Instant Demo Access
+              Quick Demo Login (1-Click)
             </span>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 disabled={loading}
                 onClick={() => quickLogin('aarav@forgeiron.gym', 'member123')}
+                style={{
+                  flexDirection: 'column',
+                  gap: 2,
+                  padding: '10px 12px',
+                  height: 'auto',
+                }}
               >
-                <UserCheck size={15} color="var(--status-ok)" />
-                Demo Member
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
+                  <UserCheck size={15} color="var(--status-ok)" />
+                  Demo Member
+                </span>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                  aarav@forgeiron.gym
+                </span>
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 disabled={loading}
                 onClick={() => quickLogin('admin@forgeiron.gym', 'admin123')}
+                style={{
+                  flexDirection: 'column',
+                  gap: 2,
+                  padding: '10px 12px',
+                  height: 'auto',
+                }}
               >
-                <ShieldCheck size={15} color="var(--accent)" />
-                Demo Admin
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
+                  <ShieldCheck size={15} color="var(--accent)" />
+                  Demo Admin
+                </span>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                  admin@forgeiron.gym
+                </span>
               </button>
             </div>
           </div>
