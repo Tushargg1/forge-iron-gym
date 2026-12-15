@@ -644,6 +644,27 @@ router.post('/rotate-qr', (req, res) => {
   return res.json({ checkInCode: db.settings.checkInCode });
 });
 
+router.put('/calendar-day', (req, res) => {
+  const db = loadDb();
+  const { date, closed = false, openTime = '05:30', closeTime = '22:30', reason = '', clear = false } =
+    req.body || {};
+  if (!date) return res.status(400).json({ error: 'Date (YYYY-MM-DD) is required' });
+  if (!db.settings.calendarOverrides) db.settings.calendarOverrides = {};
+
+  if (clear) {
+    delete db.settings.calendarOverrides[date];
+  } else {
+    db.settings.calendarOverrides[date] = {
+      closed: Boolean(closed),
+      openTime: closed ? '' : String(openTime || '05:30'),
+      closeTime: closed ? '' : String(closeTime || '22:30'),
+      reason: String(reason || '').trim(),
+    };
+  }
+  saveDb(db);
+  return res.json({ calendarOverrides: db.settings.calendarOverrides });
+});
+
 // ANONYMOUS COMPLAINTS BOX
 router.get('/complaints', (req, res) => {
   const db = loadDb();

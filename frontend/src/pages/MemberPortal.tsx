@@ -444,6 +444,31 @@ export default function MemberPortal() {
         </aside>
 
         <main className="portal-main">
+        {/* Today's Gym Schedule / Closure Notice */}
+        {(() => {
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const todayOv = dashboard.settings?.calendarOverrides?.[todayKey];
+          if (!todayOv) return null;
+          return (
+            <div
+              role="status"
+              style={{
+                padding: '12px 18px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: todayOv.closed ? 'var(--status-danger-soft)' : 'var(--status-warn-soft)',
+                color: todayOv.closed ? 'var(--status-danger)' : 'var(--status-warn)',
+                border: `1px solid ${todayOv.closed ? 'rgba(197, 48, 48, 0.35)' : 'rgba(180, 116, 0, 0.35)'}`,
+                fontSize: '0.9rem',
+                fontWeight: 600,
+              }}
+            >
+              {todayOv.closed
+                ? `Gym Closed Today (${todayKey})${todayOv.reason ? ` — ${todayOv.reason}` : ''}`
+                : `Special Gym Hours Today (${todayKey}): ${todayOv.openTime} – ${todayOv.closeTime}${todayOv.reason ? ` (${todayOv.reason})` : ''}`}
+            </div>
+          );
+        })()}
+
         {/* Pending Admin Approval Banner */}
         {user.status === 'pending' && (
           <div

@@ -579,6 +579,20 @@ function createSeedData() {
     announcement: `Winter Strength Classic is scheduled for ${addDays(today, 5)} at 09:00 AM. Reserve your platform slot in Classes & Events.`,
     checkInCode: 'FORGE-IRON-CHECKIN',
     inactiveRetentionDays: 50,
+    calendarOverrides: {
+      [addDays(today, 9)]: {
+        closed: true,
+        openTime: '',
+        closeTime: '',
+        reason: 'Christmas Holiday',
+      },
+      [addDays(today, 5)]: {
+        closed: false,
+        openTime: '07:00',
+        closeTime: '18:00',
+        reason: 'Winter Strength Classic — Special Event Hours',
+      },
+    },
     plans,
   };
 
@@ -682,8 +696,8 @@ function loadDb() {
     dbCache = JSON.parse(raw);
     if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
     if (!dbCache.complaints) dbCache.complaints = [];
-    if (dbCache.settings && dbCache.settings.inactiveRetentionDays === undefined) {
-      dbCache.settings.inactiveRetentionDays = 50;
+    if (dbCache.settings && !dbCache.settings.calendarOverrides) {
+      dbCache.settings.calendarOverrides = {};
     }
     purgeExpiredInactiveData(dbCache);
     return dbCache;
