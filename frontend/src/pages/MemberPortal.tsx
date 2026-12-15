@@ -60,6 +60,18 @@ export default function MemberPortal() {
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [togglingClassId, setTogglingClassId] = useState<string | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    goal: '',
+    age: 26,
+    heightCm: 176,
+    heightFixed: false,
+    weightKg: 74,
+    password: '',
+  });
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [classFilter, setClassFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
   const navigate = useNavigate();
@@ -78,6 +90,16 @@ export default function MemberPortal() {
       setClasses(clsRes.classes || []);
       setPayments(payRes.payments || []);
       setWorkoutData(workRes);
+      setProfileForm({
+        name: dashRes.user.name || '',
+        phone: dashRes.user.phone || '',
+        goal: dashRes.user.goal || '',
+        age: dashRes.user.age || workRes?.biometrics?.age || 26,
+        heightCm: dashRes.user.heightCm || workRes?.biometrics?.heightCm || 174,
+        heightFixed: Boolean(dashRes.user.heightFixed),
+        weightKg: dashRes.user.weightKg || workRes?.biometrics?.weightKg || 72,
+        password: '',
+      });
     } catch (err: any) {
       if (err.message.toLowerCase().includes('auth') || err.message.includes('401')) {
         clearAuth();
@@ -149,6 +171,37 @@ export default function MemberPortal() {
       }));
     } catch {
       // ignore
+    }
+  }
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    setFeedback(null);
+    try {
+      const payload: any = {
+        name: profileForm.name,
+        phone: profileForm.phone,
+        goal: profileForm.goal,
+        age: profileForm.age,
+        heightCm: profileForm.heightCm,
+        heightFixed: profileForm.heightFixed,
+        weightKg: profileForm.weightKg,
+      };
+      if (profileForm.password.trim().length >= 6) {
+        payload.password = profileForm.password.trim();
+      }
+      await apiFetch('/member/profile', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      setEditingProfile(false);
+      setFeedback({ type: 'ok', text: 'Profile details updated successfully.' });
+      await loadAll();
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setSavingProfile(false);
     }
   }
 
@@ -1108,33 +1161,143 @@ export default function MemberPortal() {
         {tab === 'profile' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                <div
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 'var(--radius-pill)',
-                    backgroundColor: user.avatarColor || 'var(--accent)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontWeight: 700,
-                    fontSize: '1.25rem',
-                    color: '#fff',
-                  }}
-                >
-                  {user.name
-                    .split(' ')
-                    .map((n: string) => n[0])
-                    .join('')
-                    .slice(0, 2)}
-                </div>
-                <div>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: 700 }}>{user.name}</h2>
-                  <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                    {user.email} · Member ID: <span className="mono">{user.id}</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                  <div
+                    style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: 'var(--radius-pill)',
+                      backgroundColor: user.avatarColor || 'var(--accent)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontWeight: 700,
+                      fontSize: '1.25rem',
+                      color: '#fff',
+                    }}
+                  >
+                    {user.name
+                      .split(' ')
+                      .map((n: string) => n[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: '1.35rem', fontWeight: 700 }}>{user.name}</h2>
+                    <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                      {user.email} · Member ID: <span className="mono">{user.id}</span>
+                    </div>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingProfile(!editingProfile)}
+                  className="btn btn-secondary btn-sm"
+                >
+                  {editingProfile ? 'Cancel Edit' : 'Change Profile Details'}
+                </button>
               </div>
+
+              {editingProfile && (
+                <form
+                  onSubmit={handleSaveProfile}
+                  style={{
+                    padding: 18,
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                    gap: 12,
+                  }}
+                >
+                  <label className="field">
+                    <span className="field-label">Full Name</span>
+                    <input
+                      className="input"
+                      required
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Phone Number</span>
+                    <input
+                      className="input"
+                      value={profileForm.phone}
+                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Primary Goal</span>
+                    <input
+                      className="input"
+                      value={profileForm.goal}
+                      onChange={(e) => setProfileForm({ ...profileForm, goal: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Age</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={14}
+                      max={90}
+                      value={profileForm.age}
+                      onChange={(e) => setProfileForm({ ...profileForm, age: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Height (cm)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={100}
+                      max={230}
+                      disabled={profileForm.heightFixed}
+                      value={profileForm.heightCm}
+                      onChange={(e) => setProfileForm({ ...profileForm, heightCm: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Weight (kg)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      step="0.1"
+                      min={30}
+                      max={220}
+                      value={profileForm.weightKg}
+                      onChange={(e) => setProfileForm({ ...profileForm, weightKg: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">New Password (optional)</span>
+                    <input
+                      className="input"
+                      type="password"
+                      minLength={6}
+                      placeholder="Leave blank to keep current"
+                      value={profileForm.password}
+                      onChange={(e) => setProfileForm({ ...profileForm, password: e.target.value })}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={profileForm.heightFixed}
+                      onChange={(e) => setProfileForm({ ...profileForm, heightFixed: e.target.checked })}
+                    />
+                    Mark height as fixed
+                  </label>
+                  <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={savingProfile}>
+                      {savingProfile ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div
                 style={{

@@ -1,4 +1,5 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
@@ -405,6 +406,50 @@ router.patch('/biometrics', (req, res) => {
 
   saveDb(db);
   return res.json({ biometrics: buildBiometrics(user, today) });
+});
+
+router.patch('/profile', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const { name, phone, goal, age, heightCm, heightFixed, weightKg, daysPerWeek, password } =
+    req.body || {};
+
+  if (name !== undefined && String(name).trim()) user.name = String(name).trim();
+  if (phone !== undefined) user.phone = String(phone).trim();
+  if (goal !== undefined && String(goal).trim()) user.goal = String(goal).trim();
+  if (age !== undefined && Number(age) > 0) user.age = Number(age);
+  if (heightFixed !== undefined) user.heightFixed = Boolean(heightFixed);
+  if (heightCm !== undefined && Number(heightCm) > 0) {
+    user.heightCm = Number(heightCm);
+    user.lastHeightUpdatedAt = today;
+  }
+  if (daysPerWeek !== undefined) user.daysPerWeek = Math.min(6, Math.max(3, Number(daysPerWeek)));
+
+  if (weightKg !== undefined && Number(weightKg) > 0) {
+    const newW = Number(weightKg);
+    user.weightKg = newW;
+    user.lastWeightUpdatedAt = today;
+    if (!Array.isArray(user.weightHistory)) user.weightHistory = [];
+    const bmi = computeBmi(newW, user.heightCm || 174);
+    const lastEntry = user.weightHistory[user.weightHistory.length - 1];
+    if (lastEntry && lastEntry.date === today) {
+      lastEntry.weightKg = newW;
+      lastEntry.bmi = bmi;
+    } else {
+      user.weightHistory.push({ date: today, weightKg: newW, bmi });
+    }
+  }
+
+  if (password && String(password).length >= 6) {
+    user.passwordHash = bcrypt.hashSync(String(password), 10);
+  }
+
+  saveDb(db);
+  const { passwordHash, ...safeUser } = user;
+  return res.json({ user: safeUser });
 });
 
 module.exports = router;
