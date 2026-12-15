@@ -523,6 +523,7 @@ function createSeedData() {
     contactEmail: 'desk@forgeiron.gym',
     contactPhone: '+91 80 4120 8800',
     announcement: `Winter Strength Classic is scheduled for ${addDays(today, 5)} at 09:00 AM. Reserve your platform slot in Classes & Events.`,
+    checkInCode: 'FORGE-IRON-CHECKIN',
     plans,
   };
 

@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ThemeToggle';
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const redirectPath = searchParams.get('redirect');
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -34,7 +35,7 @@ export default function LoginPage() {
         body: JSON.stringify(payload),
       });
       setAuth(res.token, res.user);
-      navigate(res.user.role === 'admin' ? '/admin' : '/portal');
+      navigate(redirectPath || (res.user.role === 'admin' ? '/admin' : '/portal'));
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
     } finally {
@@ -51,7 +52,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email: demoEmail, password: demoPassword }),
       });
       setAuth(res.token, res.user);
-      navigate(res.user.role === 'admin' ? '/admin' : '/portal');
+      navigate(redirectPath || (res.user.role === 'admin' ? '/admin' : '/portal'));
     } catch (err: any) {
       setError(err.message || 'Quick login failed');
     } finally {

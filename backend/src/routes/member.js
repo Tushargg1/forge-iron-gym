@@ -42,6 +42,7 @@ router.get('/dashboard', (req, res) => {
     }));
 
   const { passwordHash, ...safeUser } = user;
+  const { checkInCode, ...publicSettings } = db.settings;
 
   return res.json({
     user: safeUser,
@@ -51,14 +52,36 @@ router.get('/dashboard', (req, res) => {
     recentAttendance: userAttendance.slice(0, 14),
     reminders,
     bookedClasses,
-    settings: db.settings,
+    settings: publicSettings,
   });
 });
+
+function extractQrCode(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  try {
+    if (val.startsWith('http://') || val.startsWith('https://')) {
+      const u = new URL(val);
+      return (u.searchParams.get('code') || '').trim().toUpperCase();
+    }
+  } catch {
+    // ignore URL parse error
+  }
+  return val.toUpperCase();
+}
 
 router.post('/checkin', (req, res) => {
   const db = loadDb();
   const today = toDateStr(new Date());
-  const { workoutType = 'Strength', note = '' } = req.body || {};
+  const { workoutType = 'Strength', note = '', qrCode = '' } = req.body || {};
+
+  const expectedCode = (db.settings.checkInCode || 'FORGE-IRON-CHECKIN').trim().toUpperCase();
+  const scannedCode = extractQrCode(qrCode);
+  if (!scannedCode || scannedCode !== expectedCode) {
+    return res.status(400).json({
+      error: 'Invalid or missing gym QR code. Please scan the QR code at the gym front desk.',
+    });
+  }
 
   const existing = db.attendance.find(
     (a) => a.userId === req.user.id && a.date === today
@@ -74,7 +97,7 @@ router.post('/checkin', (req, res) => {
     checkInTime: new Date().toISOString(),
     workoutType: String(workoutType).trim() || 'Open Gym',
     note: String(note).trim(),
-    markedBy: 'self',
+    markedBy: 'qr-scan',
   };
 
   db.attendance.push(record);

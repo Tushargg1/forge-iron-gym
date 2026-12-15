@@ -432,7 +432,7 @@ router.post('/reminders', (req, res) => {
 // SETTINGS
 router.patch('/settings', (req, res) => {
   const db = loadDb();
-  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'plans'];
+  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'checkInCode', 'plans'];
   for (const key of allowed) {
     if (req.body[key] !== undefined) {
       db.settings[key] = req.body[key];
@@ -440,6 +440,14 @@ router.patch('/settings', (req, res) => {
   }
   saveDb(db);
   return res.json({ settings: db.settings });
+});
+
+router.post('/rotate-qr', (req, res) => {
+  const db = loadDb();
+  const token = Math.random().toString(36).slice(2, 8).toUpperCase();
+  db.settings.checkInCode = `FORGE-${token}`;
+  saveDb(db);
+  return res.json({ checkInCode: db.settings.checkInCode });
 });
 
 module.exports = router;

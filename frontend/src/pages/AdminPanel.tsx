@@ -15,7 +15,11 @@ import {
   CheckCircle2,
   X,
   Edit3,
+  QrCode,
+  RefreshCw,
+  Copy,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 
@@ -67,6 +71,7 @@ export default function AdminPanel() {
   });
 
   const [settingsForm, setSettingsForm] = useState<any>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const navigate = useNavigate();
   const currentUser = getStoredUser();
 
@@ -103,6 +108,26 @@ export default function AdminPanel() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  useEffect(() => {
+    const code = settingsForm?.checkInCode || 'FORGE-IRON-CHECKIN';
+    const checkInUrl = `${window.location.origin}/checkin?code=${encodeURIComponent(code)}`;
+    QRCode.toDataURL(checkInUrl, { width: 220, margin: 2 })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [settingsForm?.checkInCode]);
+
+  async function handleRotateQr() {
+    try {
+      const res = await apiFetch<{ checkInCode: string }>('/admin/rotate-qr', {
+        method: 'POST',
+      });
+      setSettingsForm((prev: any) => ({ ...prev, checkInCode: res.checkInCode }));
+      notify('ok', `Rotated gym check-in QR code to ${res.checkInCode}`);
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
 
   function notify(type: 'ok' | 'err', text: string) {
     setToast({ type, text });
@@ -811,6 +836,89 @@ export default function AdminPanel() {
         {/* ATTENDANCE */}
         {tab === 'attendance' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Gym Reception QR Code Card */}
+            <div
+              className="panel"
+              style={{
+                padding: 22,
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 20,
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 460 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="stat-icon-chip">
+                    <QrCode size={18} />
+                  </span>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>
+                    Gym Reception Check-In QR Code
+                  </h2>
+                </div>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  Display or print this QR code at the gym front desk. Members scan it with their phone
+                  camera or the Member Portal scanner to mark daily attendance.
+                </p>
+                <div style={{ fontSize: '0.85rem' }}>
+                  Active Code:{' '}
+                  <span className="badge badge-accent mono">
+                    {settingsForm?.checkInCode || 'FORGE-IRON-CHECKIN'}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      const code = settingsForm?.checkInCode || 'FORGE-IRON-CHECKIN';
+                      const url = `${window.location.origin}/checkin?code=${encodeURIComponent(code)}`;
+                      navigator.clipboard?.writeText(url);
+                      notify('ok', 'Check-in QR link copied to clipboard.');
+                    }}
+                  >
+                    <Copy size={14} />
+                    Copy Check-In Link
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleRotateQr}
+                  >
+                    <RefreshCw size={14} />
+                    Rotate QR Code
+                  </button>
+                </div>
+              </div>
+
+              {qrDataUrl && (
+                <div
+                  style={{
+                    padding: 12,
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <img
+                    src={qrDataUrl}
+                    alt="Gym Check-In QR Code"
+                    width={168}
+                    height={168}
+                    style={{ display: 'block' }}
+                  />
+                  <span className="mono" style={{ fontSize: '0.72rem', color: '#121215', fontWeight: 600 }}>
+                    SCAN TO CHECK IN
+                  </span>
+                </div>
+              )}
+            </div>
+
             <form
               onSubmit={handleMarkAttendance}
               className="panel"

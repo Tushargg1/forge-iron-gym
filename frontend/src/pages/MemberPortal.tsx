@@ -14,9 +14,11 @@ import {
   AlertTriangle,
   X,
   User,
+  QrCode,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import QrScannerModal from '../components/QrScannerModal';
 
 type Tab = 'overview' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
@@ -44,6 +46,7 @@ export default function MemberPortal() {
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [checkingIn, setCheckingIn] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
   const [togglingClassId, setTogglingClassId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [classFilter, setClassFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
@@ -77,17 +80,17 @@ export default function MemberPortal() {
     loadAll();
   }, []);
 
-  async function handleCheckIn(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleCheckInWithQr(qrCode: string) {
+    setShowQrScanner(false);
     setCheckingIn(true);
     setFeedback(null);
     try {
       await apiFetch('/member/checkin', {
         method: 'POST',
-        body: JSON.stringify({ workoutType, note }),
+        body: JSON.stringify({ workoutType, note, qrCode }),
       });
       setNote('');
-      setFeedback({ type: 'ok', text: 'Daily attendance logged! Your streak is updated.' });
+      setFeedback({ type: 'ok', text: 'Gym QR verified! Daily attendance logged and streak updated.' });
       await loadAll();
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message });
@@ -428,7 +431,13 @@ export default function MemberPortal() {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleCheckIn} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setShowQrScanner(true);
+                    }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+                  >
                     <label className="field">
                       <span className="field-label">Workout Focus</span>
                       <select
@@ -455,8 +464,8 @@ export default function MemberPortal() {
                       />
                     </label>
                     <button type="submit" className="btn btn-primary" disabled={checkingIn}>
-                      <CheckCircle2 size={17} />
-                      {checkingIn ? 'Logging Check-In...' : 'Mark Today’s Attendance'}
+                      <QrCode size={17} />
+                      {checkingIn ? 'Verifying Gym QR...' : 'Scan Gym QR to Check In'}
                     </button>
                   </form>
                 )}
@@ -857,6 +866,13 @@ export default function MemberPortal() {
           </div>
         )}
       </main>
+
+      {showQrScanner && (
+        <QrScannerModal
+          onScan={handleCheckInWithQr}
+          onClose={() => setShowQrScanner(false)}
+        />
+      )}
     </div>
   );
 }

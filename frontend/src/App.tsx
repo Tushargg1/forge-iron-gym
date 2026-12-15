@@ -3,6 +3,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import MemberPortal from './pages/MemberPortal';
 import AdminPanel from './pages/AdminPanel';
+import CheckInPage from './pages/CheckInPage';
 import { getStoredUser, getToken } from './api';
 
 function RequireAuth({
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
+        <Route path="/checkin" element={<CheckInPage />} />
         <Route
           path="/portal"
           element={
