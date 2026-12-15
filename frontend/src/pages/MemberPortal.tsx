@@ -17,6 +17,7 @@ import {
   QrCode,
   MessageCircle,
   Activity,
+  Menu,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -51,6 +52,7 @@ export default function MemberPortal() {
   const [loading, setLoading] = useState(true);
   const [checkingIn, setCheckingIn] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [togglingClassId, setTogglingClassId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [classFilter, setClassFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
@@ -166,36 +168,165 @@ export default function MemberPortal() {
   );
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Topbar */}
-      <header className="topbar">
-        <div className="container topbar-inner">
+    <div>
+      {/* Mobile Header */}
+      <header className="portal-mobile-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={17} />
+          </button>
           <Link to="/" className="brand-mark">
             <span className="brand-icon">
-              <Dumbbell size={18} />
+              <Dumbbell size={16} />
             </span>
             <span>FORGE &amp; IRON</span>
           </Link>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <ThemeToggle />
-            {user.role === 'admin' && (
-              <Link to="/admin" className="btn btn-secondary btn-sm">
-                Admin Panel
-              </Link>
-            )}
-            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              {user.name}
-            </span>
-            <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm">
-              <LogOut size={15} />
-              Sign Out
-            </button>
-          </div>
         </div>
+        <ThemeToggle />
       </header>
 
-      <main className="container" style={{ padding: '28px 24px 64px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+            zIndex: 65,
+          }}
+        />
+      )}
+
+      <div className="portal-shell">
+        {/* Left Sidebar */}
+        <aside className={`portal-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Link to="/" className="brand-mark">
+                <span className="brand-icon">
+                  <Dumbbell size={18} />
+                </span>
+                <span>FORGE &amp; IRON</span>
+              </Link>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm portal-mobile-bar"
+                style={{ padding: 6 }}
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Member Summary Card in Sidebar */}
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 'var(--radius-pill)',
+                    backgroundColor: user.avatarColor || 'var(--accent)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    color: '#fff',
+                    flexShrink: 0,
+                  }}
+                >
+                  {user.name
+                    .split(' ')
+                    .map((n: string) => n[0])
+                    .join('')
+                    .slice(0, 2)}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {user.name}
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                    {user.membershipPlan}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
+                <span className="badge badge-accent mono tabular">
+                  <Flame size={12} />
+                  {streaks.currentStreak}d streak
+                </span>
+                <span className="mono tabular" style={{ color: 'var(--text-muted)' }}>
+                  Due {user.feeDueDate}
+                </span>
+              </div>
+            </div>
+
+            {/* Sidebar Navigation */}
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label="Member Portal">
+              {(
+                [
+                  ['overview', 'Attendance & Streaks', Flame],
+                  ['workouts', 'Workout Plan & Calories', Activity],
+                  ['leaderboard', 'Leaderboard', Trophy],
+                  ['classes', 'Classes & Events', Calendar],
+                  ['fees', 'Fees & Reminders', CreditCard],
+                  ['profile', 'My Profile & Logs', User],
+                ] as const
+              ).map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTab(key);
+                    setSidebarOpen(false);
+                  }}
+                  className={`btn sidebar-nav-btn ${tab === key ? 'btn-primary' : 'btn-ghost'}`}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          {/* Sidebar Footer */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+              Indiranagar, Bengaluru · 5:30 AM – 10:30 PM
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <ThemeToggle />
+              <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm">
+                <LogOut size={15} />
+                Sign Out
+              </button>
+            </div>
+            {user.role === 'admin' && (
+              <Link to="/admin" className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
+                Switch to Admin Panel
+              </Link>
+            )}
+          </div>
+        </aside>
+
+        <main className="portal-main">
         {/* Fee Due / Overdue Alert Banner */}
         {(feeInfo.status === 'overdue' || feeInfo.status === 'due_soon') && (
           <div
@@ -281,65 +412,7 @@ export default function MemberPortal() {
           </div>
         )}
 
-        {/* Tab Bar */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 8,
-            flexWrap: 'wrap',
-            borderBottom: '1px solid var(--border-subtle)',
-            paddingBottom: 14,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setTab('overview')}
-            className={`btn btn-sm ${tab === 'overview' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <Flame size={15} />
-            Attendance &amp; Streaks
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('workouts')}
-            className={`btn btn-sm ${tab === 'workouts' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <Activity size={15} />
-            Workout Plan &amp; Calories
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('leaderboard')}
-            className={`btn btn-sm ${tab === 'leaderboard' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <Trophy size={15} />
-            Leaderboard
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('classes')}
-            className={`btn btn-sm ${tab === 'classes' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <Calendar size={15} />
-            Classes &amp; Events
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('fees')}
-            className={`btn btn-sm ${tab === 'fees' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <CreditCard size={15} />
-            Fees &amp; Reminders
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('profile')}
-            className={`btn btn-sm ${tab === 'profile' ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <User size={15} />
-            My Profile &amp; Logs
-          </button>
-        </div>
+        {/* Sidebar replaces horizontal tab bar */}
 
         {feedback && (
           <div
@@ -366,6 +439,55 @@ export default function MemberPortal() {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+            {/* Visual Member Home Hero Banner */}
+            <div
+              className="panel"
+              style={{
+                position: 'relative',
+                overflow: 'hidden',
+                minHeight: 210,
+                display: 'flex',
+                alignItems: 'flex-end',
+                padding: 26,
+                backgroundImage:
+                  'linear-gradient(180deg, rgba(11,11,13,0.22) 0%, rgba(11,11,13,0.88) 100%), url(/images/gym-floor.jpg)',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                color: '#f4f1ea',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, width: '100%' }}>
+                <div>
+                  <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', fontWeight: 700, color: '#f4f1ea' }}>
+                    Welcome back, {user.name.split(' ')[0]}
+                  </h1>
+                  <p style={{ color: 'rgba(244, 241, 234, 0.82)', fontSize: '0.95rem', marginTop: 4 }}>
+                    {user.goal} · {streaks.checkedInToday ? 'Today’s session is verified.' : 'Scan the reception QR when you arrive.'}
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {!streaks.checkedInToday && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setShowQrScanner(true)}
+                    >
+                      <QrCode size={15} />
+                      Scan Gym QR
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setTab('workouts')}
+                  >
+                    <Activity size={15} />
+                    Today&apos;s Workout
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* 4 Key Metrics */}
             <div
               style={{
@@ -532,6 +654,42 @@ export default function MemberPortal() {
                     .slice(0, 3)
                     .map((a: any) => `${a.date} (${a.workoutType})`)
                     .join(', ') || 'No sessions yet'}
+                </div>
+              </div>
+            </div>
+
+            {/* Club Training Zones Visual Strip */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+                gap: 18,
+              }}
+            >
+              <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
+                <img
+                  src="/images/gym-floor.jpg"
+                  alt="Forge & Iron Main Barbell Platform"
+                  style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
+                />
+                <div style={{ padding: 18 }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Main Lifting Platform</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    Calibrated competition plates, Olympic racks, and powerlifting bays.
+                  </p>
+                </div>
+              </div>
+              <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
+                <img
+                  src="/images/training-zone.jpg"
+                  alt="Forge & Iron Turf Conditioning Zone"
+                  style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
+                />
+                <div style={{ padding: 18 }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Turf Conditioning Zone</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    Sleds, Concept2 rowers, kettlebells, and metabolic HIIT lanes.
+                  </p>
                 </div>
               </div>
             </div>
@@ -899,6 +1057,7 @@ export default function MemberPortal() {
           </div>
         )}
       </main>
+      </div>
 
       {showQrScanner && (
         <QrScannerModal

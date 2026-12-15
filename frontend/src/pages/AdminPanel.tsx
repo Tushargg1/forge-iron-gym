@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Copy,
   MessageCircle,
+  Menu,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -74,6 +75,7 @@ export default function AdminPanel() {
 
   const [settingsForm, setSettingsForm] = useState<any>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const currentUser = getStoredUser();
 
@@ -320,71 +322,134 @@ export default function AdminPanel() {
   const maxBar = Math.max(1, ...(overview?.last7Days || []).map((d: any) => d.count));
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="topbar">
-        <div className="container topbar-inner">
+    <div>
+      {/* Mobile Header */}
+      <header className="portal-mobile-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={17} />
+          </button>
           <Link to="/" className="brand-mark">
             <span className="brand-icon">
-              <Dumbbell size={18} />
+              <Dumbbell size={16} />
             </span>
             <span>FORGE &amp; IRON · ADMIN</span>
           </Link>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle />
-            <Link to="/portal" className="btn btn-secondary btn-sm">
-              Member View
-            </Link>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              {currentUser?.name}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                clearAuth();
-                navigate('/login');
-              }}
-              className="btn btn-ghost btn-sm"
-            >
-              <LogOut size={15} />
-              Sign Out
-            </button>
-          </div>
         </div>
+        <ThemeToggle />
       </header>
 
-      <main className="container" style={{ padding: '28px 24px 64px', display: 'flex', flexDirection: 'column', gap: 22 }}>
-        {/* Navigation Tabs */}
+      {sidebarOpen && (
         <div
+          onClick={() => setSidebarOpen(false)}
           style={{
-            display: 'flex',
-            gap: 8,
-            flexWrap: 'wrap',
-            borderBottom: '1px solid var(--border-subtle)',
-            paddingBottom: 14,
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+            zIndex: 65,
           }}
-        >
-          {(
-            [
-              ['overview', 'Overview', LayoutDashboard],
-              ['members', 'Members', Users],
-              ['attendance', 'Attendance', CheckSquare],
-              ['classes', 'Classes & Events', Calendar],
-              ['fees', 'Fees & Reminders', CreditCard],
-              ['settings', 'Gym Settings', Settings],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`btn btn-sm ${tab === key ? 'btn-primary' : 'btn-secondary'}`}
+        />
+      )}
+
+      <div className="portal-shell">
+        <aside className={`portal-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Link to="/" className="brand-mark">
+                <span className="brand-icon">
+                  <Dumbbell size={18} />
+                </span>
+                <span>FORGE &amp; IRON</span>
+              </Link>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm portal-mobile-bar"
+                style={{ padding: 6 }}
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Admin Summary Card */}
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
             >
-              <Icon size={15} />
-              {label}
-            </button>
-          ))}
-        </div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{currentUser?.name || 'Admin'}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                Admin Command Center
+              </div>
+              {overview && (
+                <div style={{ display: 'flex', gap: 8, paddingTop: 6, borderTop: '1px solid var(--border-subtle)', fontSize: '0.75rem' }}>
+                  <span className="badge badge-ok mono tabular">{overview.kpis.activeMembers} active</span>
+                  <span className="badge badge-danger mono tabular">{overview.kpis.overdueCount} overdue</span>
+                </div>
+              )}
+            </div>
+
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label="Admin Navigation">
+              {(
+                [
+                  ['overview', 'Overview', LayoutDashboard],
+                  ['members', 'Members', Users],
+                  ['attendance', 'Attendance & QR', CheckSquare],
+                  ['classes', 'Classes & Events', Calendar],
+                  ['fees', 'Fees & Reminders', CreditCard],
+                  ['settings', 'Gym Settings', Settings],
+                ] as const
+              ).map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTab(key);
+                    setSidebarOpen(false);
+                  }}
+                  className={`btn sidebar-nav-btn ${tab === key ? 'btn-primary' : 'btn-ghost'}`}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+            <Link to="/portal" className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
+              Switch to Member View
+            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => {
+                  clearAuth();
+                  navigate('/login');
+                }}
+                className="btn btn-ghost btn-sm"
+              >
+                <LogOut size={15} />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <main className="portal-main">
 
         {toast && (
           <div
@@ -1397,6 +1462,7 @@ export default function AdminPanel() {
           </form>
         )}
       </main>
+      </div>
     </div>
   );
 }
