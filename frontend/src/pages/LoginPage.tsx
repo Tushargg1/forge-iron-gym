@@ -80,15 +80,35 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <main
-        className="container hero-backdrop"
-        style={{
-          flex: 1,
-          display: 'grid',
-          placeItems: 'center',
-          padding: '40px 24px',
-        }}
-      >
+      <main className="auth-split">
+        <section className="auth-visual-pane">
+          <div style={{ fontSize: '0.85rem', color: 'rgba(245, 242, 235, 0.78)', fontWeight: 500 }}>
+            Indiranagar, Bengaluru · Est. 2024
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 440 }}>
+            <h2 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.8rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
+              Built for lifters who{' '}
+              <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--accent)' }}>
+                never miss
+              </span>{' '}
+              a session.
+            </h2>
+            <p style={{ color: 'rgba(245, 242, 235, 0.8)', fontSize: '0.95rem' }}>
+              QR check-in streaks, intelligent body-tailored workout plans, class reservations, and transparent billing.
+            </p>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'rgba(245, 242, 235, 0.72)' }}>
+            Mon–Sat 5:30 AM – 10:30 PM · Sun 6:30 AM – 9:00 PM
+          </div>
+        </section>
+
+        <div
+          style={{
+            display: 'grid',
+            placeItems: 'center',
+            padding: '32px 20px',
+          }}
+        >
         <div
           className="panel"
           style={{
@@ -305,6 +325,7 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
+        </div>
         </div>
       </main>
     </div>

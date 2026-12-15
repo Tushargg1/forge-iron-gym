@@ -113,10 +113,13 @@ button {
 .btn-primary {
   background-color: var(--accent);
   color: var(--accent-contrast);
+  box-shadow: 0 4px 14px rgba(217, 78, 31, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(217, 78, 31, 0.34);
 }
 
 .btn-secondary {
@@ -339,6 +342,59 @@ button {
   background-color: var(--bg-surface-hover);
   color: var(--text-secondary);
   flex-shrink: 0;
+}
+
+.glass-card {
+  background-color: rgba(17, 17, 20, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 242, 235, 0.16);
+  border-radius: var(--radius-lg);
+  color: var(--text-on-obsidian);
+  box-shadow: var(--shadow-elevated);
+}
+
+.obsidian-band {
+  background-color: var(--bg-obsidian);
+  color: var(--text-on-obsidian);
+}
+
+.obsidian-card {
+  background-color: var(--bg-obsidian-card);
+  border: 1px solid rgba(245, 242, 235, 0.12);
+  border-radius: var(--radius-lg);
+  color: var(--text-on-obsidian);
+  box-shadow: var(--shadow-elevated);
+}
+
+.auth-split {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+
+.auth-visual-pane {
+  position: relative;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-image: linear-gradient(180deg, rgba(11, 11, 13, 0.35) 0%, rgba(11, 11, 13, 0.92) 100%),
+    url('/images/gym-floor.jpg');
+  background-size: cover;
+  background-position: center;
+  color: var(--text-on-obsidian);
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-visual-pane {
+    min-height: 220px;
+    padding: 28px 20px;
+  }
 }
 
 .rank-chip.is-top {

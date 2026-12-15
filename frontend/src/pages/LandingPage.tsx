@@ -152,36 +152,50 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Hero Section */}
-      <section className="hero-backdrop" style={{ padding: '72px 0 64px' }}>
+      {/* Full-Bleed Dark Editorial Hero Section */}
+      <section
+        style={{
+          padding: '72px 0 68px',
+          backgroundImage:
+            'linear-gradient(105deg, rgba(11,11,14,0.92) 0%, rgba(11,11,14,0.78) 52%, rgba(11,11,14,0.68) 100%), url(/images/gym-floor.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          color: 'var(--text-on-obsidian)',
+        }}
+      >
         <div
           className="container"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
-            gap: 48,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))',
+            gap: 44,
             alignItems: 'center',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
             <h1
               style={{
-                fontSize: 'clamp(2.4rem, 4.8vw, 3.85rem)',
+                fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
                 fontWeight: 700,
                 letterSpacing: '-0.03em',
+                color: 'var(--text-on-obsidian)',
               }}
             >
-              Train daily. Build unbroken streaks.
+              Train daily. Build{' '}
+              <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--accent)' }}>
+                unbroken
+              </span>{' '}
+              streaks.
             </h1>
             <p
               style={{
-                fontSize: '1.125rem',
-                color: 'var(--text-secondary)',
-                maxWidth: '48ch',
+                fontSize: '1.1rem',
+                color: 'rgba(245, 242, 235, 0.8)',
+                maxWidth: '46ch',
               }}
             >
-              Check in every session, climb the club leaderboard, reserve coach-led classes,
-              and track your membership dues in one unified portal.
+              Scan the reception QR every session, follow body-tailored workout splits with live
+              calorie burn, reserve coach-led classes, and manage dues in one athletic club portal.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
               <Link
@@ -191,7 +205,15 @@ export default function LandingPage() {
                 {user ? 'Open Dashboard' : 'Member & Admin Login'}
                 <ArrowRight size={17} />
               </Link>
-              <a href="#schedule" className="btn btn-secondary">
+              <a
+                href="#schedule"
+                className="btn btn-secondary"
+                style={{
+                  backgroundColor: 'rgba(245, 242, 235, 0.08)',
+                  borderColor: 'rgba(245, 242, 235, 0.24)',
+                  color: 'var(--text-on-obsidian)',
+                }}
+              >
                 Explore Classes &amp; Timings
               </a>
             </div>
@@ -200,10 +222,10 @@ export default function LandingPage() {
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: 28,
-                paddingTop: 12,
-                borderTop: '1px solid var(--border-subtle)',
-                color: 'var(--text-secondary)',
+                gap: 24,
+                paddingTop: 14,
+                borderTop: '1px solid rgba(245, 242, 235, 0.14)',
+                color: 'rgba(245, 242, 235, 0.75)',
                 fontSize: '0.875rem',
               }}
             >
@@ -218,18 +240,20 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Signature Live Club Pulse Card */}
-          <div className="panel" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Frosted Glass Live Club Pulse Card */}
+          <div className="glass-card" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Live Streak Leaders</h2>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                <h2 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-on-obsidian)' }}>
+                  Live Streak Leaders
+                </h2>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-muted-on-obsidian)', marginTop: 2 }}>
                   Consecutive daily gym check-ins
                 </p>
               </div>
               <span className="badge badge-accent tabular">
                 <Flame size={14} />
-                {loading ? 'Loading...' : `${data?.stats.activeMembers ?? 0} Active Athletes`}
+                {loading ? 'Loading...' : `${data?.stats.activeMembers ?? 0} Active`}
               </span>
             </div>
 
@@ -240,14 +264,18 @@ export default function LandingPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {loading && (
                 <>
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted-on-obsidian)' }}>
                     Loading live streak leaders...
                   </p>
                   {[1, 2, 3, 4].map((n) => (
                     <div
                       key={n}
                       className="skeleton"
-                      style={{ height: 54, borderRadius: 'var(--radius-md)' }}
+                      style={{
+                        height: 54,
+                        borderRadius: 'var(--radius-md)',
+                        backgroundColor: 'rgba(255,255,255,0.08)',
+                      }}
                     />
                   ))}
                 </>
@@ -262,12 +290,18 @@ export default function LandingPage() {
                     justifyContent: 'space-between',
                     padding: '10px 12px',
                     borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className={`rank-chip ${idx === 0 ? 'is-top' : ''}`}>
+                    <span
+                      className={`rank-chip ${idx === 0 ? 'is-top' : ''}`}
+                      style={{
+                        backgroundColor: idx === 0 ? 'rgba(232, 93, 38, 0.25)' : 'rgba(255,255,255,0.1)',
+                        color: idx === 0 ? '#ff8a5b' : '#f5f2eb',
+                      }}
+                    >
                       #{idx + 1}
                     </span>
                     <div
@@ -290,8 +324,10 @@ export default function LandingPage() {
                         .slice(0, 2)}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9375rem' }}>{member.name}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.9375rem', color: 'var(--text-on-obsidian)' }}>
+                        {member.name}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted-on-obsidian)' }}>
                         {member.goal}
                       </div>
                     </div>
@@ -299,13 +335,13 @@ export default function LandingPage() {
                   <div style={{ textAlign: 'right' }}>
                     <div
                       className="mono tabular"
-                      style={{ fontWeight: 700, color: 'var(--accent)', fontSize: '0.95rem' }}
+                      style={{ fontWeight: 700, color: '#ff7f4d', fontSize: '0.95rem' }}
                     >
                       {member.currentStreak}d streak
                     </div>
                     <div
                       className="mono tabular"
-                      style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}
+                      style={{ fontSize: '0.75rem', color: 'var(--text-muted-on-obsidian)' }}
                     >
                       {member.totalCheckIns} sessions
                     </div>
@@ -319,17 +355,51 @@ export default function LandingPage() {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingTop: 8,
-                borderTop: '1px solid var(--border-subtle)',
+                paddingTop: 10,
+                borderTop: '1px solid rgba(255, 255, 255, 0.12)',
                 fontSize: '0.85rem',
-                color: 'var(--text-secondary)',
+                color: 'var(--text-muted-on-obsidian)',
               }}
             >
-              <span>Check in daily from your Member Portal</span>
-              <Link to="/login" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+              <span>Scan reception QR on arrival</span>
+              <Link to="/login" style={{ color: '#ff7f4d', fontWeight: 600 }}>
                 Log Today&apos;s Session
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial 3-Pillar Club Standards Strip */}
+      <section style={{ padding: '44px 0', borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-elevated)' }}>
+        <div
+          className="container"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+            gap: 28,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>01</span>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>QR Attendance &amp; Streaks</h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+              Scan the front-desk QR code to log daily attendance, protect your streak, and climb the club leaderboard.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>02</span>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Smart Workout &amp; Calorie Engine</h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+              PPL, Upper/Lower, or Custom body-part splits tailored to your age, height, weight, and goal with live form guides.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>03</span>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Transparent Billing &amp; Classes</h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+              Reserve floor classes in 1 click, pay at the counter or via WhatsApp scanner, and track bills effortlessly.
+            </p>
           </div>
         </div>
       </section>
@@ -560,15 +630,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Membership Plans */}
-      <section id="memberships" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
+      {/* Membership Plans — Obsidian Dark Contrast Band */}
+      <section id="memberships" className="obsidian-band" style={{ padding: '72px 0' }}>
         <div className="container">
-          <div style={{ marginBottom: 28 }}>
-            <h2 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.25rem)', fontWeight: 700 }}>
+          <div style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
               Membership Tiers
             </h2>
-            <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
-              Automated fee due reminders, transparent renewals, and full portal access.
+            <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
+              Automated fee due reminders, transparent INR renewals, and full member portal access.
             </p>
           </div>
 
@@ -581,37 +651,37 @@ export default function LandingPage() {
           >
             {loading &&
               [1, 2, 3, 4].map((n) => (
-                <div key={n} className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div className="skeleton" style={{ height: 22, width: '60%' }} />
-                  <div className="skeleton" style={{ height: 34, width: '45%' }} />
-                  <div className="skeleton" style={{ height: 70, width: '100%' }} />
+                <div key={n} className="obsidian-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="skeleton" style={{ height: 22, width: '60%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                  <div className="skeleton" style={{ height: 34, width: '45%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                  <div className="skeleton" style={{ height: 70, width: '100%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
                 </div>
               ))}
             {!loading &&
               (data?.settings.plans || []).map((plan, i) => (
               <div
                 key={plan.name}
-                className="panel panel-interactive"
+                className="obsidian-card panel-interactive"
                 style={{
-                  padding: 24,
+                  padding: 26,
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  gap: 20,
-                  borderColor: i === 1 ? 'var(--accent)' : 'var(--border-subtle)',
-                  boxShadow: i === 1 ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
+                  gap: 22,
+                  borderColor: i === 1 ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
+                  boxShadow: i === 1 ? '0 0 0 1px var(--accent), var(--shadow-elevated)' : undefined,
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 600 }}>{plan.name}</h3>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-on-obsidian)' }}>{plan.name}</h3>
                     {i === 1 && <span className="badge badge-accent">Popular</span>}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                    <span className="mono tabular" style={{ fontSize: '2rem', fontWeight: 700 }}>
+                    <span className="mono tabular" style={{ fontSize: '2.1rem', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
                       ₹{plan.price.toLocaleString('en-IN')}
                     </span>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                    <span style={{ color: 'var(--text-muted-on-obsidian)', fontSize: '0.875rem' }}>
                       / {plan.durationDays} days
                     </span>
                   </div>
@@ -633,17 +703,30 @@ export default function LandingPage() {
                           alignItems: 'center',
                           gap: 8,
                           fontSize: '0.875rem',
-                          color: 'var(--text-secondary)',
+                          color: 'var(--text-muted-on-obsidian)',
                         }}
                       >
-                        <Check size={15} color="var(--status-ok)" />
+                        <Check size={15} color="#34d399" />
                         <span>{perk}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <Link to="/login?mode=register" className="btn btn-secondary" style={{ width: '100%' }}>
+                <Link
+                  to="/login?mode=register"
+                  className={`btn ${i === 1 ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{
+                    width: '100%',
+                    ...(i !== 1
+                      ? {
+                          backgroundColor: 'rgba(255,255,255,0.07)',
+                          borderColor: 'rgba(255,255,255,0.18)',
+                          color: 'var(--text-on-obsidian)',
+                        }
+                      : {}),
+                  }}
+                >
                   Start {plan.name}
                 </Link>
               </div>

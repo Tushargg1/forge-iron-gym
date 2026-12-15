@@ -807,11 +807,51 @@ export default function MemberPortal() {
 
               {/* 30-Day Consistency Grid */}
               <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div>
-                  <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>30-Day Consistency Grid</h2>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                    Each highlighted block marks a verified gym check-in
-                  </p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <div>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>30-Day Consistency Grid</h2>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      Each highlighted block marks a verified gym check-in
+                    </p>
+                  </div>
+                  {(() => {
+                    const pct = Math.min(100, Math.round((streaks.last30Days / 30) * 100));
+                    const r = 18;
+                    const c = 2 * Math.PI * r;
+                    const offset = c - (pct / 100) * c;
+                    return (
+                      <div style={{ position: 'relative', width: 46, height: 46, flexShrink: 0 }} title={`${pct}% 30-day consistency`}>
+                        <svg width="46" height="46" viewBox="0 0 46 46">
+                          <circle cx="23" cy="23" r={r} fill="none" stroke="var(--bg-surface)" strokeWidth="4" />
+                          <circle
+                            cx="23"
+                            cy="23"
+                            r={r}
+                            fill="none"
+                            stroke="var(--accent)"
+                            strokeWidth="4"
+                            strokeDasharray={c}
+                            strokeDashoffset={offset}
+                            strokeLinecap="round"
+                            transform="rotate(-90 23 23)"
+                          />
+                        </svg>
+                        <span
+                          className="mono tabular"
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            display: 'grid',
+                            placeItems: 'center',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {pct}%
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="streak-grid-30">
