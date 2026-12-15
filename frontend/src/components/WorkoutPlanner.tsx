@@ -46,27 +46,34 @@ function getTodayWeekday(): string {
   return names[new Date().getDay()];
 }
 
-export default function WorkoutPlanner() {
-  const [data, setData] = useState<any>(null);
+export default function WorkoutPlanner({
+  initialData,
+  onDataUpdate,
+}: {
+  initialData?: any;
+  onDataUpdate?: (next: any) => void;
+}) {
+  const [data, setData] = useState<any>(initialData || null);
   const [selectedDay, setSelectedDay] = useState<string>(getTodayWeekday());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialData);
   const [savingBio, setSavingBio] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [bioForm, setBioForm] = useState({
-    age: 26,
-    heightCm: 176,
-    heightFixed: false,
-    weightKg: 74,
-    daysPerWeek: 4,
-    goal: 'Strength & Hypertrophy',
+    age: initialData?.biometrics?.age ?? 26,
+    heightCm: initialData?.biometrics?.heightCm ?? 176,
+    heightFixed: initialData?.biometrics?.heightFixed ?? false,
+    weightKg: initialData?.biometrics?.weightKg ?? 74,
+    daysPerWeek: initialData?.biometrics?.daysPerWeek ?? 4,
+    goal: initialData?.biometrics?.goal ?? 'Strength & Hypertrophy',
   });
 
   async function loadWorkout() {
     try {
       const res = await apiFetch('/member/workout');
       setData(res);
+      onDataUpdate?.(res);
       setBioForm({
         age: res.biometrics.age,
         heightCm: res.biometrics.heightCm,
@@ -83,7 +90,9 @@ export default function WorkoutPlanner() {
   }
 
   useEffect(() => {
-    loadWorkout();
+    if (!initialData) {
+      loadWorkout();
+    }
   }, []);
 
   async function handleSaveBiometrics(e: React.FormEvent) {

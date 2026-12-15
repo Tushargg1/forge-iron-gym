@@ -47,6 +47,7 @@ export default function MemberPortal() {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [workoutData, setWorkoutData] = useState<any>(null);
   const [workoutType, setWorkoutType] = useState('Strength');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
@@ -60,16 +61,18 @@ export default function MemberPortal() {
 
   async function loadAll() {
     try {
-      const [dashRes, lbRes, clsRes, payRes] = await Promise.all([
+      const [dashRes, lbRes, clsRes, payRes, workRes] = await Promise.all([
         apiFetch('/member/dashboard'),
         apiFetch('/member/leaderboard'),
         apiFetch('/member/classes'),
         apiFetch('/member/payments'),
+        apiFetch('/member/workout'),
       ]);
       setDashboard(dashRes);
       setLeaderboard(lbRes.leaderboard || []);
       setClasses(clsRes.classes || []);
       setPayments(payRes.payments || []);
+      setWorkoutData(workRes);
     } catch (err: any) {
       if (err.message.toLowerCase().includes('auth') || err.message.includes('401')) {
         clearAuth();
@@ -730,7 +733,9 @@ export default function MemberPortal() {
         )}
 
         {/* WORKOUT PLAN & CALORIES TAB */}
-        {tab === 'workouts' && <WorkoutPlanner />}
+        {tab === 'workouts' && (
+          <WorkoutPlanner initialData={workoutData} onDataUpdate={setWorkoutData} />
+        )}
 
         {/* LEADERBOARD TAB */}
         {tab === 'leaderboard' && (
