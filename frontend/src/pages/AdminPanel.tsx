@@ -480,6 +480,93 @@ export default function AdminPanel() {
                 ))}
               </div>
             </div>
+
+            {/* Raw Data Snapshot Tables on Admin Overview */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
+                gap: 18,
+              }}
+            >
+              <div className="panel table-wrap">
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Recent Member Check-Ins</h3>
+                  <button type="button" onClick={() => setTab('attendance')} className="btn btn-ghost btn-sm">
+                    View All
+                  </button>
+                </div>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Member</th>
+                      <th>Workout</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attendance.slice(0, 6).map((a) => (
+                      <tr key={a.id}>
+                        <td className="mono tabular">{a.date}</td>
+                        <td style={{ fontWeight: 600 }}>{a.memberName}</td>
+                        <td>{a.workoutType}</td>
+                        <td style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{a.note || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="panel table-wrap">
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Fee Due &amp; Overdue Watchlist</h3>
+                  <button type="button" onClick={() => setTab('fees')} className="btn btn-ghost btn-sm">
+                    Manage Fees
+                  </button>
+                </div>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Plan</th>
+                      <th>Due Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {members
+                      .slice()
+                      .sort((a, b) => a.feeInfo.daysUntilDue - b.feeInfo.daysUntilDue)
+                      .slice(0, 6)
+                      .map((m) => (
+                        <tr key={m.id}>
+                          <td style={{ fontWeight: 600 }}>{m.name}</td>
+                          <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{m.membershipPlan}</td>
+                          <td className="mono tabular">{m.feeDueDate}</td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                m.feeInfo.status === 'paid'
+                                  ? 'badge-ok'
+                                  : m.feeInfo.status === 'due_soon'
+                                  ? 'badge-warn'
+                                  : 'badge-danger'
+                              }`}
+                            >
+                              {m.feeInfo.status === 'overdue'
+                                ? `Overdue ${Math.abs(m.feeInfo.daysUntilDue)}d`
+                                : m.feeInfo.status === 'due_soon'
+                                ? `Due ${m.feeInfo.daysUntilDue}d`
+                                : 'Paid'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 

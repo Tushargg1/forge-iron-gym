@@ -13,10 +13,11 @@ import {
   Users,
   AlertTriangle,
   X,
+  User,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 
-type Tab = 'overview' | 'leaderboard' | 'classes' | 'fees';
+type Tab = 'overview' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -312,6 +313,14 @@ export default function MemberPortal() {
           >
             <CreditCard size={15} />
             Fees &amp; Reminders
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('profile')}
+            className={`btn btn-sm ${tab === 'profile' ? 'btn-primary' : 'btn-secondary'}`}
+          >
+            <User size={15} />
+            My Profile &amp; Logs
           </button>
         </div>
 
@@ -726,6 +735,108 @@ export default function MemberPortal() {
                         <td>{p.method}</td>
                         <td className="mono tabular">{p.nextDueDate}</td>
                         <td style={{ color: 'var(--text-secondary)' }}>{p.note}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* PROFILE & LOGS TAB */}
+        {tab === 'profile' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: 'var(--radius-pill)',
+                    backgroundColor: user.avatarColor || 'var(--accent)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontWeight: 700,
+                    fontSize: '1.25rem',
+                    color: '#fff',
+                  }}
+                >
+                  {user.name
+                    .split(' ')
+                    .map((n: string) => n[0])
+                    .join('')
+                    .slice(0, 2)}
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: 700 }}>{user.name}</h2>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                    {user.email} · Member ID: <span className="mono">{user.id}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
+                  gap: 16,
+                  paddingTop: 16,
+                  borderTop: '1px solid var(--border-subtle)',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Phone</div>
+                  <div className="mono" style={{ fontWeight: 600, marginTop: 4 }}>{user.phone || 'Not provided'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Training Goal</div>
+                  <div style={{ fontWeight: 600, marginTop: 4 }}>{user.goal}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Joined Date</div>
+                  <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4 }}>{user.joinedAt}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Membership Plan</div>
+                  <div style={{ fontWeight: 600, marginTop: 4 }}>{user.membershipPlan}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Last Paid</div>
+                  <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4 }}>{user.lastPaidDate}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Next Fee Due</div>
+                  <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4 }}>{user.feeDueDate}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="panel table-wrap">
+              <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Recent Workout Check-In Logs</h3>
+              </div>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Workout Type</th>
+                    <th>Session Note</th>
+                    <th>Logged By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(recentAttendance || []).length === 0 ? (
+                    <tr>
+                      <td colSpan={4} style={{ color: 'var(--text-secondary)' }}>No check-ins logged yet.</td>
+                    </tr>
+                  ) : (
+                    (recentAttendance || []).map((a: any) => (
+                      <tr key={a.id}>
+                        <td className="mono tabular">{a.date}</td>
+                        <td style={{ fontWeight: 600 }}>{a.workoutType}</td>
+                        <td style={{ color: 'var(--text-secondary)' }}>{a.note || '—'}</td>
+                        <td><span className="badge badge-neutral">{a.markedBy}</span></td>
                       </tr>
                     ))
                   )}

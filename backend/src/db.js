@@ -172,10 +172,81 @@ function createSeedData() {
       joinedAt: addDays(today, -110),
       goal: 'Body Recomposition',
     },
+    {
+      id: 'usr_zara',
+      name: 'Zara Kapoor',
+      email: 'zara@forgeiron.gym',
+      phone: '+1 (555) 411-2890',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Annual Elite',
+      feeAmount: 599,
+      lastPaidDate: addDays(today, -60),
+      feeDueDate: addDays(today, 305),
+      status: 'active',
+      avatarColor: '#F59E0B',
+      joinedAt: addDays(today, -210),
+      goal: 'Kettlebell & Conditioning',
+    },
+    {
+      id: 'usr_noah',
+      name: 'Noah Bennett',
+      email: 'noah@forgeiron.gym',
+      phone: '+1 (555) 529-6104',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Monthly Iron',
+      feeAmount: 69,
+      lastPaidDate: addDays(today, -25),
+      feeDueDate: addDays(today, 5),
+      status: 'active',
+      avatarColor: '#6366F1',
+      joinedAt: addDays(today, -85),
+      goal: 'Strength & Mobility',
+    },
+    {
+      id: 'usr_sofia',
+      name: 'Sofia Alvarez',
+      email: 'sofia@forgeiron.gym',
+      phone: '+1 (555) 688-3920',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Personal Coaching',
+      feeAmount: 249,
+      lastPaidDate: addDays(today, -8),
+      feeDueDate: addDays(today, 22),
+      status: 'active',
+      avatarColor: '#EC4899',
+      joinedAt: addDays(today, -140),
+      goal: 'Half-Marathon & Core',
+    },
+    {
+      id: 'usr_kiran',
+      name: 'Kiran Desai',
+      email: 'kiran@forgeiron.gym',
+      phone: '+1 (555) 793-1455',
+      passwordHash: memberPass,
+      role: 'member',
+      membershipPlan: 'Monthly Iron',
+      feeAmount: 69,
+      lastPaidDate: addDays(today, -40),
+      feeDueDate: addDays(today, -10),
+      status: 'paused',
+      avatarColor: '#10B981',
+      joinedAt: addDays(today, -130),
+      goal: 'General Fitness',
+    },
   ];
 
   // Build realistic attendance streaks
   const attendance = [];
+  const sampleNotes = [
+    'Barbell compound session + 15m sled work',
+    'Upper push/pull hypertrophy block',
+    'Zone 2 row + core stability',
+    'Heavy triples & accessory work',
+    'Morning mobility + kettlebell flow',
+  ];
   const addStreakDays = (userId, consecutiveDays, workoutTypes, includeToday = true) => {
     const startOffset = includeToday ? 0 : 1;
     for (let i = startOffset; i < consecutiveDays + startOffset; i++) {
@@ -186,7 +257,7 @@ function createSeedData() {
         date: d,
         checkInTime: `${d}T06:${String(15 + (i % 40)).padStart(2, '0')}:00.000Z`,
         workoutType: workoutTypes[i % workoutTypes.length],
-        note: i === 0 ? 'Morning session logged' : '',
+        note: sampleNotes[i % sampleNotes.length],
         markedBy: 'self',
       });
     }
@@ -198,10 +269,16 @@ function createSeedData() {
   addStreakDays('usr_maya', 14, ['HIIT', 'Functional', 'Conditioning'], true);
   // Aarav has 11-day streak (not yet checked in today so he can test clicking Check-In!)
   addStreakDays('usr_aarav', 11, ['Strength', 'Hypertrophy', 'Conditioning'], false);
+  // Zara has 9-day streak
+  addStreakDays('usr_zara', 9, ['Kettlebell', 'Conditioning', 'Strength'], true);
   // Priya has 8-day streak
   addStreakDays('usr_priya', 8, ['Powerlifting', 'Strength', 'Mobility'], true);
+  // Sofia has 6-day streak
+  addStreakDays('usr_sofia', 6, ['Cardio', 'Core', 'Mobility'], true);
   // Lucas has 5-day streak
   addStreakDays('usr_lucas', 5, ['Cardio', 'Mobility', 'Open Gym'], false);
+  // Noah has 4-day streak
+  addStreakDays('usr_noah', 4, ['Strength', 'Mobility'], true);
   // Devon has 3-day streak
   addStreakDays('usr_devon', 3, ['HIIT', 'Boxing', 'Open Gym'], true);
   // Omar has 2-day streak
@@ -340,6 +417,61 @@ function createSeedData() {
       nextDueDate: addDays(today, 18),
       method: 'UPI',
       note: 'Monthly coaching cycle',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_4',
+      userId: 'usr_aarav',
+      amount: 179,
+      plan: 'Quarterly Performance',
+      paidDate: addDays(today, -176),
+      nextDueDate: addDays(today, -86),
+      method: 'Card',
+      note: 'Q2 renewal',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_5',
+      userId: 'usr_maya',
+      amount: 599,
+      plan: 'Annual Elite',
+      paidDate: addDays(today, -45),
+      nextDueDate: addDays(today, 320),
+      method: 'Card',
+      note: 'Annual Elite renewal',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_6',
+      userId: 'usr_zara',
+      amount: 599,
+      plan: 'Annual Elite',
+      paidDate: addDays(today, -60),
+      nextDueDate: addDays(today, 305),
+      method: 'Bank Transfer',
+      note: 'Annual membership',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_7',
+      userId: 'usr_sofia',
+      amount: 249,
+      plan: 'Personal Coaching',
+      paidDate: addDays(today, -8),
+      nextDueDate: addDays(today, 22),
+      method: 'Card',
+      note: 'Coaching cycle',
+      recordedBy: 'Marcus Vance',
+    },
+    {
+      id: 'pay_8',
+      userId: 'usr_noah',
+      amount: 69,
+      plan: 'Monthly Iron',
+      paidDate: addDays(today, -25),
+      nextDueDate: addDays(today, 5),
+      method: 'UPI',
+      note: 'Monthly renewal',
       recordedBy: 'Marcus Vance',
     },
   ];
