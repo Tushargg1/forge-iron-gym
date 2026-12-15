@@ -361,7 +361,7 @@ router.get('/classes', (req, res) => {
     enrolledMembers: c.enrolledUserIds
       .map((uid) => userMap.get(uid))
       .filter(Boolean)
-      .map((u) => ({ id: u.id, name: u.name, email: u.email })),
+      .map((u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone })),
   }));
   return res.json({ classes });
 });

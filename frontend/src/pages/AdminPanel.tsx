@@ -1285,8 +1285,35 @@ export default function AdminPanel() {
                       <td className="mono tabular">
                         {c.dayOfWeek} {c.startTime}–{c.endTime}
                       </td>
-                      <td className="mono tabular">
-                        {c.enrolledCount}/{c.capacity}
+                      <td>
+                        <div className="mono tabular" style={{ marginBottom: 6 }}>
+                          {c.enrolledCount}/{c.capacity}
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                          {(c.enrolledMembers || []).map((em: any) => (
+                            <a
+                              key={em.id}
+                              href={buildWhatsAppUrl(
+                                em.phone,
+                                `Hi ${em.name}, reminder from Forge & Iron: your booked session "${c.title}" (${c.category}) is on ${c.dayOfWeek}${c.date ? ` (${c.date})` : ''} at ${c.startTime}–${c.endTime} with Coach ${c.trainer} at ${c.location}.`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-secondary btn-sm"
+                              style={{
+                                minHeight: 26,
+                                padding: '0 8px',
+                                fontSize: '0.75rem',
+                                color: 'var(--status-ok)',
+                                borderColor: 'rgba(29, 122, 79, 0.35)',
+                              }}
+                              title={`Send WhatsApp session reminder to ${em.name}`}
+                            >
+                              <MessageCircle size={12} />
+                              {em.name.split(' ')[0]}
+                            </a>
+                          ))}
+                        </div>
                       </td>
                       <td>
                         <button

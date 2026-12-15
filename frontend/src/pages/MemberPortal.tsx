@@ -15,7 +15,6 @@ import {
   X,
   User,
   QrCode,
-  MessageCircle,
   Activity,
   Menu,
 } from 'lucide-react';
@@ -23,7 +22,6 @@ import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
-import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type Tab = 'overview' | 'workouts' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
@@ -861,39 +859,21 @@ export default function MemberPortal() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <button
-                        type="button"
-                        disabled={togglingClassId === cls.id || isFull}
-                        onClick={() => handleToggleClass(cls.id)}
-                        className={`btn btn-sm ${cls.isBooked ? 'btn-secondary' : 'btn-primary'}`}
-                        style={{ width: '100%' }}
-                      >
-                        {togglingClassId === cls.id
-                          ? 'Updating...'
-                          : cls.isBooked
-                          ? 'Cancel Reservation'
-                          : isFull
-                          ? 'Class Full'
-                          : 'Reserve Spot'}
-                      </button>
-
-                      {cls.isBooked && (
-                        <a
-                          href={buildWhatsAppUrl(
-                            user.phone,
-                            `Forge & Iron Session Reminder: "${cls.title}" (${cls.category}) on ${cls.dayOfWeek}${cls.date ? ` (${cls.date})` : ''} at ${cls.startTime}–${cls.endTime} with Coach ${cls.trainer} at ${cls.location}.`
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-secondary btn-sm"
-                          style={{ width: '100%', color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
-                        >
-                          <MessageCircle size={15} />
-                          WhatsApp Session Reminder
-                        </a>
-                      )}
-                    </div>
+                    <button
+                      type="button"
+                      disabled={togglingClassId === cls.id || isFull}
+                      onClick={() => handleToggleClass(cls.id)}
+                      className={`btn btn-sm ${cls.isBooked ? 'btn-secondary' : 'btn-primary'}`}
+                      style={{ width: '100%' }}
+                    >
+                      {togglingClassId === cls.id
+                        ? 'Updating...'
+                        : cls.isBooked
+                        ? 'Cancel Reservation'
+                        : isFull
+                        ? 'Class Full'
+                        : 'Reserve Spot'}
+                    </button>
                   </div>
                 );
               })}
