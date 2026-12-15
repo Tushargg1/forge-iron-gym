@@ -17,13 +17,14 @@ import {
   QrCode,
   Activity,
   Menu,
+  TrendingUp,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 
-type Tab = 'overview' | 'workouts' | 'leaderboard' | 'classes' | 'fees' | 'profile';
+type Tab = 'overview' | 'workouts' | 'history' | 'leaderboard' | 'classes' | 'fees' | 'profile';
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -43,7 +44,7 @@ export default function MemberPortal() {
   const [searchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as Tab) || 'overview';
   const [tab, setTab] = useState<Tab>(
-    ['overview', 'workouts', 'leaderboard', 'classes', 'fees', 'profile'].includes(initialTab)
+    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'profile'].includes(initialTab)
       ? initialTab
       : 'overview'
   );
@@ -291,7 +292,8 @@ export default function MemberPortal() {
               {(
                 [
                   ['overview', 'Attendance & Streaks', Flame],
-                  ['workouts', 'Workout Plan & Calories', Activity],
+                  ['workouts', "Today's Workout", Activity],
+                  ['history', 'History & Progress', TrendingUp],
                   ['leaderboard', 'Leaderboard', Trophy],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
@@ -737,9 +739,19 @@ export default function MemberPortal() {
           </div>
         )}
 
-        {/* WORKOUT PLAN & CALORIES TAB */}
+        {/* WORKOUT PLAN & CALORIES TAB (TODAY ONLY) */}
         {tab === 'workouts' && (
-          <WorkoutPlanner initialData={workoutData} onDataUpdate={setWorkoutData} />
+          <WorkoutPlanner mode="today" initialData={workoutData} onDataUpdate={setWorkoutData} />
+        )}
+
+        {/* HISTORY & PROGRESS TAB */}
+        {tab === 'history' && (
+          <WorkoutPlanner
+            mode="history"
+            initialData={workoutData}
+            onDataUpdate={setWorkoutData}
+            streaks={streaks}
+          />
         )}
 
         {/* LEADERBOARD TAB */}
