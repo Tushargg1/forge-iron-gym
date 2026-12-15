@@ -25,7 +25,7 @@ app.use(
     credentials: false,
   })
 );
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
 
 // Ensure DB initializes & seeds on boot
 loadDb();

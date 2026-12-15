@@ -691,4 +691,33 @@ router.delete('/complaints/:id', (req, res) => {
   return res.json({ deleted: req.params.id });
 });
 
+// GYM PHOTO GALLERY
+router.post('/gallery', (req, res) => {
+  const db = loadDb();
+  const { title, caption = '', url } = req.body || {};
+  if (!title || !url) {
+    return res.status(400).json({ error: 'Image title and image file/URL are required' });
+  }
+  if (!Array.isArray(db.settings.galleryImages)) db.settings.galleryImages = [];
+  const item = {
+    id: id('img'),
+    title: String(title).trim(),
+    caption: String(caption).trim(),
+    url: String(url).trim(),
+  };
+  db.settings.galleryImages.push(item);
+  saveDb(db);
+  return res.status(201).json({ image: item, galleryImages: db.settings.galleryImages });
+});
+
+router.delete('/gallery/:id', (req, res) => {
+  const db = loadDb();
+  if (!Array.isArray(db.settings.galleryImages)) db.settings.galleryImages = [];
+  const idx = db.settings.galleryImages.findIndex((g) => g.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Image not found' });
+  db.settings.galleryImages.splice(idx, 1);
+  saveDb(db);
+  return res.json({ galleryImages: db.settings.galleryImages });
+});
+
 module.exports = router;

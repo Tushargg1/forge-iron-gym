@@ -896,36 +896,42 @@ export default function MemberPortal() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
                 gap: 18,
               }}
             >
-              <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
-                <img
-                  src="/images/gym-floor.jpg"
-                  alt="Forge & Iron Main Barbell Platform"
-                  style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
-                />
-                <div style={{ padding: 18 }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Main Lifting Platform</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    Calibrated competition plates, Olympic racks, and powerlifting bays.
-                  </p>
+              {(
+                dashboard.settings?.galleryImages || [
+                  {
+                    id: 'def_1',
+                    title: 'Main Lifting Platform',
+                    caption: 'Calibrated competition plates, Olympic racks, and powerlifting bays.',
+                    url: '/images/gym-floor.jpg',
+                  },
+                  {
+                    id: 'def_2',
+                    title: 'Turf Conditioning Zone',
+                    caption: 'Sleds, Concept2 rowers, kettlebells, and metabolic HIIT lanes.',
+                    url: '/images/training-zone.jpg',
+                  },
+                ]
+              ).map((img: any) => (
+                <div key={img.id} className="panel panel-interactive" style={{ overflow: 'hidden' }}>
+                  <img
+                    src={img.url}
+                    alt={img.title}
+                    style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
+                  />
+                  <div style={{ padding: 18 }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>{img.title}</h3>
+                    {img.caption && (
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                        {img.caption}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="panel panel-interactive" style={{ overflow: 'hidden' }}>
-                <img
-                  src="/images/training-zone.jpg"
-                  alt="Forge & Iron Turf Conditioning Zone"
-                  style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
-                />
-                <div style={{ padding: 18 }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>Turf Conditioning Zone</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    Sleds, Concept2 rowers, kettlebells, and metabolic HIIT lanes.
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Leaderboard & Upcoming Classes on Member Home */}

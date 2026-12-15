@@ -594,6 +594,20 @@ function createSeedData() {
       },
     },
     plans,
+    galleryImages: [
+      {
+        id: 'img_1',
+        title: 'Main Lifting Platform',
+        caption: 'Calibrated competition plates, Olympic squat racks, and deadlift bays.',
+        url: '/images/gym-floor.jpg',
+      },
+      {
+        id: 'img_2',
+        title: 'Turf & Conditioning Zone',
+        caption: 'Concept2 rowers, heavy sleds, kettlebells, and coach-led metabolic lanes.',
+        url: '/images/training-zone.jpg',
+      },
+    ],
   };
 
   // Seed 14 days of workout exercise completion logs for Aarav so weekly/monthly calorie charts are populated
@@ -698,6 +712,22 @@ function loadDb() {
     if (!dbCache.complaints) dbCache.complaints = [];
     if (dbCache.settings && !dbCache.settings.calendarOverrides) {
       dbCache.settings.calendarOverrides = {};
+    }
+    if (dbCache.settings && !dbCache.settings.galleryImages) {
+      dbCache.settings.galleryImages = [
+        {
+          id: 'img_1',
+          title: 'Main Lifting Platform',
+          caption: 'Calibrated competition plates, Olympic squat racks, and deadlift bays.',
+          url: '/images/gym-floor.jpg',
+        },
+        {
+          id: 'img_2',
+          title: 'Turf & Conditioning Zone',
+          caption: 'Concept2 rowers, heavy sleds, kettlebells, and coach-led metabolic lanes.',
+          url: '/images/training-zone.jpg',
+        },
+      ];
     }
     purgeExpiredInactiveData(dbCache);
     return dbCache;

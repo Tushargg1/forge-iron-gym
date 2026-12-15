@@ -27,6 +27,7 @@ import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import GymCalendarManager from '../components/GymCalendarManager';
+import GymGalleryManager from '../components/GymGalleryManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 type AdminTab = 'overview' | 'members' | 'attendance' | 'classes' | 'fees' | 'complaints' | 'settings';
@@ -1833,6 +1834,14 @@ export default function AdminPanel() {
             overrides={settingsForm.calendarOverrides || {}}
             onUpdated={(nextOverrides) =>
               setSettingsForm({ ...settingsForm, calendarOverrides: nextOverrides })
+            }
+            onNotify={notify}
+          />
+
+          <GymGalleryManager
+            images={settingsForm.galleryImages || []}
+            onUpdated={(nextImages) =>
+              setSettingsForm({ ...settingsForm, galleryImages: nextImages })
             }
             onNotify={notify}
           />
