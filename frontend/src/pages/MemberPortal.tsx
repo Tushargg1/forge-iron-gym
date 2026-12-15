@@ -148,8 +148,21 @@ export default function MemberPortal() {
   }
 
   async function handleToggleClass(id: string) {
-    setTogglingClassId(id);
+    const prevClasses = classes;
+    const target = classes.find((c) => c.id === id);
+    if (!target) return;
+
+    const nextBooked = !target.isBooked;
+    const nextCount = Math.max(0, target.enrolledCount + (nextBooked ? 1 : -1));
+
+    // Instant UI update
     setFeedback(null);
+    setClasses((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...c, isBooked: nextBooked, enrolledCount: nextCount } : c
+      )
+    );
+
     try {
       const res = await apiFetch<{ id: string; isBooked: boolean; enrolledCount: number }>(
         `/member/classes/${id}/toggle`,
@@ -167,21 +180,29 @@ export default function MemberPortal() {
         text: res.isBooked ? 'Spot reserved!' : 'Reservation cancelled.',
       });
     } catch (err: any) {
-      setFeedback({ type: 'err', text: err.message });
-    } finally {
-      setTogglingClassId(null);
+      // Rollback on failure
+      setClasses(prevClasses);
+      setFeedback({
+        type: 'err',
+        text: `${err.message || 'Could not update reservation.'} Reverted — please try again.`,
+      });
     }
   }
 
   async function handleDismissReminder(id: string) {
+    const prevDashboard = dashboard;
+    setDashboard((prev: any) => ({
+      ...prev,
+      reminders: prev.reminders.map((r: any) => (r.id === id ? { ...r, read: true } : r)),
+    }));
     try {
       await apiFetch(`/member/reminders/${id}/read`, { method: 'POST' });
-      setDashboard((prev: any) => ({
-        ...prev,
-        reminders: prev.reminders.map((r: any) => (r.id === id ? { ...r, read: true } : r)),
-      }));
-    } catch {
-      // ignore
+    } catch (err: any) {
+      setDashboard(prevDashboard);
+      setFeedback({
+        type: 'err',
+        text: `${err.message || 'Could not dismiss reminder.'} Please try again.`,
+      });
     }
   }
 

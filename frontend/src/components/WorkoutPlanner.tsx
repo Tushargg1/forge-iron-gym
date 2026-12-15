@@ -121,7 +121,12 @@ export default function WorkoutPlanner({
   }
 
   async function handleSelectPlan(planType: string) {
+    if (!data) return;
+    const prev = data;
     setMsg(null);
+    const optimistic = { ...data, planType };
+    setData(optimistic);
+    onDataUpdate?.(optimistic);
     try {
       await apiFetch('/member/workout/plan', {
         method: 'POST',
@@ -130,13 +135,49 @@ export default function WorkoutPlanner({
       await loadWorkout();
       setMsg({ type: 'ok', text: `Switched weekly plan to ${planType}.` });
     } catch (err: any) {
-      setMsg({ type: 'err', text: err.message });
+      setData(prev);
+      onDataUpdate?.(prev);
+      setMsg({ type: 'err', text: `${err.message || 'Could not switch plan.'} Reverted — please try again.` });
     }
   }
 
   async function handleToggleExercise(ex: any) {
-    setTogglingId(ex.id);
+    if (!data) return;
+    const prev = data;
+    const wasDone = (data.todayCompletedIds || []).includes(ex.id);
+    const deltaCal = wasDone ? -Number(ex.calories || 0) : Number(ex.calories || 0);
+    const deltaCount = wasDone ? -1 : 1;
+
+    const nextIds = wasDone
+      ? (data.todayCompletedIds || []).filter((id: string) => id !== ex.id)
+      : [...(data.todayCompletedIds || []), ex.id];
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const nextLast7 = (data.progress?.last7Days || []).map((d: any) =>
+      d.date === todayStr
+        ? { ...d, calories: Math.max(0, d.calories + deltaCal), count: Math.max(0, d.count + deltaCount) }
+        : d
+    );
+
+    const optimistic = {
+      ...data,
+      todayCompletedIds: nextIds,
+      progress: {
+        ...data.progress,
+        todayCalories: Math.max(0, (data.progress?.todayCalories || 0) + deltaCal),
+        todayCompletedCount: Math.max(0, (data.progress?.todayCompletedCount || 0) + deltaCount),
+        weeklyCalories: Math.max(0, (data.progress?.weeklyCalories || 0) + deltaCal),
+        monthlyCalories: Math.max(0, (data.progress?.monthlyCalories || 0) + deltaCal),
+        monthlyExercisesDone: Math.max(0, (data.progress?.monthlyExercisesDone || 0) + deltaCount),
+        last7Days: nextLast7,
+      },
+    };
+
+    // Instant UI update
     setMsg(null);
+    setData(optimistic);
+    onDataUpdate?.(optimistic);
+
     try {
       await apiFetch('/member/workout/toggle-exercise', {
         method: 'POST',
@@ -148,51 +189,69 @@ export default function WorkoutPlanner({
           calories: ex.calories,
         }),
       });
-      await loadWorkout();
+      // Silent background sync without blocking UI
+      loadWorkout().catch(() => {});
     } catch (err: any) {
-      setMsg({ type: 'err', text: err.message });
-    } finally {
-      setTogglingId(null);
+      // Rollback on failure
+      setData(prev);
+      onDataUpdate?.(prev);
+      setMsg({
+        type: 'err',
+        text: `${err.message || 'Could not save exercise.'} Reverted — please try again.`,
+      });
     }
   }
 
   async function handleAddCustomExercise(ex: any) {
     if (!data) return;
+    const prev = data;
     const updated = data.weeklySchedule.map((d: any) => {
       if (d.day !== selectedDay) return d;
       if (d.exercises.some((e: any) => e.id === ex.id)) return d;
       return { ...d, isRest: false, exercises: [...d.exercises, ex] };
     });
+    const optimistic = { ...data, planType: 'Custom', weeklySchedule: updated };
+    setMsg(null);
+    setData(optimistic);
+    onDataUpdate?.(optimistic);
     try {
       await apiFetch('/member/workout/plan', {
         method: 'POST',
         body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
       });
-      await loadWorkout();
     } catch (err: any) {
-      setMsg({ type: 'err', text: err.message });
+      setData(prev);
+      onDataUpdate?.(prev);
+      setMsg({ type: 'err', text: `${err.message || 'Could not add exercise.'} Reverted — please try again.` });
     }
   }
 
   async function handleRemoveCustomExercise(exId: string) {
     if (!data) return;
+    const prev = data;
     const updated = data.weeklySchedule.map((d: any) => {
       if (d.day !== selectedDay) return d;
       return { ...d, exercises: d.exercises.filter((e: any) => e.id !== exId) };
     });
+    const optimistic = { ...data, planType: 'Custom', weeklySchedule: updated };
+    setMsg(null);
+    setData(optimistic);
+    onDataUpdate?.(optimistic);
     try {
       await apiFetch('/member/workout/plan', {
         method: 'POST',
         body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
       });
-      await loadWorkout();
     } catch (err: any) {
-      setMsg({ type: 'err', text: err.message });
+      setData(prev);
+      onDataUpdate?.(prev);
+      setMsg({ type: 'err', text: `${err.message || 'Could not remove exercise.'} Reverted — please try again.` });
     }
   }
 
   async function handleToggleCustomBodyPart(partLabel: string) {
     if (!data) return;
+    const prev = data;
     const currentDay = data.weeklySchedule.find((d: any) => d.day === selectedDay);
     const currentParts: string[] = Array.isArray(currentDay?.bodyParts) ? currentDay.bodyParts : [];
 
@@ -228,14 +287,20 @@ export default function WorkoutPlanner({
       };
     });
 
+    const optimistic = { ...data, planType: 'Custom', weeklySchedule: updated };
+    setMsg(null);
+    setData(optimistic);
+    onDataUpdate?.(optimistic);
+
     try {
       await apiFetch('/member/workout/plan', {
         method: 'POST',
         body: JSON.stringify({ planType: 'Custom', customSchedule: updated }),
       });
-      await loadWorkout();
     } catch (err: any) {
-      setMsg({ type: 'err', text: err.message });
+      setData(prev);
+      onDataUpdate?.(prev);
+      setMsg({ type: 'err', text: `${err.message || 'Could not update body part.'} Reverted — please try again.` });
     }
   }
 

@@ -214,12 +214,15 @@ export default function AdminPanel() {
 
   async function handleDeleteMember(id: string, name: string) {
     if (!window.confirm(`Delete member ${name}? This removes their attendance and bookings.`)) return;
+    const prev = members;
+    setMembers((m) => m.filter((item) => item.id !== id));
     try {
       await apiFetch(`/admin/members/${id}`, { method: 'DELETE' });
       notify('ok', `Removed ${name}.`);
-      await loadAll();
+      loadAll().catch(() => {});
     } catch (err: any) {
-      notify('err', err.message);
+      setMembers(prev);
+      notify('err', `${err.message || 'Could not remove member.'} Reverted — please try again.`);
     }
   }
 
@@ -238,12 +241,15 @@ export default function AdminPanel() {
   }
 
   async function handleDeleteAttendance(id: string) {
+    const prev = attendance;
+    setAttendance((list) => list.filter((a) => a.id !== id));
     try {
       await apiFetch(`/admin/attendance/${id}`, { method: 'DELETE' });
       notify('ok', 'Attendance entry removed.');
-      await loadAll();
+      loadAll().catch(() => {});
     } catch (err: any) {
-      notify('err', err.message);
+      setAttendance(prev);
+      notify('err', `${err.message || 'Could not delete entry.'} Reverted — please try again.`);
     }
   }
 
@@ -276,12 +282,15 @@ export default function AdminPanel() {
 
   async function handleDeleteClass(id: string, title: string) {
     if (!window.confirm(`Delete "${title}"?`)) return;
+    const prev = classes;
+    setClasses((list) => list.filter((c) => c.id !== id));
     try {
       await apiFetch(`/admin/classes/${id}`, { method: 'DELETE' });
       notify('ok', 'Class/Event deleted.');
-      await loadAll();
+      loadAll().catch(() => {});
     } catch (err: any) {
-      notify('err', err.message);
+      setClasses(prev);
+      notify('err', `${err.message || 'Could not delete class.'} Reverted — please try again.`);
     }
   }
 
