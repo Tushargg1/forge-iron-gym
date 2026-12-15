@@ -24,6 +24,8 @@ import {
   MessageSquareWarning,
   Award,
   LogOut as ExitIcon,
+  Bell,
+  AlertTriangle,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -338,6 +340,25 @@ export default function AdminPanel() {
       setEditingStaff(null);
       notify('ok', 'Trainer / staff details updated.');
       await loadAll();
+    } catch (err: any) {
+      notify('err', err.message);
+    }
+  }
+
+  async function handleSendStaffTimingAlert(s: any) {
+    const alertSummary =
+      (s.timingAlerts || []).length > 0
+        ? s.timingAlerts.map((a: any) => a.title).join('; ')
+        : `Shift timing: ${s.shiftTiming || 'Daily'}`;
+    try {
+      await apiFetch(`/admin/staff/${s.id}/alert`, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Trainer Timing & Shift Alert',
+          message: `Admin reminder (${s.shiftTiming || 'Daily'}): ${alertSummary}. Ensure reception QR scan at Entry & Exit.`,
+        }),
+      });
+      notify('ok', `Timing alert sent to ${s.name}'s Staff Desk.`);
     } catch (err: any) {
       notify('err', err.message);
     }
@@ -692,6 +713,25 @@ export default function AdminPanel() {
                 <div className="kpi-value">
                   {overview.kpis.totalStaff ?? staff.length}
                 </div>
+                {(overview.kpis.trainerAlertCount ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('staff')}
+                    style={{
+                      marginTop: 4,
+                      fontSize: '0.75rem',
+                      color: 'var(--status-warn)',
+                      fontWeight: 600,
+                      background: 'none',
+                      border: 'none',
+                      padding: 0,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {overview.kpis.trainerAlertCount} active timing alert(s) →
+                  </button>
+                )}
               </div>
               <div className="panel kpi-card">
                 <div className="kpi-head">
@@ -2133,14 +2173,19 @@ export default function AdminPanel() {
                   <tr>
                     <th>Name &amp; Contact</th>
                     <th>Role, Designation &amp; Dept</th>
-                    <th>Shift &amp; Joined</th>
+                    <th>Timings &amp; Score</th>
+                    <th>Timing Alerts</th>
                     <th>Today Entry / Exit</th>
-                    <th>Streak</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {staff.map((s) => (
+                  {staff.map((s) => {
+                    const waKey = `staff_alert:${s.id}`;
+                    const isWaSent = sentWhatsAppKeys.includes(waKey);
+                    const score = s.trainerScore;
+                    const alerts = s.timingAlerts || [];
+                    return (
                     <tr key={s.id}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{s.name}</div>
@@ -2156,9 +2201,46 @@ export default function AdminPanel() {
                       </td>
                       <td>
                         <div className="mono tabular" style={{ fontSize: '0.82rem' }}>{s.shiftTiming || '—'}</div>
-                        <div className="mono tabular" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                          Joined {s.joinedAt || '—'}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
+                          <span
+                            className={`badge mono tabular ${
+                              (score?.total ?? 0) >= 90
+                                ? 'badge-ok'
+                                : (score?.total ?? 0) >= 75
+                                ? 'badge-accent'
+                                : 'badge-warn'
+                            }`}
+                          >
+                            Score {score?.total ?? 0}/100 ({score?.tier || 'Active'})
+                          </span>
+                          <span className="mono tabular" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                            {s.streaks?.currentStreak ?? 0}d streak
+                          </span>
                         </div>
+                      </td>
+                      <td>
+                        {alerts.length === 0 ? (
+                          <span className="badge badge-ok">On Schedule</span>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {alerts.slice(0, 2).map((al: any) => (
+                              <span
+                                key={al.id}
+                                className={`badge ${
+                                  al.severity === 'danger'
+                                    ? 'badge-danger'
+                                    : al.severity === 'warn'
+                                    ? 'badge-warn'
+                                    : 'badge-accent'
+                                }`}
+                                title={al.message}
+                              >
+                                <AlertTriangle size={11} />
+                                {al.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td>
                         {s.todayRecord ? (
@@ -2175,9 +2257,35 @@ export default function AdminPanel() {
                           <span className="badge badge-neutral">Not Checked In</span>
                         )}
                       </td>
-                      <td className="mono tabular">{s.streaks?.currentStreak ?? 0}d</td>
                       <td>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleSendStaffTimingAlert(s)}
+                            className="btn btn-secondary btn-sm"
+                            title="Send in-app Timing Alert to Staff Portal"
+                          >
+                            <Bell size={14} />
+                            Alert
+                          </button>
+                          <a
+                            href={buildWhatsAppUrl(
+                              s.phone,
+                              `Hi ${s.name}, reminder from Forge & Iron Admin regarding your ${s.shiftTiming || 'daily'} shift (${s.designation || s.role}). Please ensure QR attendance & exit scan.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => markWhatsAppSent(waKey)}
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              backgroundColor: isWaSent ? 'var(--status-ok)' : undefined,
+                              color: isWaSent ? '#ffffff' : undefined,
+                              borderColor: isWaSent ? 'var(--status-ok)' : undefined,
+                            }}
+                            title={isWaSent ? 'WhatsApp timing alert sent' : 'Send WhatsApp timing alert'}
+                          >
+                            <MessageCircle size={14} />
+                          </a>
                           <button
                             type="button"
                             onClick={async () => {
@@ -2189,7 +2297,7 @@ export default function AdminPanel() {
                               }
                             }}
                             className="btn btn-secondary btn-sm"
-                            title="View Full Staff Details & Entry/Exit Log"
+                            title="View Full Staff Details, Score & Entry/Exit Log"
                           >
                             <Eye size={14} />
                           </button>
@@ -2212,7 +2320,8 @@ export default function AdminPanel() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -2433,6 +2542,45 @@ export default function AdminPanel() {
                 </>
               )}
             </div>
+
+            {viewingRecord.trainerMetrics && (
+              <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <strong>Trainer / Staff Performance Score &amp; Timing Alerts</strong>
+                  <span className="badge badge-ok mono tabular">
+                    Score {viewingRecord.trainerMetrics.score.total}/100 ({viewingRecord.trainerMetrics.score.tier}) ·{' '}
+                    {viewingRecord.trainerMetrics.score.punctualityPercent}% on-time
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+                  <div style={{ fontSize: '0.8rem' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Punctuality:</span>{' '}
+                    <strong className="mono">{viewingRecord.trainerMetrics.score.breakdown.punctuality}/35</strong>
+                  </div>
+                  <div style={{ fontSize: '0.8rem' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Consistency:</span>{' '}
+                    <strong className="mono">{viewingRecord.trainerMetrics.score.breakdown.consistency}/30</strong>
+                  </div>
+                  <div style={{ fontSize: '0.8rem' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Exit Compliance:</span>{' '}
+                    <strong className="mono">{viewingRecord.trainerMetrics.score.breakdown.exitCompliance}/20</strong>
+                  </div>
+                  <div style={{ fontSize: '0.8rem' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Class Delivery:</span>{' '}
+                    <strong className="mono">{viewingRecord.trainerMetrics.score.breakdown.classDelivery}/15</strong>
+                  </div>
+                </div>
+                {(viewingRecord.trainerMetrics.alerts || []).length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {viewingRecord.trainerMetrics.alerts.map((al: any) => (
+                      <div key={al.id} style={{ fontSize: '0.8rem', color: 'var(--status-warn)' }}>
+                        • <strong>{al.title}:</strong> {al.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Entry &amp; Exit Attendance Log</h3>

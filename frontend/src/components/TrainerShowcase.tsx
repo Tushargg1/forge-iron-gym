@@ -1,4 +1,4 @@
-import { Award, UserCheck } from 'lucide-react';
+import { Award, Clock, Star, UserCheck } from 'lucide-react';
 
 export interface TrainerProfile {
   id: string;
@@ -8,6 +8,9 @@ export interface TrainerProfile {
   experience?: string;
   bio?: string;
   photoUrl?: string;
+  shiftTiming?: string;
+  trainerScore?: number;
+  trainerTier?: string;
 }
 
 interface TrainerShowcaseProps {
@@ -95,6 +98,21 @@ export default function TrainerShowcase({ trainers, compact = false }: TrainerSh
               <UserCheck size={12} />
               {trainer.designation}
             </span>
+            {typeof trainer.trainerScore === 'number' && (
+              <span
+                className="badge badge-ok mono tabular"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 12,
+                  backdropFilter: 'blur(8px)',
+                }}
+                title={`Trainer Performance Score: ${trainer.trainerScore}/100 (${trainer.trainerTier || 'Coach'})`}
+              >
+                <Star size={11} />
+                {trainer.trainerScore}/100
+              </span>
+            )}
           </div>
 
           <div
@@ -123,6 +141,22 @@ export default function TrainerShowcase({ trainers, compact = false }: TrainerSh
                 </div>
               )}
             </div>
+
+            {trainer.shiftTiming && (
+              <div
+                className="mono tabular"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <Clock size={12} color="var(--accent)" />
+                <span>Timings: {trainer.shiftTiming}</span>
+              </div>
+            )}
 
             {trainer.experience && (
               <div

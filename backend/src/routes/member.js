@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
+const { evaluateTrainerMetrics, enrichTrainerCards } = require('../utils/trainerMetrics');
 const {
   computeBmi,
   getRecommendedExercises,
@@ -60,7 +61,10 @@ router.get('/dashboard', (req, res) => {
     recentAttendance: userAttendance.slice(0, 14),
     reminders,
     bookedClasses,
-    settings: publicSettings,
+    settings: {
+      ...publicSettings,
+      trainers: enrichTrainerCards(db, today),
+    },
   });
 });
 
@@ -212,6 +216,10 @@ router.get('/staff-overview', (req, res) => {
 
   const { passwordHash, ...safeUser } = user;
   const { checkInCode, ...publicSettings } = db.settings;
+  const staffMetrics = evaluateTrainerMetrics(user, db.attendance, db.classes, today);
+  const staffReminders = db.reminders
+    .filter((r) => r.userId === user.id && !r.read)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return res.json({
     user: safeUser,
@@ -220,6 +228,9 @@ router.get('/staff-overview', (req, res) => {
     recentAttendance: userAttendance.slice(0, 20),
     todayFloorLog,
     classes,
+    trainerScore: staffMetrics.score,
+    timingAlerts: staffMetrics.alerts,
+    adminAlerts: staffReminders,
     settings: publicSettings,
   });
 });

@@ -362,21 +362,31 @@ function createSeedData() {
     'Heavy triples & accessory work',
     'Morning mobility + kettlebell flow',
   ];
-  const addStreakDays = (userId, consecutiveDays, workoutTypes, includeToday = true) => {
+  const addStreakDays = (
+    userId,
+    consecutiveDays,
+    workoutTypes,
+    includeToday = true,
+    utcCheckInHour = 6,
+    shiftHours = 1
+  ) => {
     const startOffset = includeToday ? 0 : 1;
     for (let i = startOffset; i < consecutiveDays + startOffset; i++) {
       const d = addDays(today, -i);
-      const minStr = String(15 + (i % 40)).padStart(2, '0');
-      const checkInIso = `${d}T06:${minStr}:00.000Z`;
+      const minStr = String(5 + (i % 10)).padStart(2, '0');
+      const checkInIso = `${d}T${String(utcCheckInHour).padStart(2, '0')}:${minStr}:00.000Z`;
       const hasExited = i > 0;
-      const checkOutIso = hasExited ? `${d}T07:${minStr}:00.000Z` : null;
+      const outHour = (utcCheckInHour + shiftHours) % 24;
+      const checkOutIso = hasExited
+        ? `${d}T${String(outHour).padStart(2, '0')}:${minStr}:00.000Z`
+        : null;
       attendance.push({
         id: id('att'),
         userId,
         date: d,
         checkInTime: checkInIso,
         checkOutTime: checkOutIso,
-        durationMinutes: hasExited ? 60 : null,
+        durationMinutes: hasExited ? shiftHours * 60 : null,
         workoutType: workoutTypes[i % workoutTypes.length],
         note: sampleNotes[i % sampleNotes.length],
         markedBy: 'self',
@@ -405,11 +415,11 @@ function createSeedData() {
   addStreakDays('usr_devon', 3, ['HIIT', 'Boxing', 'Open Gym'], true);
   // Omar has 2-day streak
   addStreakDays('usr_omar', 2, ['Strength', 'Cardio'], false);
-  // Seed Trainer & Worker shift attendance (up to yesterday so they can scan today)
-  addStreakDays('usr_trainer_vikram', 12, ['Coaching Shift Duty'], false);
-  addStreakDays('usr_trainer_arjun', 9, ['Evening Coaching Shift'], true);
-  addStreakDays('usr_worker_suresh', 14, ['Front Desk Operations'], false);
-  addStreakDays('usr_worker_ramesh', 10, ['Facility Maintenance'], true);
+  // Seed Trainer & Worker shift attendance (UTC 00:05 = 05:35 AM IST, UTC 07:35 = 01:05 PM IST)
+  addStreakDays('usr_trainer_vikram', 12, ['Coaching Shift Duty'], false, 0, 8);
+  addStreakDays('usr_trainer_arjun', 9, ['Evening Coaching Shift'], true, 7, 8);
+  addStreakDays('usr_worker_suresh', 14, ['Front Desk Operations'], false, 0, 8);
+  addStreakDays('usr_worker_ramesh', 10, ['Facility Maintenance'], true, 8, 8);
 
   const classes = [
     {

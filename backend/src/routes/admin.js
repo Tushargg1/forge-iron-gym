@@ -4,6 +4,7 @@ const { loadDb, saveDb, id, purgeExpiredInactiveData } = require('../db');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 const { computeBmi } = require('../utils/workoutEngine');
+const { evaluateTrainerMetrics } = require('../utils/trainerMetrics');
 
 const router = express.Router();
 
@@ -43,6 +44,10 @@ router.get('/overview', (req, res) => {
   const staffIds = new Set(staffUsers.map((u) => u.id));
   const staffOnFloorToday = checkedInToday.filter((a) => staffIds.has(a.userId) && !a.checkOutTime).length;
   const membersOnFloorToday = checkedInToday.filter((a) => !staffIds.has(a.userId) && !a.checkOutTime).length;
+  const trainerAlertCount = staffUsers.reduce(
+    (sum, s) => sum + evaluateTrainerMetrics(s, db.attendance, db.classes, today).alerts.length,
+    0
+  );
 
   return res.json({
     kpis: {
@@ -52,6 +57,7 @@ router.get('/overview', (req, res) => {
       checkedInToday: checkedInToday.length,
       membersOnFloorToday,
       staffOnFloorToday,
+      trainerAlertCount,
       overdueCount,
       dueSoonCount,
       totalClasses: db.classes.length,
@@ -323,6 +329,10 @@ router.get('/members/:id/record', (req, res) => {
       totalMinutesLogged,
       monthlyHours: Math.round((monthlyMinutesLogged / 60) * 10) / 10,
     },
+    trainerMetrics:
+      user.role === 'trainer' || user.role === 'worker'
+        ? evaluateTrainerMetrics(user, db.attendance, db.classes, today)
+        : null,
     payments,
     enrolledClasses,
     assignedClasses,
@@ -420,20 +430,44 @@ router.get('/staff', (req, res) => {
   const staff = db.users
     .filter((u) => u.role === 'trainer' || u.role === 'worker')
     .map((u) => {
-      const userAtt = db.attendance
-        .filter((a) => a.userId === u.id)
-        .sort((a, b) => b.date.localeCompare(a.date));
-      const streaks = computeStreaks(userAtt.map((a) => a.date), today);
-      const todayRecord = userAtt.find((a) => a.date === today) || null;
+      const metrics = evaluateTrainerMetrics(u, db.attendance, db.classes, today);
       return {
         ...sanitizeUser(u),
-        streaks,
-        todayRecord,
+        streaks: metrics.streaks,
+        todayRecord: metrics.todayRecord,
+        trainerScore: metrics.score,
+        timingAlerts: metrics.alerts,
       };
     })
-    .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+    .sort((a, b) => (b.trainerScore?.total || 0) - (a.trainerScore?.total || 0));
 
   return res.json({ staff });
+});
+
+router.post('/staff/:id/alert', (req, res) => {
+  const db = loadDb();
+  const staffUser = db.users.find(
+    (u) => u.id === req.params.id && (u.role === 'trainer' || u.role === 'worker')
+  );
+  if (!staffUser) return res.status(404).json({ error: 'Staff member not found' });
+
+  const { title, message } = req.body || {};
+  const reminder = {
+    id: id('rem'),
+    userId: staffUser.id,
+    type: 'timing_alert',
+    title: String(title || 'Trainer Timing & Shift Alert').trim(),
+    message: String(
+      message ||
+        `Please check your shift (${staffUser.shiftTiming || 'Daily'}) and class schedule timings, and scan reception QR at Entry & Exit.`
+    ).trim(),
+    read: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  db.reminders.push(reminder);
+  saveDb(db);
+  return res.status(201).json({ reminder });
 });
 
 router.post('/staff', (req, res) => {

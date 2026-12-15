@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
+  Award,
+  Bell,
   Calendar,
   CheckCircle2,
   Clock,
@@ -91,6 +94,19 @@ export default function StaffPortal() {
     }
   }
 
+  async function handleDismissAdminAlert(id: string) {
+    setData((prev: any) =>
+      prev
+        ? { ...prev, adminAlerts: (prev.adminAlerts || []).filter((r: any) => r.id !== id) }
+        : prev
+    );
+    try {
+      await apiFetch(`/member/reminders/${id}/read`, { method: 'POST' });
+    } catch {
+      // ignore
+    }
+  }
+
   function openScanner(mode: 'auto' | 'checkin' | 'checkout') {
     setScanMode(mode);
     setShowQrScanner(true);
@@ -106,7 +122,18 @@ export default function StaffPortal() {
 
   if (!data) return null;
 
-  const { user, streaks, todayAttendance, recentAttendance, todayFloorLog, classes, settings } = data;
+  const {
+    user,
+    streaks,
+    todayAttendance,
+    recentAttendance,
+    todayFloorLog,
+    classes,
+    trainerScore,
+    timingAlerts = [],
+    adminAlerts = [],
+    settings,
+  } = data;
   const isTrainer = user.role === 'trainer';
   const hasEntry = Boolean(todayAttendance);
   const hasExit = Boolean(todayAttendance?.checkOutTime);
@@ -272,6 +299,80 @@ export default function StaffPortal() {
 
           {tab === 'attendance' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              {/* Live Trainer Timings Alerts & Admin Alerts */}
+              {(adminAlerts.length > 0 || timingAlerts.length > 0) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {adminAlerts.map((r: any) => (
+                    <div
+                      key={r.id}
+                      className="panel"
+                      style={{
+                        padding: '12px 16px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 12,
+                        borderColor: 'var(--accent)',
+                        backgroundColor: 'var(--accent-soft)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <Bell size={18} color="var(--accent)" />
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{r.title}</div>
+                          <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>{r.message}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDismissAdminAlert(r.id)}
+                        className="btn btn-ghost btn-sm"
+                        aria-label="Dismiss alert"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {timingAlerts.map((alt: any) => (
+                    <div
+                      key={alt.id}
+                      className="panel"
+                      style={{
+                        padding: '12px 16px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        borderColor:
+                          alt.severity === 'danger'
+                            ? 'rgba(225, 75, 75, 0.45)'
+                            : alt.severity === 'warn'
+                            ? 'rgba(217, 119, 6, 0.45)'
+                            : 'var(--accent)',
+                        backgroundColor:
+                          alt.severity === 'danger'
+                            ? 'var(--status-danger-soft)'
+                            : alt.severity === 'warn'
+                            ? 'var(--status-warn-soft)'
+                            : 'var(--bg-surface)',
+                      }}
+                    >
+                      {alt.severity === 'accent' ? (
+                        <Clock size={18} color="var(--accent)" />
+                      ) : (
+                        <AlertTriangle
+                          size={18}
+                          color={alt.severity === 'danger' ? 'var(--status-danger)' : 'var(--status-warn)'}
+                        />
+                      )}
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{alt.title}</div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{alt.message}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {/* Hero Banner */}
               <div
                 className="panel"
@@ -378,7 +479,67 @@ export default function StaffPortal() {
                   </div>
                   <div className="kpi-value">{streaks.totalCheckIns}</div>
                 </div>
+                <div className="panel kpi-card">
+                  <div className="kpi-head">
+                    <span>{isTrainer ? 'Trainer Score' : 'Staff Score'}</span>
+                    <span className="stat-icon-chip"><Award size={16} /></span>
+                  </div>
+                  <div className="kpi-value" style={{ color: 'var(--status-ok)' }}>
+                    {trainerScore?.total ?? 0}/100
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                    {trainerScore?.tier || 'Active'} · {trainerScore?.punctualityPercent ?? 0}% on-time
+                  </div>
+                </div>
               </div>
+
+              {/* Trainer Score Breakdown */}
+              {trainerScore && (
+                <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div>
+                      <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+                        {isTrainer ? 'Trainer Performance Score Breakdown' : 'Staff Attendance Score Breakdown'}
+                      </h2>
+                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                        Scored out of 100 from 30-day punctuality ({user.shiftTiming || 'Daily Shift'}), streak consistency, QR Exit scans, and class delivery.
+                      </p>
+                    </div>
+                    <span className="badge badge-ok mono tabular" style={{ fontSize: '0.85rem' }}>
+                      {trainerScore.total} / 100 · {trainerScore.tier}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                      gap: 10,
+                    }}
+                  >
+                    {[
+                      ['On-Time Entry', trainerScore.breakdown.punctuality, 35],
+                      ['Shift Consistency', trainerScore.breakdown.consistency, 30],
+                      ['Exit QR Compliance', trainerScore.breakdown.exitCompliance, 20],
+                      [isTrainer ? 'Class Delivery' : 'Floor Reliability', trainerScore.breakdown.classDelivery, 15],
+                    ].map(([label, val, max]) => (
+                      <div
+                        key={String(label)}
+                        style={{
+                          padding: '10px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{label}</div>
+                        <div className="mono tabular" style={{ fontWeight: 700, fontSize: '1rem', marginTop: 2 }}>
+                          {val} / {max}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Unified QR Scanner Entry / Exit Action Card */}
               <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>

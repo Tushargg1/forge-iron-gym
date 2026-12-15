@@ -1,6 +1,7 @@
 const express = require('express');
 const { loadDb } = require('../db');
 const { computeStreaks, toDateStr } = require('../utils/streaks');
+const { enrichTrainerCards } = require('../utils/trainerMetrics');
 
 const router = express.Router();
 
@@ -41,8 +42,13 @@ router.get('/overview', (req, res) => {
     description: c.description,
   }));
 
+  const enrichedTrainers = enrichTrainerCards(db, today);
+
   return res.json({
-    settings: db.settings,
+    settings: {
+      ...db.settings,
+      trainers: enrichedTrainers,
+    },
     classes: classesPreview,
     leaderboardPreview,
     stats: {
