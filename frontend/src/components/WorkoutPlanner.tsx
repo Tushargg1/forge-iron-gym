@@ -338,13 +338,7 @@ export default function WorkoutPlanner({
 
       {/* TODAY-ONLY KPIs */}
       {mode === 'today' && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 195px), 1fr))',
-            gap: 14,
-          }}
-        >
+        <div className="kpi-grid">
           <div className="panel" style={{ padding: 20 }}>
             <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Current Date</div>
             <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: 6 }}>
@@ -378,13 +372,7 @@ export default function WorkoutPlanner({
       {/* HISTORY & PROGRESS KPIs + CHARTS + BIOMETRICS */}
       {mode === 'history' && (
         <>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 195px), 1fr))',
-              gap: 14,
-            }}
-          >
+          <div className="kpi-grid">
             <div className="panel" style={{ padding: 20 }}>
               <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Weekly Progress (7d)</div>
               <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
@@ -433,7 +421,7 @@ export default function WorkoutPlanner({
             <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>Body Metrics &amp; Smart Goal</h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+          <div className="bio-grid-3">
             <label className="field">
               <span className="field-label">Age</span>
               <input

@@ -464,6 +464,28 @@ button {
   display: none;
 }
 
+.mobile-only-btn {
+  display: none;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 14px;
+}
+
+.streak-grid-30 {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.bio-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
 .portal-main {
   min-width: 0;
   padding: 28px 32px 64px;
@@ -518,7 +540,66 @@ button {
   }
 
   .portal-main {
-    padding: 20px 16px 56px;
+    padding: 18px 14px 56px;
+  }
+
+  .mobile-only-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .brand-mark {
+    font-size: 1rem;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-card {
+    padding: 14px;
+    gap: 6px;
+  }
+
+  .kpi-value {
+    font-size: 1.4rem;
+  }
+
+  .stat-icon-chip {
+    width: 28px;
+    height: 28px;
+  }
+
+  .streak-grid-30 {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .bio-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 10px 10px;
+    font-size: 0.84rem;
   }
 }
 

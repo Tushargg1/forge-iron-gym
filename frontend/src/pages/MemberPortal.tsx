@@ -330,8 +330,7 @@ export default function MemberPortal() {
               </Link>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm portal-mobile-bar"
-                style={{ padding: 6 }}
+                className="btn btn-ghost btn-sm mobile-only-btn"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close menu"
               >
@@ -664,13 +663,7 @@ export default function MemberPortal() {
             </div>
 
             {/* 4 Key Metrics */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
-                gap: 14,
-              }}
-            >
+            <div className="kpi-grid">
               <div className="panel kpi-card">
                 <div className="kpi-head">
                   <span>Current Streak</span>
@@ -801,13 +794,7 @@ export default function MemberPortal() {
                   </p>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(10, 1fr)',
-                    gap: 8,
-                  }}
-                >
+                <div className="streak-grid-30">
                   {last30.map((d) => {
                     const active = dateSet.has(d);
                     return (

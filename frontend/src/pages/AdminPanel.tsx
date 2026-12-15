@@ -438,8 +438,7 @@ export default function AdminPanel() {
               </Link>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm portal-mobile-bar"
-                style={{ padding: 6 }}
+                className="btn btn-ghost btn-sm mobile-only-btn"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close menu"
               >
@@ -547,13 +546,7 @@ export default function AdminPanel() {
         {/* OVERVIEW */}
         {tab === 'overview' && overview && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
-                gap: 14,
-              }}
-            >
+            <div className="kpi-grid">
               <div className="panel kpi-card">
                 <div className="kpi-head">
                   <span>Active Members</span>
