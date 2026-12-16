@@ -1009,67 +1009,68 @@ export default function StaffPortal() {
                 </div>
               </form>
 
-              <div className="panel table-wrap">
-                <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>
                       Your Trainer Profile — Awarded Badges Log
                     </h3>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                       Total given: <strong>{awardedBadges.length}</strong> · Removing your trainer account revokes all badges you issued.
                     </p>
                   </div>
                 </div>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Badge</th>
-                      <th>Given To (Member)</th>
-                      <th>When</th>
-                      <th>Verification Note</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {awardedBadges.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} style={{ color: 'var(--text-secondary)' }}>
-                          No badges awarded yet. Use the form above after witnessing a member&apos;s milestone in person.
-                        </td>
-                      </tr>
-                    ) : (
-                      awardedBadges.map((b: any) => (
-                        <tr key={b.id}>
-                          <td>
+                {awardedBadges.length === 0 ? (
+                  <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                    No badges awarded yet. Use the form above after witnessing a member&apos;s milestone in person.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {awardedBadges.map((b: any) => (
+                      <div
+                        key={b.id}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          gap: 12,
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span className="badge badge-accent">
                               <Award size={12} />
                               {b.label}
                             </span>
-                          </td>
-                          <td style={{ fontWeight: 600 }}>{b.memberName}</td>
-                          <td className="mono tabular" style={{ fontSize: '0.82rem' }}>
+                            <span style={{ fontSize: '0.88rem' }}>
+                              to <strong>{b.memberName}</strong>
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                            {b.note || 'Verified in front of coach'}
+                          </div>
+                          <div className="mono tabular" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                             {b.awardedDate}
                             {b.awardedAt ? ` · ${formatClockTime(b.awardedAt)}` : ''}
-                          </td>
-                          <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                            {b.note || 'Verified in front of coach'}
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              onClick={() => handleRevokeBadge(b.id)}
-                              className="btn btn-secondary btn-sm"
-                              aria-label={`Revoke ${b.label} from ${b.memberName}`}
-                              style={{ padding: '0 8px' }}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeBadge(b.id)}
+                          className="btn btn-secondary btn-sm"
+                          aria-label={`Revoke ${b.label} from ${b.memberName}`}
+                          style={{ padding: '0 9px', flexShrink: 0 }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1108,13 +1109,15 @@ export default function StaffPortal() {
           [
             ['attendance', 'QR', QrCode],
             ['floor', 'Floor', Users],
-            ['classes', 'Classes', Calendar],
             ...(isTrainer
               ? ([
                   ['badges', 'Badges', Award],
                   ['chats', 'Chats', MessageSquare],
                 ] as const)
-              : ([['queries', 'Query', HelpCircle]] as const)),
+              : ([
+                  ['classes', 'Classes', Calendar],
+                  ['queries', 'Query', HelpCircle],
+                ] as const)),
           ] as const
         ).map(([key, label, Icon]) => (
           <button

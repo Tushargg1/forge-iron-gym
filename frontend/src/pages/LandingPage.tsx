@@ -1223,7 +1223,8 @@ export default function LandingPage() {
                 color: 'var(--text-secondary)',
               }}
             >
-              <strong>{data?.settings.gymName || 'FORGE & IRON'}</strong> · {data?.settings.address}
+              <strong>{data?.settings.gymName || 'FORGE & IRON'}</strong>
+              {data?.settings.address ? ` · ${data.settings.address}` : ''}
             </div>
           </div>
         </div>

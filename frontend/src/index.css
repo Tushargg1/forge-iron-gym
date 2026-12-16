@@ -726,7 +726,7 @@ button {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 55;
+    z-index: 45;
     background-color: var(--bg-topbar);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);

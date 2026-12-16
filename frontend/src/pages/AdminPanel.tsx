@@ -2883,7 +2883,7 @@ export default function AdminPanel() {
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 80,
+            zIndex: 100,
             backgroundColor: 'rgba(0, 0, 0, 0.72)',
             display: 'grid',
             placeItems: 'center',
