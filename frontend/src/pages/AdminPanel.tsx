@@ -27,6 +27,7 @@ import {
   Bell,
   AlertTriangle,
   HelpCircle,
+  Download,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -36,6 +37,7 @@ import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
+import { downloadCsv } from '../utils/csvExport';
 import { useTabParam } from '../utils/useTabParam';
 
 type AdminTab = 'overview' | 'members' | 'staff' | 'attendance' | 'classes' | 'fees' | 'queries' | 'complaints' | 'settings';
@@ -1374,6 +1376,29 @@ export default function AdminPanel() {
                 </button>
               )}
               <div style={{ display: 'flex', gap: 6, marginLeft: 'auto', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() =>
+                    downloadCsv(
+                      `forge-iron-attendance-${attDateFilter || 'all'}.csv`,
+                      ['Date', 'Name', 'Role', 'Focus', 'Entry Time', 'Exit Time', 'Duration (min)', 'Marked By'],
+                      filteredAttendance.map((a) => [
+                        a.date,
+                        a.memberName,
+                        a.userRole || 'member',
+                        a.workoutType,
+                        formatClockTime(a.checkInTime),
+                        a.checkOutTime ? formatClockTime(a.checkOutTime) : 'On Floor',
+                        a.durationMinutes ?? '',
+                        a.markedBy,
+                      ])
+                    )
+                  }
+                >
+                  <Download size={14} />
+                  Export CSV
+                </button>
                 {(['all', 'member', 'trainer', 'worker'] as const).map((r) => (
                   <button
                     key={r}
@@ -1759,14 +1784,46 @@ export default function AdminPanel() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Member Fee Due Tracker</h2>
-              <button
-                type="button"
-                onClick={() => handleSendReminders()}
-                className="btn btn-primary btn-sm"
-              >
-                <Send size={14} />
-                Send Reminders to All Due / Overdue
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCsv(
+                      `forge-iron-gst-invoices-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ['Bill #', 'Date', 'Member', 'Plan', 'Taxable Value (INR)', 'CGST 9%', 'SGST 9%', 'Total (INR)', 'Method', 'Status'],
+                      payments.map((p) => {
+                        const total = Number(p.amount || 0);
+                        const taxable = Math.round(total / 1.18);
+                        const halfTax = Math.round((total - taxable) / 2);
+                        return [
+                          p.billNumber || p.id,
+                          p.paidDate,
+                          p.memberName || p.userId,
+                          p.plan,
+                          taxable,
+                          halfTax,
+                          total - taxable - halfTax,
+                          total,
+                          p.method,
+                          p.status || 'paid',
+                        ];
+                      })
+                    )
+                  }
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Download size={14} />
+                  Export GST CSV (Tally)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSendReminders()}
+                  className="btn btn-primary btn-sm"
+                >
+                  <Send size={14} />
+                  Send Reminders to All Due / Overdue
+                </button>
+              </div>
             </div>
 
             <div className="panel table-wrap">
@@ -2124,14 +2181,39 @@ export default function AdminPanel() {
                   Staff sign in at /login and scan the same front-desk QR to log Entry Attendance and Exit times.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAddStaff(!showAddStaff)}
-                className="btn btn-primary btn-sm"
-              >
-                <Plus size={15} />
-                Add Trainer / Worker
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCsv(
+                      `forge-iron-staff-shifts-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ['Name', 'Role', 'Designation', 'Shift Timing', 'Trainer Score', 'Streak (Days)', 'Today Entry', 'Today Exit'],
+                      staff.map((s) => [
+                        s.name,
+                        s.role,
+                        s.designation,
+                        s.shiftTiming,
+                        s.trainerScore?.total ?? '',
+                        s.streaks?.currentStreak ?? 0,
+                        s.todayRecord ? formatClockTime(s.todayRecord.checkInTime) : 'Not Checked In',
+                        s.todayRecord?.checkOutTime ? formatClockTime(s.todayRecord.checkOutTime) : '—',
+                      ])
+                    )
+                  }
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Download size={14} />
+                  Export Staff CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddStaff(!showAddStaff)}
+                  className="btn btn-primary btn-sm"
+                >
+                  <Plus size={15} />
+                  Add Trainer / Worker
+                </button>
+              </div>
             </div>
 
             {showAddStaff && (

@@ -23,6 +23,9 @@ import {
   Star,
   MessageSquare,
   HelpCircle,
+  Utensils,
+  UserCheck,
+  Award,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -31,6 +34,9 @@ import WorkoutPlanner from '../components/WorkoutPlanner';
 import TrainerShowcase from '../components/TrainerShowcase';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
+import PtBookingPanel from '../components/PtBookingPanel';
+import NutritionTrackerPanel from '../components/NutritionTrackerPanel';
+import InstallAppButton from '../components/InstallAppButton';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
@@ -39,6 +45,8 @@ type Tab =
   | 'overview'
   | 'workouts'
   | 'history'
+  | 'nutrition'
+  | 'pt'
   | 'leaderboard'
   | 'classes'
   | 'fees'
@@ -51,6 +59,8 @@ const MEMBER_TABS: readonly Tab[] = [
   'overview',
   'workouts',
   'history',
+  'nutrition',
+  'pt',
   'leaderboard',
   'classes',
   'fees',
@@ -532,6 +542,8 @@ export default function MemberPortal() {
                   ['overview', 'Attendance & Streaks', Flame],
                   ['workouts', "Today's Workout", Activity],
                   ['history', 'History & Progress', TrendingUp],
+                  ['nutrition', 'Diet & Water', Utensils],
+                  ['pt', '1-on-1 PT Booking', UserCheck],
                   ['leaderboard', 'Leaderboard', Trophy],
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
@@ -565,6 +577,7 @@ export default function MemberPortal() {
                 Terms, DPDP &amp; Waiver
               </Link>
             </div>
+            <InstallAppButton />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <ThemeToggle />
               <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm">
@@ -862,6 +875,24 @@ export default function MemberPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Challenge & Milestone Badges */}
+            {(dashboard.badges?.length ?? 0) > 0 && (
+              <div className="panel" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Award size={17} color="var(--accent)" />
+                  <strong style={{ fontSize: '0.95rem' }}>Earned Club Badges</strong>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {dashboard.badges.map((b: any) => (
+                    <span key={b.id} className="badge badge-accent">
+                      <Award size={12} />
+                      {b.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div
               style={{
@@ -1261,6 +1292,12 @@ export default function MemberPortal() {
           />
         )}
 
+        {/* DIET & WATER TRACKER TAB */}
+        {tab === 'nutrition' && <NutritionTrackerPanel />}
+
+        {/* 1-ON-1 PT BOOKING TAB */}
+        {tab === 'pt' && <PtBookingPanel />}
+
         {/* LEADERBOARD TAB */}
         {tab === 'leaderboard' && (
           <div className="panel table-wrap">
@@ -1290,10 +1327,19 @@ export default function MemberPortal() {
                         #{idx + 1}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 600 }}>{m.name}</span>
                           {isMe && <span className="badge badge-accent">You</span>}
                         </div>
+                        {(m.badges?.length ?? 0) > 0 && (
+                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+                            {m.badges.slice(0, 3).map((b: any) => (
+                              <span key={b.id} className="badge badge-neutral" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                                {b.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td style={{ color: 'var(--text-secondary)' }}>{m.membershipPlan}</td>
                       <td>

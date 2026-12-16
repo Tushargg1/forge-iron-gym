@@ -2,6 +2,7 @@ const express = require('express');
 const { loadDb } = require('../db');
 const { computeStreaks, toDateStr } = require('../utils/streaks');
 const { enrichTrainerCards } = require('../utils/trainerMetrics');
+const { computeMemberBadges } = require('../utils/badges');
 
 const router = express.Router();
 
@@ -22,6 +23,7 @@ router.get('/overview', (req, res) => {
         currentStreak: stats.currentStreak,
         longestStreak: stats.longestStreak,
         totalCheckIns: stats.totalCheckIns,
+        badges: computeMemberBadges(u, stats, db.workoutLogs || []),
       };
     })
     .sort((a, b) => b.currentStreak - a.currentStreak || b.totalCheckIns - a.totalCheckIns)

@@ -25,6 +25,7 @@ import QrScannerModal from '../components/QrScannerModal';
 import TrainerShowcase from '../components/TrainerShowcase';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
+import InstallAppButton from '../components/InstallAppButton';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
 
@@ -269,25 +270,27 @@ export default function StaffPortal() {
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
+              flexDirection: 'column',
+              gap: 10,
               paddingTop: 14,
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => {
-                clearAuth();
-                navigate('/login');
-              }}
-              className="btn btn-ghost btn-sm"
-            >
-              <LogOut size={15} />
-              Sign Out
-            </button>
+            <InstallAppButton />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => {
+                  clearAuth();
+                  navigate('/login');
+                }}
+                className="btn btn-ghost btn-sm"
+              >
+                <LogOut size={15} />
+                Sign Out
+              </button>
+            </div>
           </div>
         </aside>
 
@@ -753,7 +756,33 @@ export default function StaffPortal() {
           )}
 
           {tab === 'classes' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              {isTrainer && (data.ptBookings?.length ?? 0) > 0 && (
+                <div className="panel table-wrap">
+                  <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
+                    <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Your 1-on-1 PT Sessions</h2>
+                  </div>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Member</th>
+                        <th>Focus Goal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.ptBookings.map((b: any) => (
+                        <tr key={b.id}>
+                          <td className="mono tabular" style={{ fontWeight: 600 }}>{b.date} · {b.slotTime} ({b.durationMin}m)</td>
+                          <td style={{ fontWeight: 600 }}>{b.memberName}</td>
+                          <td style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{b.goalNote || '1-on-1 Coaching'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>
                 {isTrainer ? 'Club Schedule & Your Assigned Classes' : 'Weekly Club Class Schedule'}
               </h2>

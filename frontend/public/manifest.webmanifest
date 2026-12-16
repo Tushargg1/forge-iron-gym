@@ -1,0 +1,18 @@
+{
+  "name": "FORGE & IRON — Athletic Club",
+  "short_name": "FORGE & IRON",
+  "description": "QR Attendance, Intelligent Workout Splits, 1-on-1 PT Booking, Diet & Club Portal",
+  "start_url": "/portal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#ea0029",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

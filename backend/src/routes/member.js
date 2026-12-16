@@ -3,7 +3,8 @@ const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
-const { evaluateTrainerMetrics, enrichTrainerCards } = require('../utils/trainerMetrics');
+const { evaluateTrainerMetrics, enrichTrainerCards, parseShiftTiming } = require('../utils/trainerMetrics');
+const { computeMemberBadges } = require('../utils/badges');
 const {
   computeBmi,
   getRecommendedExercises,
@@ -69,6 +70,7 @@ router.get('/dashboard', (req, res) => {
     reminders,
     bookedClasses,
     myTrainerRatings,
+    badges: computeMemberBadges(user, streaks, db.workoutLogs || []),
     settings: {
       ...publicSettings,
       trainers: enrichTrainerCards(db, today),
@@ -279,6 +281,9 @@ router.get('/staff-overview', (req, res) => {
   const staffReminders = db.reminders
     .filter((r) => r.userId === user.id && !r.read)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const ptBookings = (db.ptBookings || [])
+    .filter((b) => b.trainerId === user.id && b.status === 'confirmed' && b.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.slotTime.localeCompare(b.slotTime));
 
   return res.json({
     user: safeUser,
@@ -287,6 +292,7 @@ router.get('/staff-overview', (req, res) => {
     recentAttendance: userAttendance.slice(0, 20),
     todayFloorLog,
     classes,
+    ptBookings,
     trainerScore: staffMetrics.score,
     memberRating: staffMetrics.memberRating,
     timingAlerts: staffMetrics.alerts,
@@ -310,6 +316,7 @@ router.get('/leaderboard', (req, res) => {
         avatarColor: u.avatarColor,
         membershipPlan: u.membershipPlan,
         goal: u.goal,
+        badges: computeMemberBadges(u, stats, db.workoutLogs || []),
         ...stats,
       };
     })
@@ -951,6 +958,210 @@ router.post('/queries/:id/reply', (req, res) => {
   query.updatedAt = nowIso;
   saveDb(db);
   return res.json({ query });
+});
+
+// 1-ON-1 PERSONAL TRAINING SLOT BOOKING
+router.get('/pt-slots', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const trainers = (db.users || [])
+    .filter((u) => u.role === 'trainer' && u.status === 'active')
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      designation: u.designation || 'Coach',
+      shiftTiming: u.shiftTiming || '06:00 AM – 02:00 PM',
+    }));
+
+  const selectedTrainerId = String(req.query.trainerId || trainers[0]?.id || '');
+  const selectedDate = String(req.query.date || today);
+  const trainer = trainers.find((t) => t.id === selectedTrainerId) || trainers[0];
+
+  const slots = [];
+  if (trainer) {
+    const shift = parseShiftTiming(trainer.shiftTiming);
+    const bookedSet = new Set(
+      (db.ptBookings || [])
+        .filter(
+          (b) =>
+            b.trainerId === trainer.id &&
+            b.date === selectedDate &&
+            b.status === 'confirmed'
+        )
+        .map((b) => b.slotTime)
+    );
+    for (let m = shift.startMinutes; m + 60 <= shift.endMinutes; m += 60) {
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      const slotTime = `${hh}:${mm}`;
+      slots.push({
+        slotTime,
+        booked: bookedSet.has(slotTime),
+      });
+    }
+  }
+
+  const myBookings = (db.ptBookings || [])
+    .filter((b) => b.memberId === req.user.id && b.status === 'confirmed')
+    .sort((a, b) => a.date.localeCompare(b.date) || a.slotTime.localeCompare(b.slotTime));
+
+  return res.json({
+    trainers,
+    selectedTrainerId: trainer?.id || '',
+    date: selectedDate,
+    slots,
+    myBookings,
+  });
+});
+
+router.post('/pt-bookings', (req, res) => {
+  const db = loadDb();
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user || user.role !== 'member' || user.status !== 'active') {
+    return res.status(403).json({ error: 'Only active members can book 1-on-1 PT sessions.' });
+  }
+  const { trainerId, date, slotTime, goalNote = '' } = req.body || {};
+  if (!trainerId || !date || !slotTime) {
+    return res.status(400).json({ error: 'Trainer, date, and slotTime are required.' });
+  }
+  const trainer = db.users.find(
+    (u) => u.id === trainerId && u.role === 'trainer' && u.status === 'active'
+  );
+  if (!trainer) return res.status(404).json({ error: 'Trainer not found' });
+
+  if (!Array.isArray(db.ptBookings)) db.ptBookings = [];
+  const conflict = db.ptBookings.find(
+    (b) =>
+      b.trainerId === trainer.id &&
+      b.date === date &&
+      b.slotTime === slotTime &&
+      b.status === 'confirmed'
+  );
+  if (conflict) {
+    return res.status(409).json({ error: 'That slot is already booked. Please pick another time.' });
+  }
+
+  const booking = {
+    id: id('pt'),
+    trainerId: trainer.id,
+    trainerName: trainer.name,
+    memberId: user.id,
+    memberName: user.name,
+    date: String(date),
+    slotTime: String(slotTime),
+    durationMin: 60,
+    goalNote: String(goalNote).trim().slice(0, 160),
+    status: 'confirmed',
+    createdAt: new Date().toISOString(),
+  };
+  db.ptBookings.push(booking);
+  db.reminders.push({
+    id: id('rem'),
+    userId: trainer.id,
+    type: 'pt_booking',
+    title: `New 1-on-1 PT Booking: ${user.name}`,
+    message: `${date} at ${slotTime} (60 min)${booking.goalNote ? ` — ${booking.goalNote}` : ''}`,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+  saveDb(db);
+  return res.status(201).json({ booking });
+});
+
+router.delete('/pt-bookings/:id', (req, res) => {
+  const db = loadDb();
+  const booking = (db.ptBookings || []).find(
+    (b) => b.id === req.params.id && b.memberId === req.user.id
+  );
+  if (!booking) return res.status(404).json({ error: 'Booking not found' });
+  booking.status = 'cancelled';
+  saveDb(db);
+  return res.json({ cancelled: booking.id });
+});
+
+// INDIAN DIET, PROTEIN & WATER INTAKE TRACKER
+router.get('/nutrition', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const date = String(req.query.date || today);
+  const user = db.users.find((u) => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+
+  const weightKg = Number(user.weightKg || 72);
+  const goalLower = String(user.goal || '').toLowerCase();
+  const isFatLoss = goalLower.includes('fat') || goalLower.includes('loss') || goalLower.includes('cut');
+  const proteinTargetG = Math.round(weightKg * (isFatLoss || goalLower.includes('strength') || goalLower.includes('hypertrophy') ? 1.8 : 1.5));
+  const calorieTarget = Math.round(weightKg * (isFatLoss ? 26 : 33));
+  const waterTargetMl = Math.round((weightKg * 40) / 250) * 250;
+
+  const log = (db.nutritionLogs || []).find((n) => n.userId === user.id && n.date === date) || {
+    date,
+    waterMl: 0,
+    meals: [],
+  };
+
+  const proteinConsumedG = (log.meals || []).reduce((s, m) => s + Number(m.proteinG || 0), 0);
+  const caloriesConsumed = (log.meals || []).reduce((s, m) => s + Number(m.calories || 0), 0);
+
+  return res.json({
+    date,
+    targets: { proteinTargetG, calorieTarget, waterTargetMl },
+    log,
+    summary: { proteinConsumedG, caloriesConsumed, waterMl: log.waterMl || 0 },
+  });
+});
+
+router.post('/nutrition/meal', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const { date = today, name, proteinG = 0, calories = 0 } = req.body || {};
+  if (!name) return res.status(400).json({ error: 'Meal name is required' });
+
+  if (!Array.isArray(db.nutritionLogs)) db.nutritionLogs = [];
+  let log = db.nutritionLogs.find((n) => n.userId === req.user.id && n.date === date);
+  if (!log) {
+    log = { id: id('nut'), userId: req.user.id, date, waterMl: 0, meals: [] };
+    db.nutritionLogs.push(log);
+  }
+  const nowIst = new Date(Date.now() + 330 * 60000);
+  const time = `${String(nowIst.getUTCHours()).padStart(2, '0')}:${String(nowIst.getUTCMinutes()).padStart(2, '0')}`;
+  const meal = {
+    id: id('meal'),
+    name: String(name).trim().slice(0, 120),
+    proteinG: Math.max(0, Number(proteinG)),
+    calories: Math.max(0, Number(calories)),
+    time,
+  };
+  log.meals.push(meal);
+  saveDb(db);
+  return res.status(201).json({ meal, log });
+});
+
+router.delete('/nutrition/meal/:mealId', (req, res) => {
+  const db = loadDb();
+  const date = String(req.query.date || toDateStr(new Date()));
+  const log = (db.nutritionLogs || []).find((n) => n.userId === req.user.id && n.date === date);
+  if (!log) return res.status(404).json({ error: 'Nutrition log not found' });
+  const idx = log.meals.findIndex((m) => m.id === req.params.mealId);
+  if (idx === -1) return res.status(404).json({ error: 'Meal not found' });
+  log.meals.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.mealId, log });
+});
+
+router.post('/nutrition/water', (req, res) => {
+  const db = loadDb();
+  const today = toDateStr(new Date());
+  const { date = today, deltaMl = 250 } = req.body || {};
+  if (!Array.isArray(db.nutritionLogs)) db.nutritionLogs = [];
+  let log = db.nutritionLogs.find((n) => n.userId === req.user.id && n.date === date);
+  if (!log) {
+    log = { id: id('nut'), userId: req.user.id, date, waterMl: 0, meals: [] };
+    db.nutritionLogs.push(log);
+  }
+  log.waterMl = Math.max(0, Math.min(8000, Number(log.waterMl || 0) + Number(deltaMl)));
+  saveDb(db);
+  return res.json({ waterMl: log.waterMl, log });
 });
 
 module.exports = router;

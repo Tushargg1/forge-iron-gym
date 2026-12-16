@@ -904,6 +904,54 @@ function createSeedData() {
     },
   ];
 
+  const ptBookings = [
+    {
+      id: 'pt_1',
+      trainerId: 'usr_trainer_vikram',
+      trainerName: 'Vikramaditya Singh (Coach)',
+      memberId: 'usr_aarav',
+      memberName: 'Aarav Mehta',
+      date: addDays(today, 1),
+      slotTime: '07:00',
+      durationMin: 60,
+      goalNote: 'Squat depth & bracing check',
+      status: 'confirmed',
+      createdAt: new Date().toISOString(),
+    },
+  ];
+
+  const nutritionLogs = [
+    {
+      id: 'nut_1',
+      userId: 'usr_aarav',
+      date: today,
+      waterMl: 1750,
+      meals: [
+        {
+          id: 'meal_1',
+          name: '4 Egg Whites + 2 Whole Eggs & 2 Toast',
+          proteinG: 26,
+          calories: 360,
+          time: '08:15',
+        },
+        {
+          id: 'meal_2',
+          name: 'Paneer Bhurji (150g) + 2 Multigrain Roti',
+          proteinG: 28,
+          calories: 520,
+          time: '13:30',
+        },
+        {
+          id: 'meal_3',
+          name: 'Whey Isolate Scoop (Post-Workout)',
+          proteinG: 25,
+          calories: 120,
+          time: '18:00',
+        },
+      ],
+    },
+  ];
+
   return {
     users,
     attendance,
@@ -915,6 +963,8 @@ function createSeedData() {
     trainerRatings,
     trainerChats,
     adminQueries,
+    ptBookings,
+    nutritionLogs,
     settings,
   };
 }
@@ -976,6 +1026,12 @@ function loadDb() {
     }
     if (!dbCache.adminQueries) {
       dbCache.adminQueries = createSeedData().adminQueries;
+    }
+    if (!dbCache.ptBookings) {
+      dbCache.ptBookings = createSeedData().ptBookings;
+    }
+    if (!dbCache.nutritionLogs) {
+      dbCache.nutritionLogs = createSeedData().nutritionLogs;
     }
     if (dbCache.settings && !dbCache.settings.calendarOverrides) {
       dbCache.settings.calendarOverrides = {};
