@@ -94,75 +94,98 @@ export default function ClassesDirectoryPage() {
           </p>
         </div>
 
-        {/* Timeframe + Category + Time-of-day Controls */}
-        <div className="panel" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            {/* Day / Week / Month Primary Filter (Day default) */}
-            <div className="pill-group" role="group" aria-label="Timeframe filter">
-              {(
-                [
-                  ['day', 'Day View'],
-                  ['week', 'Weekly Schedule'],
-                  ['month', 'Monthly View'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setTimeframe(key)}
-                  className={`btn btn-sm ${timeframe === key ? 'btn-primary' : 'btn-ghost'}`}
-                >
-                  <Calendar size={14} />
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* Category Filter */}
-            <div className="pill-group" role="group" aria-label="Category filter">
-              {(['All', 'Class', 'Event', 'Workshop'] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`btn btn-sm ${categoryFilter === cat ? 'btn-primary' : 'btn-ghost'}`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+        {/* Clean Minimal Schedule Filters */}
+        <div className="panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {/* 1. Search */}
+          <div style={{ position: 'relative', width: '100%' }}>
+            <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input
+              className="input"
+              style={{ paddingLeft: 36 }}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search class, coach, or focus..."
+              aria-label="Search classes and events"
+            />
           </div>
 
-          {/* Day Picker when Day View is active */}
+          {/* 2. View Switcher: Day / Week / Month (3 equal columns, never wraps) */}
+          <div
+            className="pill-group"
+            role="group"
+            aria-label="Timeframe filter"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              width: '100%',
+            }}
+          >
+            {(
+              [
+                ['day', 'Day View'],
+                ['week', 'Weekly'],
+                ['month', 'Monthly'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTimeframe(key)}
+                className={`btn btn-sm ${timeframe === key ? 'btn-primary' : 'btn-ghost'}`}
+                style={{ width: '100%', padding: '0 8px', whiteSpace: 'nowrap' }}
+              >
+                <Calendar size={13} />
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* 3. Contextual Day / Month Strip */}
           {timeframe === 'day' && (
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginRight: 4 }}>
-                Select Day:
-              </span>
-              {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => setSelectedDay(day)}
-                  className={`btn btn-sm ${selectedDay === day ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {day.slice(0, 3)}
-                  {day === WEEKDAYS[new Date().getDay()] ? ' (Today)' : ''}
-                </button>
-              ))}
+            <div
+              role="group"
+              aria-label="Select weekday"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                gap: 4,
+              }}
+            >
+              {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
+                const isToday = day === WEEKDAYS[new Date().getDay()];
+                const active = selectedDay === day;
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => setSelectedDay(day)}
+                    title={isToday ? `${day} (Today)` : day}
+                    className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{
+                      width: '100%',
+                      padding: '0 4px',
+                      minHeight: 34,
+                      fontSize: '0.78rem',
+                      borderColor: !active && isToday ? 'var(--accent)' : undefined,
+                      color: !active && isToday ? 'var(--accent)' : undefined,
+                    }}
+                  >
+                    {day.slice(0, 3)}
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* Month Picker when Monthly View is active */}
           {timeframe === 'month' && (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Select Month:
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Month
               </span>
               <input
                 type="month"
                 className="input"
-                style={{ maxWidth: 190, minHeight: 36 }}
+                style={{ maxWidth: 200, minHeight: 38 }}
                 value={selectedMonth}
                 onChange={(e) => {
                   if (e.target.value) setSelectedMonth(e.target.value);
@@ -171,38 +194,33 @@ export default function ClassesDirectoryPage() {
             </div>
           )}
 
-          {/* Time-of-Day + Search */}
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {(
-                [
-                  ['all', 'All Times'],
-                  ['morning', 'Morning (<12 PM)'],
-                  ['afternoon', 'Afternoon (12–5 PM)'],
-                  ['evening', 'Evening (5 PM+)'],
-                ] as const
-              ).map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setTimeOfDay(k)}
-                  className={`btn btn-sm ${timeOfDay === k ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          {/* 4. Type & Time Dropdowns (clean 2-column row) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <select
+              className="select"
+              aria-label="Filter by category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value as 'All' | 'Class' | 'Event' | 'Workshop')}
+              style={{ minHeight: 38, fontSize: '0.85rem' }}
+            >
+              <option value="All">All Types</option>
+              <option value="Class">Classes Only</option>
+              <option value="Event">Events Only</option>
+              <option value="Workshop">Workshops Only</option>
+            </select>
 
-            <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320 }}>
-              <Search size={15} style={{ position: 'absolute', left: 11, top: 13, color: 'var(--text-muted)' }} />
-              <input
-                className="input"
-                style={{ paddingLeft: 34 }}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search class, coach, or focus..."
-              />
-            </div>
+            <select
+              className="select"
+              aria-label="Filter by time of day"
+              value={timeOfDay}
+              onChange={(e) => setTimeOfDay(e.target.value as TimeOfDayFilter)}
+              style={{ minHeight: 38, fontSize: '0.85rem' }}
+            >
+              <option value="all">Any Time</option>
+              <option value="morning">Morning (&lt;12 PM)</option>
+              <option value="afternoon">Afternoon (12–5 PM)</option>
+              <option value="evening">Evening (5 PM+)</option>
+            </select>
           </div>
         </div>
 
