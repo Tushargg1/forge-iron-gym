@@ -13,13 +13,14 @@ function getHomePathForRole(role?: string) {
 export default function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const initialPlan = searchParams.get('plan') || 'Quarterly Performance';
   const redirectPath = searchParams.get('redirect');
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [membershipPlan, setMembershipPlan] = useState('Quarterly Performance');
+  const [membershipPlan, setMembershipPlan] = useState(initialPlan);
   const [goal, setGoal] = useState('Strength & Hypertrophy');
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
@@ -32,6 +33,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     setMode(searchParams.get('mode') === 'register' ? 'register' : 'login');
+    const urlPlan = searchParams.get('plan');
+    if (urlPlan) {
+      setMembershipPlan(urlPlan);
+    }
     setError('');
   }, [searchParams]);
 

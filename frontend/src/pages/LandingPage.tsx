@@ -995,7 +995,7 @@ export default function LandingPage() {
                 </div>
 
                 <Link
-                  to="/login?mode=register"
+                  to={`/login?mode=register&plan=${encodeURIComponent(plan.name)}`}
                   className={`btn ${i === 1 ? 'btn-primary' : 'btn-secondary'}`}
                   style={{
                     width: '100%',
