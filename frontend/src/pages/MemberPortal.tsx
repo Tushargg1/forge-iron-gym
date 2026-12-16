@@ -580,7 +580,7 @@ export default function MemberPortal() {
           </div>
         </aside>
 
-        <main className="portal-main">
+        <main key={tab} className="portal-main tab-panel-animate">
         {/* Today's Gym Schedule / Closure Notice */}
         {(() => {
           const todayKey = new Date().toISOString().slice(0, 10);

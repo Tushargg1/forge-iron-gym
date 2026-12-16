@@ -291,7 +291,7 @@ export default function StaffPortal() {
           </div>
         </aside>
 
-        <main className="portal-main">
+        <main key={tab} className="portal-main tab-panel-animate">
           {feedback && (
             <div
               role="status"

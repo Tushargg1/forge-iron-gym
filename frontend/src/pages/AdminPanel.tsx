@@ -675,7 +675,7 @@ export default function AdminPanel() {
           </div>
         </aside>
 
-        <main className="portal-main">
+        <main key={tab} className="portal-main tab-panel-animate">
 
         {toast && (
           <div

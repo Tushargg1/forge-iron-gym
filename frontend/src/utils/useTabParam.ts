@@ -19,6 +19,7 @@ export function useTabParam<T extends string>(
         },
         { replace: true }
       );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [setSearchParams]
   );
