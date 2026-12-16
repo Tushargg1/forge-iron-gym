@@ -365,8 +365,8 @@ export default function LandingPage() {
                 Calibrated powerlifting platforms, Olympic barbell velocity coaching, Indian nutrition tracking, and QR-verified consistency.
               </p>
             </div>
-            <Link to="/about" className="btn btn-secondary btn-sm">
-              Read Our Story · Load More
+            <Link to="/about" className="btn btn-secondary btn-sm" style={{ borderRadius: 999, padding: '0 16px' }}>
+              Read Our Story
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -443,8 +443,8 @@ export default function LandingPage() {
             }
           />
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <Link to="/gallery" className="btn btn-secondary btn-sm">
-              Load More · View All Gym Photos
+            <Link to="/gallery" className="btn btn-secondary btn-sm" style={{ borderRadius: 999, padding: '0 18px' }}>
+              View All Gym Photos
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -473,8 +473,8 @@ export default function LandingPage() {
                   Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
                 </p>
               </div>
-              <Link to="/team" className="btn btn-primary btn-sm">
-                Meet Full Team ({(data?.settings as any)?.trainers?.length}) · Load More
+              <Link to="/team" className="btn btn-primary btn-sm" style={{ borderRadius: 999, padding: '0 18px' }}>
+                Meet Full Team ({(data?.settings as any)?.trainers?.length})
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -496,8 +496,8 @@ export default function LandingPage() {
                   Verified reviews from active athletes training at FORGE &amp; IRON.
                 </p>
               </div>
-              <Link to="/reviews" className="btn btn-secondary btn-sm">
-                Read All Reviews · Load More
+              <Link to="/reviews" className="btn btn-secondary btn-sm" style={{ borderRadius: 999, padding: '0 16px' }}>
+                Read All Reviews
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -680,8 +680,12 @@ export default function LandingPage() {
 
           {!loading && (data?.classes.length ?? 0) > 0 && (
             <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-              <Link to="/classes" className="btn btn-primary">
-                Load More · View All {data?.classes.length} Classes &amp; Events (Day / Week / Month)
+              <Link
+                to="/classes"
+                className="btn btn-primary"
+                style={{ borderRadius: 999, padding: '0 24px', whiteSpace: 'nowrap' }}
+              >
+                View All {data?.classes.length} Classes &amp; Events
                 <ArrowRight size={16} />
               </Link>
             </div>
@@ -847,15 +851,6 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-
-          {!loading && (data?.classes.length ?? 0) > 0 && (
-            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-              <Link to="/classes" className="btn btn-primary">
-                Load More · View All {data?.classes.length} Classes &amp; Events (Day / Week / Month)
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          )}
         </div>
       </section>
 
