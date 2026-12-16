@@ -146,22 +146,13 @@ export default function PublicHeader({
                 <ArrowRight size={14} />
               </Link>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="btn btn-secondary btn-sm"
-                  style={{ whiteSpace: 'nowrap', padding: '0 11px' }}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/login?mode=register"
-                  className="btn btn-primary btn-sm"
-                  style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
-                >
-                  Join Club
-                </Link>
-              </>
+              <Link
+                to="/login?mode=register"
+                className="btn btn-primary btn-sm"
+                style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
+              >
+                Join Club
+              </Link>
             )}
           </div>
         </div>
