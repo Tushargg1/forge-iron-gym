@@ -1320,7 +1320,6 @@ export default function MemberPortal() {
                   <th>Current Streak</th>
                   <th>Longest Streak</th>
                   <th>Last 30 Days</th>
-                  <th>Total Check-Ins</th>
                 </tr>
               </thead>
               <tbody>
@@ -1360,7 +1359,6 @@ export default function MemberPortal() {
                       </td>
                       <td className="mono tabular">{m.longestStreak}d</td>
                       <td className="mono tabular">{m.last30Days}</td>
-                      <td className="mono tabular">{m.totalCheckIns}</td>
                     </tr>
                   );
                 })}

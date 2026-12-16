@@ -768,13 +768,12 @@ export default function LandingPage() {
                   <th>Training Focus</th>
                   <th>Current Streak</th>
                   <th>Longest Streak</th>
-                  <th>Total Check-Ins</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={6} style={{ color: 'var(--text-secondary)' }}>
+                    <td colSpan={5} style={{ color: 'var(--text-secondary)' }}>
                       Loading consistency leaderboard...
                     </td>
                   </tr>
@@ -793,7 +792,6 @@ export default function LandingPage() {
                       </span>
                     </td>
                     <td className="mono tabular">{m.longestStreak} days</td>
-                    <td className="mono tabular">{m.totalCheckIns}</td>
                   </tr>
                   ))
                 )}
