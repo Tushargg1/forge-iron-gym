@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Dumbbell, ArrowLeft, ShieldCheck, UserCheck, Wrench, Award } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, UserCheck, Wrench, Award } from 'lucide-react';
 import { apiFetch, setAuth } from '../api';
-import ThemeToggle from '../components/ThemeToggle';
+import PublicHeader from '../components/PublicHeader';
 
 function getHomePathForRole(role?: string) {
   if (role === 'admin') return '/admin';
@@ -25,9 +25,15 @@ export default function LoginPage() {
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [medicalNotes, setMedicalNotes] = useState('');
   const [waiverAccepted, setWaiverAccepted] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setMode(searchParams.get('mode') === 'register' ? 'register' : 'login');
+    setError('');
+  }, [searchParams]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,23 +89,7 @@ export default function LoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={18} />
-            </span>
-            <span>FORGE &amp; IRON</span>
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle />
-            <Link to="/" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={15} />
-              Back to Club
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="auth-split">
         <section className="auth-visual-pane">
@@ -127,18 +117,18 @@ export default function LoginPage() {
           style={{
             display: 'grid',
             placeItems: 'center',
-            padding: '32px 20px',
+            padding: '24px 16px 48px',
           }}
         >
         <div
           className="panel"
           style={{
             width: '100%',
-            maxWidth: 460,
-            padding: 30,
+            maxWidth: 480,
+            padding: '24px 22px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 22,
+            gap: 18,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -205,7 +195,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {mode === 'register' && (
-              <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
                 <label className="field">
                   <span className="field-label">Full Name</span>
                   <input
@@ -225,7 +215,7 @@ export default function LoginPage() {
                     placeholder="+91 98204 31290"
                   />
                 </label>
-              </>
+              </div>
             )}
 
             <label className="field">
@@ -242,52 +232,90 @@ export default function LoginPage() {
 
             <label className="field">
               <span className="field-label">Password</span>
-              <input
-                className="input"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  className="input"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  style={{ paddingRight: 40 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text-muted)',
+                    padding: 4,
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </label>
 
             {mode === 'register' && (
               <>
-                <label className="field">
-                  <span className="field-label">Membership Plan</span>
-                  <select
-                    className="select"
-                    value={membershipPlan}
-                    onChange={(e) => setMembershipPlan(e.target.value)}
-                  >
-                    <option value="Monthly Iron">Monthly Iron (₹1,999 / 30 days)</option>
-                    <option value="Quarterly Performance">Quarterly Performance (₹4,999 / 90 days)</option>
-                    <option value="Annual Elite">Annual Elite (₹14,999 / 365 days)</option>
-                    <option value="Personal Coaching">Personal Coaching (₹6,999 / 30 days)</option>
-                  </select>
-                </label>
+                <div
+                  style={{
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--border-subtle)',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  Membership &amp; Safety Details
+                </div>
 
-                <label className="field">
-                  <span className="field-label">Primary Training Goal</span>
-                  <input
-                    className="input"
-                    value={goal}
-                    onChange={(e) => setGoal(e.target.value)}
-                    placeholder="Strength & Hypertrophy"
-                  />
-                </label>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
                   <label className="field">
-                    <span className="field-label">Emergency Contact Name</span>
+                    <span className="field-label">Membership Plan</span>
+                    <select
+                      className="select"
+                      value={membershipPlan}
+                      onChange={(e) => setMembershipPlan(e.target.value)}
+                    >
+                      <option value="Monthly Iron">Monthly Iron (₹1,999 / 30d)</option>
+                      <option value="Quarterly Performance">Quarterly Performance (₹4,999 / 90d)</option>
+                      <option value="Annual Elite">Annual Elite (₹14,999 / 365d)</option>
+                      <option value="Personal Coaching">Personal Coaching (₹6,999 / 30d)</option>
+                    </select>
+                  </label>
+
+                  <label className="field">
+                    <span className="field-label">Training Goal</span>
+                    <input
+                      className="input"
+                      value={goal}
+                      onChange={(e) => setGoal(e.target.value)}
+                      placeholder="Strength & Hypertrophy"
+                    />
+                  </label>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
+                  <label className="field">
+                    <span className="field-label">Emergency Name</span>
                     <input
                       className="input"
                       required
                       value={emergencyContactName}
                       onChange={(e) => setEmergencyContactName(e.target.value)}
-                      placeholder="Parent / Spouse Name"
+                      placeholder="Parent / Spouse"
                     />
                   </label>
                   <label className="field">
@@ -361,7 +389,7 @@ export default function LoginPage() {
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
               Quick Demo Login (1-Click)
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -370,15 +398,16 @@ export default function LoginPage() {
                 style={{
                   flexDirection: 'column',
                   gap: 2,
-                  padding: '10px 12px',
+                  padding: '9px 10px',
                   height: 'auto',
+                  minWidth: 0,
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
-                  <UserCheck size={15} color="var(--status-ok)" />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                  <UserCheck size={14} color="var(--status-ok)" />
                   Demo Member
                 </span>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   aarav@forgeiron.gym
                 </span>
               </button>
@@ -390,15 +419,16 @@ export default function LoginPage() {
                 style={{
                   flexDirection: 'column',
                   gap: 2,
-                  padding: '10px 12px',
+                  padding: '9px 10px',
                   height: 'auto',
+                  minWidth: 0,
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
-                  <ShieldCheck size={15} color="var(--accent)" />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                  <ShieldCheck size={14} color="var(--accent)" />
                   Demo Admin
                 </span>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   admin@forgeiron.gym
                 </span>
               </button>
@@ -410,15 +440,16 @@ export default function LoginPage() {
                 style={{
                   flexDirection: 'column',
                   gap: 2,
-                  padding: '10px 12px',
+                  padding: '9px 10px',
                   height: 'auto',
+                  minWidth: 0,
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
-                  <Award size={15} color="var(--accent)" />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                  <Award size={14} color="var(--accent)" />
                   Demo Trainer
                 </span>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   vikram@forgeiron.gym
                 </span>
               </button>
@@ -430,15 +461,16 @@ export default function LoginPage() {
                 style={{
                   flexDirection: 'column',
                   gap: 2,
-                  padding: '10px 12px',
+                  padding: '9px 10px',
                   height: 'auto',
+                  minWidth: 0,
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
-                  <Wrench size={15} color="var(--status-ok)" />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem' }}>
+                  <Wrench size={14} color="var(--status-ok)" />
                   Demo Worker
                 </span>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 400, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   suresh@forgeiron.gym
                 </span>
               </button>
