@@ -216,7 +216,9 @@ export default function PublicHeader({
 
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {navItems.map(({ to, label, Icon }) => {
-              const active = location.pathname === to;
+              const active = to.includes('#')
+                ? location.pathname === '/' && location.hash === `#${to.split('#')[1]}`
+                : location.pathname === to && !location.hash;
               return (
                 <Link
                   key={to}

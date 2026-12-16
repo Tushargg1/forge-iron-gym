@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Flame,
   Clock,
@@ -97,7 +97,17 @@ export default function LandingPage() {
   const plansRef = useRef<HTMLDivElement | null>(null);
   const [planScroll, setPlanScroll] = useState({ left: false, right: true });
   const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
+  const location = useLocation();
   const user = getStoredUser();
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.replace('#', '');
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [location.hash, loading]);
 
   function updatePlanScroll() {
     const el = plansRef.current;
