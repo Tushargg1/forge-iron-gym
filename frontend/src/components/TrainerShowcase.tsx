@@ -1,4 +1,4 @@
-import { Award, Clock, MessageSquare, Star, UserCheck } from 'lucide-react';
+import { Award, Clock, MessageSquare, ShieldCheck, Star, UserCheck } from 'lucide-react';
 
 export interface TrainerMemberRatingSummary {
   averageRating: number | null;
@@ -57,9 +57,9 @@ export default function TrainerShowcase({
       style={{
         display: 'grid',
         gridTemplateColumns: compact
-          ? 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))'
-          : 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
-        gap: compact ? 16 : 20,
+          ? 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))'
+          : 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+        gap: compact ? 14 : 18,
       }}
     >
       {trainers.map((trainer) => (
@@ -72,173 +72,206 @@ export default function TrainerShowcase({
             flexDirection: 'column',
           }}
         >
+          {/* ID Card Top Strip */}
           <div
             style={{
-              position: 'relative',
-              height: compact ? 220 : 260,
+              padding: '8px 14px',
               backgroundColor: 'var(--bg-surface)',
-              overflow: 'hidden',
+              borderBottom: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
             }}
           >
-            {trainer.photoUrl ? (
-              <img
-                src={trainer.photoUrl}
-                alt={`${trainer.name} — ${trainer.designation}`}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  objectPosition: 'center top',
-                  display: 'block',
-                }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: '2.2rem',
-                  fontWeight: 700,
-                  color: 'var(--accent)',
-                  background: 'var(--accent-soft)',
-                }}
-              >
-                {getInitials(trainer.name)}
-              </div>
-            )}
             <span
-              className="badge badge-accent"
+              className="mono"
               style={{
-                position: 'absolute',
-                bottom: 12,
-                left: 12,
-                backdropFilter: 'blur(8px)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--text-secondary)',
               }}
             >
-              <UserCheck size={12} />
-              {trainer.designation}
+              <ShieldCheck size={12} color="var(--accent)" />
+              COACH ID · {trainer.id.replace('trn_', '').toUpperCase()}
             </span>
+
             {typeof trainer.trainerScore === 'number' && (
               <span
                 className="badge badge-ok mono tabular"
-                style={{
-                  position: 'absolute',
-                  top: 12,
-                  right: 12,
-                  backdropFilter: 'blur(8px)',
-                }}
+                style={{ fontSize: '0.72rem', padding: '2px 8px' }}
                 title={`Trainer Performance Score: ${trainer.trainerScore}/100 (${trainer.trainerTier || 'Coach'})`}
               >
                 <Star size={11} />
                 {trainer.memberRating?.averageRating
-                  ? `${trainer.memberRating.averageRating}/5 ★ (${trainer.memberRating.ratingCount})`
+                  ? `${trainer.memberRating.averageRating}/5 (${trainer.memberRating.ratingCount})`
                   : `${trainer.trainerScore}/100`}
               </span>
             )}
           </div>
 
+          {/* Horizontal ID Card Body */}
           <div
             style={{
-              padding: compact ? 16 : 20,
+              padding: 14,
               display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-              flex: 1,
+              gap: 14,
+              alignItems: 'flex-start',
             }}
           >
-            <div>
-              <h3 style={{ fontSize: compact ? '1.05rem' : '1.15rem', fontWeight: 700 }}>
-                {trainer.name}
-              </h3>
-              {trainer.specialty && (
+            <div
+              style={{
+                width: 84,
+                height: 98,
+                borderRadius: 'var(--radius-md)',
+                overflow: 'hidden',
+                flexShrink: 0,
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
+              }}
+            >
+              {trainer.photoUrl ? (
+                <img
+                  src={trainer.photoUrl}
+                  alt={`${trainer.name} — ${trainer.designation}`}
+                  loading="lazy"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center top',
+                    display: 'block',
+                  }}
+                />
+              ) : (
                 <div
                   style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
+                    width: '100%',
+                    height: '100%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontSize: '1.4rem',
+                    fontWeight: 700,
                     color: 'var(--accent)',
-                    marginTop: 2,
+                    background: 'var(--accent-soft)',
                   }}
                 >
-                  {trainer.specialty}
+                  {getInitials(trainer.name)}
                 </div>
               )}
             </div>
 
-            {trainer.shiftTiming && (
-              <div
-                className="mono tabular"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: '0.76rem',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                <Clock size={12} color="var(--accent)" />
-                <span>Timings: {trainer.shiftTiming}</span>
-              </div>
-            )}
+            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                {trainer.name}
+              </h3>
 
-            {trainer.experience && (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: '0.78rem',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                <Award size={13} color="var(--accent)" />
-                <span>{trainer.experience}</span>
+              <div>
+                <span className="badge badge-accent" style={{ fontSize: '0.71rem', padding: '2px 8px', whiteSpace: 'normal' }}>
+                  <UserCheck size={11} style={{ flexShrink: 0 }} />
+                  {trainer.designation}
+                </span>
               </div>
-            )}
 
-            {trainer.bio && (
-              <p
-                style={{
-                  fontSize: '0.84rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.5,
-                  marginTop: 2,
-                }}
-              >
-                {trainer.bio}
-              </p>
-            )}
+              {trainer.specialty && (
+                <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                  {trainer.specialty}
+                </div>
+              )}
 
-            {(onRateTrainer || onChatTrainer) && (
-              <div style={{ marginTop: 'auto', paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {onChatTrainer && (
-                  <button
-                    type="button"
-                    onClick={() => onChatTrainer(trainer)}
-                    className="btn btn-primary btn-sm"
-                    style={{ width: '100%' }}
-                  >
-                    <MessageSquare size={13} />
-                    Chat In-App (Private)
-                  </button>
-                )}
-                {onRateTrainer && (
-                  <button
-                    type="button"
-                    onClick={() => onRateTrainer(trainer)}
-                    className="btn btn-secondary btn-sm"
-                    style={{ width: '100%' }}
-                  >
-                    <Star size={13} color="var(--accent)" />
-                    {myRatings?.[trainer.id]
-                      ? `Your Anonymous Score: ${myRatings[trainer.id].rating}/5 ★ (Edit)`
-                      : 'Rate Coach Anonymously'}
-                  </button>
-                )}
-              </div>
-            )}
+              {trainer.shiftTiming && (
+                <div
+                  className="mono tabular"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: '0.72rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <Clock size={11} color="var(--accent)" />
+                  <span>{trainer.shiftTiming}</span>
+                </div>
+              )}
+
+              {trainer.experience && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontSize: '0.72rem',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  <Award size={11} color="var(--accent)" />
+                  <span>{trainer.experience}</span>
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* Bio & Actions */}
+          {(trainer.bio || onRateTrainer || onChatTrainer) && (
+            <div
+              style={{
+                padding: '0 14px 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                marginTop: 'auto',
+              }}
+            >
+              {trainer.bio && (
+                <p
+                  style={{
+                    fontSize: '0.8rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.45,
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  {trainer.bio}
+                </p>
+              )}
+
+              {(onRateTrainer || onChatTrainer) && (
+                <div style={{ display: 'grid', gridTemplateColumns: onChatTrainer && onRateTrainer ? '1fr 1fr' : '1fr', gap: 8 }}>
+                  {onChatTrainer && (
+                    <button
+                      type="button"
+                      onClick={() => onChatTrainer(trainer)}
+                      className="btn btn-primary btn-sm"
+                      style={{ fontSize: '0.78rem' }}
+                    >
+                      <MessageSquare size={13} />
+                      Chat In-App
+                    </button>
+                  )}
+                  {onRateTrainer && (
+                    <button
+                      type="button"
+                      onClick={() => onRateTrainer(trainer)}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '0.78rem' }}
+                    >
+                      <Star size={13} color="var(--accent)" />
+                      {myRatings?.[trainer.id]
+                        ? `Rated ${myRatings[trainer.id].rating}/5 ★`
+                        : 'Rate Coach'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </article>
       ))}
     </div>

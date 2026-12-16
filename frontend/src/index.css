@@ -259,6 +259,7 @@ button {
 /* Cards */
 .panel {
   background-color: var(--bg-elevated);
+  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
