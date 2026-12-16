@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Award, Clock, MessageSquare, ShieldCheck, Star, UserCheck } from 'lucide-react';
 
 export interface TrainerMemberRatingSummary {
@@ -29,6 +30,8 @@ export interface TrainerProfile {
 interface TrainerShowcaseProps {
   trainers: TrainerProfile[];
   compact?: boolean;
+  horizontal?: boolean;
+  endAction?: ReactNode;
   onRateTrainer?: (trainer: TrainerProfile) => void;
   onChatTrainer?: (trainer: TrainerProfile) => void;
   myRatings?: Record<string, { rating: number; comment?: string }>;
@@ -46,6 +49,8 @@ function getInitials(name: string) {
 export default function TrainerShowcase({
   trainers,
   compact = false,
+  horizontal = false,
+  endAction,
   onRateTrainer,
   onChatTrainer,
   myRatings,
@@ -54,13 +59,25 @@ export default function TrainerShowcase({
 
   return (
     <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: compact
-          ? 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))'
-          : 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-        gap: compact ? 14 : 18,
-      }}
+      style={
+        horizontal
+          ? {
+              display: 'flex',
+              gap: compact ? 14 : 18,
+              overflowX: 'auto',
+              scrollSnapType: 'x mandatory',
+              WebkitOverflowScrolling: 'touch',
+              paddingBottom: 4,
+              alignItems: 'stretch',
+            }
+          : {
+              display: 'grid',
+              gridTemplateColumns: compact
+                ? 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))'
+                : 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+              gap: compact ? 14 : 18,
+            }
+      }
     >
       {trainers.map((trainer) => (
         <article
@@ -70,6 +87,12 @@ export default function TrainerShowcase({
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
+            ...(horizontal
+              ? {
+                  flex: '0 0 min(84vw, 350px)',
+                  scrollSnapAlign: 'start',
+                }
+              : {}),
           }}
         >
           {/* ID Card Top Strip */}
@@ -274,6 +297,7 @@ export default function TrainerShowcase({
           )}
         </article>
       ))}
+      {endAction}
     </div>
   );
 }

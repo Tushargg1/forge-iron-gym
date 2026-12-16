@@ -455,30 +455,53 @@ export default function LandingPage() {
       {((data?.settings as any)?.trainers?.length ?? 0) > 0 && (
         <section id="trainers" className="band-charcoal" style={{ padding: '64px 0' }}>
           <div className="container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
-              <div>
-                <h2
+            <div style={{ marginBottom: 24 }}>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-slab)',
+                  fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
+                  fontWeight: 400,
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                }}
+              >
+                Certified Coaches &amp; Trainers
+              </h2>
+              <div className="accent-rule" />
+              <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
+                Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
+              </p>
+            </div>
+            <TrainerShowcase
+              trainers={(data?.settings as any)?.trainers || []}
+              horizontal
+              endAction={
+                <div
                   style={{
-                    fontFamily: 'var(--font-slab)',
-                    fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
-                    fontWeight: 400,
-                    textTransform: 'uppercase',
-                    color: '#ffffff',
+                    flex: '0 0 auto',
+                    scrollSnapAlign: 'start',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '0 6px',
                   }}
                 >
-                  Certified Coaches &amp; Trainers
-                </h2>
-                <div className="accent-rule" />
-                <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
-                  Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
-                </p>
-              </div>
-              <Link to="/team" className="btn btn-primary btn-sm" style={{ borderRadius: 999, padding: '0 18px' }}>
-                Meet Full Team ({(data?.settings as any)?.trainers?.length})
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-            <TrainerShowcase trainers={((data?.settings as any)?.trainers || []).slice(0, 2)} />
+                  <Link
+                    to="/team"
+                    className="btn btn-primary"
+                    style={{
+                      borderRadius: 999,
+                      padding: '0 22px',
+                      whiteSpace: 'nowrap',
+                      minHeight: 48,
+                    }}
+                  >
+                    Meet Our Full Team
+                    <ArrowRight size={16} />
+                  </Link>
+                </div>
+              }
+            />
           </div>
         </section>
       )}
