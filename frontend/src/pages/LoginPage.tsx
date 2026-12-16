@@ -287,7 +287,7 @@ export default function LoginPage() {
                   Membership &amp; Safety Details
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 10, alignItems: 'end' }}>
                   <label className="field">
                     <span className="field-label">Membership Plan</span>
                     <select
@@ -318,7 +318,7 @@ export default function LoginPage() {
                   </label>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: 10, alignItems: 'end' }}>
                   <label className="field">
                     <span className="field-label">Emergency Name</span>
                     <input

@@ -101,11 +101,15 @@ export default function LandingPage() {
   const user = getStoredUser();
 
   useEffect(() => {
-    if (!location.hash) return;
+    if (loading) return;
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const id = location.hash.replace('#', '');
     const t = setTimeout(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    }, 120);
     return () => clearTimeout(t);
   }, [location.hash, loading]);
 
