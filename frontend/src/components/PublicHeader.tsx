@@ -92,17 +92,26 @@ export default function PublicHeader({
       {/* Main Header */}
       <header className="topbar">
         <div className="container topbar-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="btn btn-secondary btn-sm"
               aria-label="Open side navigation"
-              style={{ padding: '0 10px' }}
+              style={{ padding: '0 10px', flexShrink: 0 }}
             >
               <Menu size={17} />
             </button>
-            <Link to="/" className="brand-mark" style={{ fontSize: '1.18rem', letterSpacing: '0.05em' }}>
+            <Link
+              to="/"
+              className="brand-mark"
+              style={{
+                fontSize: 'clamp(0.95rem, 3.6vw, 1.18rem)',
+                letterSpacing: '0.05em',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
               <span className="brand-icon">
                 <Dumbbell size={18} />
               </span>
@@ -122,10 +131,13 @@ export default function PublicHeader({
             <Link to="/classes">Classes</Link>
           </nav>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ThemeToggle />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             {user ? (
-              <Link to={portalPath} className="btn btn-primary btn-sm">
+              <Link
+                to={portalPath}
+                className="btn btn-primary btn-sm"
+                style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
+              >
                 {user.role === 'admin'
                   ? 'Admin Panel'
                   : user.role === 'trainer' || user.role === 'worker'
@@ -135,10 +147,18 @@ export default function PublicHeader({
               </Link>
             ) : (
               <>
-                <Link to="/login" className="btn btn-ghost btn-sm">
+                <Link
+                  to="/login"
+                  className="btn btn-secondary btn-sm"
+                  style={{ whiteSpace: 'nowrap', padding: '0 11px' }}
+                >
                   Sign In
                 </Link>
-                <Link to="/login?mode=register" className="btn btn-primary btn-sm">
+                <Link
+                  to="/login?mode=register"
+                  className="btn btn-primary btn-sm"
+                  style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
+                >
                   Join Club
                 </Link>
               </>
