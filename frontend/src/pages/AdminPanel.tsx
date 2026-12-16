@@ -36,11 +36,24 @@ import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
+import { useTabParam } from '../utils/useTabParam';
 
 type AdminTab = 'overview' | 'members' | 'staff' | 'attendance' | 'classes' | 'fees' | 'queries' | 'complaints' | 'settings';
 
+const ADMIN_TABS: readonly AdminTab[] = [
+  'overview',
+  'members',
+  'staff',
+  'attendance',
+  'classes',
+  'fees',
+  'queries',
+  'complaints',
+  'settings',
+];
+
 export default function AdminPanel() {
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useTabParam<AdminTab>(ADMIN_TABS, 'overview');
   const [overview, setOverview] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
   const [staff, setStaff] = useState<any[]>([]);

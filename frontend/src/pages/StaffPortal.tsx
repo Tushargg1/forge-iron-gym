@@ -26,13 +26,23 @@ import TrainerShowcase from '../components/TrainerShowcase';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
+import { useTabParam } from '../utils/useTabParam';
 
 type StaffTab = 'attendance' | 'floor' | 'classes' | 'chats' | 'queries' | 'club';
+
+const STAFF_TABS: readonly StaffTab[] = [
+  'attendance',
+  'floor',
+  'classes',
+  'chats',
+  'queries',
+  'club',
+];
 
 export default function StaffPortal() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<StaffTab>('attendance');
+  const [tab, setTab] = useTabParam<StaffTab>(STAFF_TABS, 'attendance');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [scanMode, setScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');

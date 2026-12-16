@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Dumbbell,
   Flame,
@@ -33,6 +33,7 @@ import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
+import { useTabParam } from '../utils/useTabParam';
 
 type Tab =
   | 'overview'
@@ -45,6 +46,19 @@ type Tab =
   | 'queries'
   | 'complaints'
   | 'profile';
+
+const MEMBER_TABS: readonly Tab[] = [
+  'overview',
+  'workouts',
+  'history',
+  'leaderboard',
+  'classes',
+  'fees',
+  'chat',
+  'queries',
+  'complaints',
+  'profile',
+];
 
 function buildLast30Days(): string[] {
   const days: string[] = [];
@@ -61,13 +75,7 @@ function buildLast30Days(): string[] {
 }
 
 export default function MemberPortal() {
-  const [searchParams] = useSearchParams();
-  const initialTab = (searchParams.get('tab') as Tab) || 'overview';
-  const [tab, setTab] = useState<Tab>(
-    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'chat', 'queries', 'complaints', 'profile'].includes(initialTab)
-      ? initialTab
-      : 'overview'
-  );
+  const [tab, setTab] = useTabParam<Tab>(MEMBER_TABS, 'overview');
   const [dashboard, setDashboard] = useState<any>(null);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
