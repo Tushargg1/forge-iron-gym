@@ -64,7 +64,7 @@ export default function MemberPortal() {
   const [searchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as Tab) || 'overview';
   const [tab, setTab] = useState<Tab>(
-    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'complaints', 'profile'].includes(initialTab)
+    ['overview', 'workouts', 'history', 'leaderboard', 'classes', 'fees', 'chat', 'queries', 'complaints', 'profile'].includes(initialTab)
       ? initialTab
       : 'overview'
   );
@@ -103,8 +103,16 @@ export default function MemberPortal() {
     heightCm: 176,
     heightFixed: false,
     weightKg: 74,
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+    medicalNotes: '',
+    squatKg: 0,
+    benchKg: 0,
+    deadliftKg: 0,
+    ohpKg: 0,
     password: '',
   });
+  const [receiptBill, setReceiptBill] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [classFilter, setClassFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
   const navigate = useNavigate();
@@ -131,6 +139,13 @@ export default function MemberPortal() {
         heightCm: dashRes.user.heightCm || workRes?.biometrics?.heightCm || 174,
         heightFixed: Boolean(dashRes.user.heightFixed),
         weightKg: dashRes.user.weightKg || workRes?.biometrics?.weightKg || 72,
+        emergencyContactName: dashRes.user.emergencyContactName || '',
+        emergencyContactPhone: dashRes.user.emergencyContactPhone || '',
+        medicalNotes: dashRes.user.medicalNotes || '',
+        squatKg: dashRes.user.personalRecords?.squatKg || 0,
+        benchKg: dashRes.user.personalRecords?.benchKg || 0,
+        deadliftKg: dashRes.user.personalRecords?.deadliftKg || 0,
+        ohpKg: dashRes.user.personalRecords?.ohpKg || 0,
         password: '',
       });
     } catch (err: any) {
@@ -254,6 +269,15 @@ export default function MemberPortal() {
         heightCm: profileForm.heightCm,
         heightFixed: profileForm.heightFixed,
         weightKg: profileForm.weightKg,
+        emergencyContactName: profileForm.emergencyContactName,
+        emergencyContactPhone: profileForm.emergencyContactPhone,
+        medicalNotes: profileForm.medicalNotes,
+        personalRecords: {
+          squatKg: profileForm.squatKg,
+          benchKg: profileForm.benchKg,
+          deadliftKg: profileForm.deadliftKg,
+          ohpKg: profileForm.ohpKg,
+        },
       };
       if (profileForm.password.trim().length >= 6) {
         payload.password = profileForm.password.trim();
@@ -528,7 +552,10 @@ export default function MemberPortal() {
           {/* Sidebar Footer */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              Indiranagar, Bengaluru · 5:30 AM – 10:30 PM
+              Indiranagar, Bengaluru · 5:30 AM – 10:30 PM ·{' '}
+              <Link to="/legal" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                Terms, DPDP &amp; Waiver
+              </Link>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <ThemeToggle />
@@ -1505,12 +1532,13 @@ export default function MemberPortal() {
                     <th>Method</th>
                     <th>Status</th>
                     <th>Next Due</th>
+                    <th>Invoice</th>
                   </tr>
                 </thead>
                 <tbody>
                   {payments.length === 0 ? (
                     <tr>
-                      <td colSpan={7} style={{ color: 'var(--text-secondary)' }}>
+                      <td colSpan={8} style={{ color: 'var(--text-secondary)' }}>
                         No bills or payment receipts recorded yet.
                       </td>
                     </tr>
@@ -1528,6 +1556,15 @@ export default function MemberPortal() {
                           </span>
                         </td>
                         <td className="mono tabular">{p.nextDueDate}</td>
+                        <td>
+                          <button
+                            type="button"
+                            onClick={() => setReceiptBill(p)}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            GST Bill
+                          </button>
+                        </td>
                       </tr>
                     ))
                   )}
@@ -1653,6 +1690,74 @@ export default function MemberPortal() {
                     />
                   </label>
                   <label className="field">
+                    <span className="field-label">Emergency Contact Name</span>
+                    <input
+                      className="input"
+                      value={profileForm.emergencyContactName}
+                      onChange={(e) => setProfileForm({ ...profileForm, emergencyContactName: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Emergency Contact Phone</span>
+                    <input
+                      className="input"
+                      value={profileForm.emergencyContactPhone}
+                      onChange={(e) => setProfileForm({ ...profileForm, emergencyContactPhone: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Medical / Injury Notes</span>
+                    <input
+                      className="input"
+                      value={profileForm.medicalNotes}
+                      onChange={(e) => setProfileForm({ ...profileForm, medicalNotes: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Squat 1RM PR (kg)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={profileForm.squatKg}
+                      onChange={(e) => setProfileForm({ ...profileForm, squatKg: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Bench Press 1RM PR (kg)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={profileForm.benchKg}
+                      onChange={(e) => setProfileForm({ ...profileForm, benchKg: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Deadlift 1RM PR (kg)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={profileForm.deadliftKg}
+                      onChange={(e) => setProfileForm({ ...profileForm, deadliftKg: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Overhead Press 1RM PR (kg)</span>
+                    <input
+                      className="input"
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={profileForm.ohpKg}
+                      onChange={(e) => setProfileForm({ ...profileForm, ohpKg: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label className="field">
                     <span className="field-label">New Password (optional)</span>
                     <input
                       className="input"
@@ -1707,6 +1812,28 @@ export default function MemberPortal() {
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Last Paid</div>
                   <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4 }}>{user.lastPaidDate}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Emergency Contact</div>
+                  <div style={{ fontWeight: 600, marginTop: 4 }}>
+                    {user.emergencyContactName ? `${user.emergencyContactName} (${user.emergencyContactPhone || '—'})` : 'Not added'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Medical / Injury Notes</div>
+                  <div style={{ fontWeight: 600, marginTop: 4 }}>{user.medicalNotes || 'None declared'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Liability Waiver</div>
+                  <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4, color: 'var(--status-ok)' }}>
+                    {user.waiverAcceptedAt ? `Signed ${user.waiverAcceptedAt.slice(0, 10)}` : 'Accepted'}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Personal Records (1RM)</div>
+                  <div className="mono tabular" style={{ fontWeight: 600, marginTop: 4 }}>
+                    SQ {user.personalRecords?.squatKg || 0}kg · BP {user.personalRecords?.benchKg || 0}kg · DL {user.personalRecords?.deadliftKg || 0}kg · OHP {user.personalRecords?.ohpKg || 0}kg
+                  </div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Next Fee Due</div>
@@ -1919,6 +2046,89 @@ export default function MemberPortal() {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {receiptBill && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="GST Tax Invoice Receipt"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            className="panel"
+            style={{
+              width: '100%',
+              maxWidth: 480,
+              padding: 26,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.15rem' }}>
+                  {dashboard.settings?.gymName || 'FORGE & IRON'}
+                </div>
+                <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                  TAX INVOICE (SAC 999729) · GSTIN: {dashboard.settings?.gstin || '29AABCF4829K1Z5'}
+                </div>
+              </div>
+              <button type="button" onClick={() => setReceiptBill(null)} className="btn btn-ghost btn-sm">
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ padding: 14, borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.86rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Bill #</span>
+                <strong className="mono tabular">{receiptBill.billNumber || receiptBill.id}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Member</span>
+                <strong>{user.name}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Plan &amp; Validity</span>
+                <span>{receiptBill.plan} (until {receiptBill.nextDueDate})</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Payment Date &amp; Mode</span>
+                <span className="mono">{receiptBill.paidDate} · {receiptBill.method}</span>
+              </div>
+              <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Taxable Value</span>
+                <span className="mono tabular">₹{Math.round(Number(receiptBill.amount) / 1.18).toLocaleString('en-IN')}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>CGST (9%) + SGST (9%)</span>
+                <span className="mono tabular">₹{(Number(receiptBill.amount) - Math.round(Number(receiptBill.amount) / 1.18)).toLocaleString('en-IN')}</span>
+              </div>
+              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontSize: '1rem' }}>
+                <strong>Total Paid (INR)</strong>
+                <strong className="mono tabular" style={{ color: 'var(--accent)' }}>₹{Number(receiptBill.amount).toLocaleString('en-IN')}</strong>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" onClick={() => window.print()} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
+                Print / Save PDF
+              </button>
+              <button type="button" onClick={() => setReceiptBill(null)} className="btn btn-secondary btn-sm">
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

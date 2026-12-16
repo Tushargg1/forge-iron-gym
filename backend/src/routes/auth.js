@@ -35,9 +35,25 @@ router.post('/login', (req, res) => {
 });
 
 router.post('/register', (req, res) => {
-  const { name, email, phone, password, membershipPlan, goal } = req.body || {};
+  const {
+    name,
+    email,
+    phone,
+    password,
+    membershipPlan,
+    goal,
+    emergencyContactName = '',
+    emergencyContactPhone = '',
+    medicalNotes = '',
+    waiverAccepted = true,
+  } = req.body || {};
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Name, email, and password are required' });
+  }
+  if (!waiverAccepted) {
+    return res.status(400).json({
+      error: 'You must accept the Terms, Privacy Policy, and Medical Liability Waiver to register.',
+    });
   }
   if (String(password).length < 6) {
     return res.status(400).json({ error: 'Password must be at least 6 characters' });
@@ -78,6 +94,11 @@ router.post('/register', (req, res) => {
     daysPerWeek: 4,
     workoutPlanType: 'Push Pull Legs',
     customSchedule: null,
+    emergencyContactName: String(emergencyContactName).trim(),
+    emergencyContactPhone: String(emergencyContactPhone).trim(),
+    medicalNotes: String(medicalNotes).trim() || 'None declared',
+    waiverAcceptedAt: new Date().toISOString(),
+    personalRecords: { squatKg: 0, benchKg: 0, deadliftKg: 0, ohpKg: 0 },
     weightHistory: [{ date: today, weightKg: 72, bmi: 24.3 }],
     inactiveSince: null,
   };

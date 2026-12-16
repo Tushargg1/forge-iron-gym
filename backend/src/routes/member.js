@@ -642,8 +642,21 @@ router.patch('/profile', (req, res) => {
   const user = db.users.find((u) => u.id === req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
 
-  const { name, phone, goal, age, heightCm, heightFixed, weightKg, daysPerWeek, password } =
-    req.body || {};
+  const {
+    name,
+    phone,
+    goal,
+    age,
+    heightCm,
+    heightFixed,
+    weightKg,
+    daysPerWeek,
+    password,
+    emergencyContactName,
+    emergencyContactPhone,
+    medicalNotes,
+    personalRecords,
+  } = req.body || {};
 
   if (name !== undefined && String(name).trim()) user.name = String(name).trim();
   if (phone !== undefined) user.phone = String(phone).trim();
@@ -655,6 +668,23 @@ router.patch('/profile', (req, res) => {
     user.lastHeightUpdatedAt = today;
   }
   if (daysPerWeek !== undefined) user.daysPerWeek = Math.min(6, Math.max(3, Number(daysPerWeek)));
+  if (emergencyContactName !== undefined) {
+    user.emergencyContactName = String(emergencyContactName).trim();
+  }
+  if (emergencyContactPhone !== undefined) {
+    user.emergencyContactPhone = String(emergencyContactPhone).trim();
+  }
+  if (medicalNotes !== undefined) {
+    user.medicalNotes = String(medicalNotes).trim();
+  }
+  if (personalRecords && typeof personalRecords === 'object') {
+    user.personalRecords = {
+      squatKg: Math.max(0, Number(personalRecords.squatKg ?? user.personalRecords?.squatKg ?? 0)),
+      benchKg: Math.max(0, Number(personalRecords.benchKg ?? user.personalRecords?.benchKg ?? 0)),
+      deadliftKg: Math.max(0, Number(personalRecords.deadliftKg ?? user.personalRecords?.deadliftKg ?? 0)),
+      ohpKg: Math.max(0, Number(personalRecords.ohpKg ?? user.personalRecords?.ohpKg ?? 0)),
+    };
+  }
 
   if (weightKg !== undefined && Number(weightKg) > 0) {
     const newW = Number(weightKg);

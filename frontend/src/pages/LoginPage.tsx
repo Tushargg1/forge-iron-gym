@@ -21,6 +21,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [membershipPlan, setMembershipPlan] = useState('Quarterly Performance');
   const [goal, setGoal] = useState('Strength & Hypertrophy');
+  const [emergencyContactName, setEmergencyContactName] = useState('');
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
+  const [medicalNotes, setMedicalNotes] = useState('');
+  const [waiverAccepted, setWaiverAccepted] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -34,7 +38,18 @@ export default function LoginPage() {
       const payload =
         mode === 'login'
           ? { email, password }
-          : { name, email, phone, password, membershipPlan, goal };
+          : {
+              name,
+              email,
+              phone,
+              password,
+              membershipPlan,
+              goal,
+              emergencyContactName,
+              emergencyContactPhone,
+              medicalNotes,
+              waiverAccepted,
+            };
 
       const res = await apiFetch<{ token: string; user: any }>(endpoint, {
         method: 'POST',
@@ -262,6 +277,64 @@ export default function LoginPage() {
                     onChange={(e) => setGoal(e.target.value)}
                     placeholder="Strength & Hypertrophy"
                   />
+                </label>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <label className="field">
+                    <span className="field-label">Emergency Contact Name</span>
+                    <input
+                      className="input"
+                      required
+                      value={emergencyContactName}
+                      onChange={(e) => setEmergencyContactName(e.target.value)}
+                      placeholder="Parent / Spouse Name"
+                    />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Emergency Phone</span>
+                    <input
+                      className="input"
+                      required
+                      value={emergencyContactPhone}
+                      onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                      placeholder="+91 98..."
+                    />
+                  </label>
+                </div>
+
+                <label className="field">
+                  <span className="field-label">Medical / Injury Notes (optional)</span>
+                  <input
+                    className="input"
+                    value={medicalNotes}
+                    onChange={(e) => setMedicalNotes(e.target.value)}
+                    placeholder="e.g. None, or lower back / asthma note"
+                  />
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    required
+                    checked={waiverAccepted}
+                    onChange={(e) => setWaiverAccepted(e.target.checked)}
+                    style={{ marginTop: 3 }}
+                  />
+                  <span>
+                    I accept the{' '}
+                    <Link to="/legal#terms" target="_blank" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                      Terms
+                    </Link>
+                    ,{' '}
+                    <Link to="/legal#privacy" target="_blank" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                      DPDP Privacy Policy
+                    </Link>
+                    , and{' '}
+                    <Link to="/legal#waiver" target="_blank" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                      Medical Liability Waiver
+                    </Link>
+                    .
+                  </span>
                 </label>
               </>
             )}

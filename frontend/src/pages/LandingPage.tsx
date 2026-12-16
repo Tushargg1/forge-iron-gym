@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   Dumbbell,
   Flame,
-  Calendar,
   Clock,
   MapPin,
-  Trophy,
   ArrowRight,
   Check,
   Shield,
@@ -795,19 +793,19 @@ export default function LandingPage() {
               {data?.settings.gymName || 'FORGE & IRON'}
             </strong>
             <span>{data?.settings.address} · {data?.settings.openHours}</span>
+            <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              GSTIN: {(data?.settings as any)?.gstin || '29AABCF4829K1Z5'} · Emergency Desk: {data?.settings.contactPhone || '+91 80 4120 8800'}
+            </span>
           </div>
-          <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link to="/legal#terms">Terms</Link>
+            <Link to="/legal#privacy">Privacy (DPDP)</Link>
+            <Link to="/legal#waiver">Liability Waiver</Link>
+            <Link to="/legal#refunds">Refunds</Link>
+            <Link to="/legal#safety">Safety Rules</Link>
             <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Shield size={14} color="var(--accent)" />
-              Member &amp; Admin Portal
-            </Link>
-            <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Trophy size={14} color="var(--accent)" />
-              Leaderboard
-            </Link>
-            <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Calendar size={14} color="var(--accent)" />
-              Class Booking
+              Portal Login
             </Link>
           </div>
         </div>

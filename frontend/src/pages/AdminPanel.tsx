@@ -2660,6 +2660,25 @@ export default function AdminPanel() {
                       {viewingRecord.calorieSummary.monthlyCalories.toLocaleString('en-IN')} kcal
                     </div>
                   </div>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Emergency Contact</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>
+                      {viewingRecord.member.emergencyContactName
+                        ? `${viewingRecord.member.emergencyContactName} (${viewingRecord.member.emergencyContactPhone || '—'})`
+                        : 'Not on file'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Medical &amp; Waiver</div>
+                    <div style={{ fontSize: '0.82rem' }}>
+                      {viewingRecord.member.medicalNotes || 'None'} ·{' '}
+                      <span style={{ color: 'var(--status-ok)', fontWeight: 600 }}>
+                        {viewingRecord.member.waiverAcceptedAt
+                          ? `Waiver ${viewingRecord.member.waiverAcceptedAt.slice(0, 10)}`
+                          : 'On file'}
+                      </span>
+                    </div>
+                  </div>
                 </>
               ) : (
                 <>
