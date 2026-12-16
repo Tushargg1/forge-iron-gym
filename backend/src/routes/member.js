@@ -831,6 +831,9 @@ router.post('/trainer-chats', (req, res) => {
   const db = loadDb();
   const user = db.users.find((u) => u.id === req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.role === 'worker') {
+    return res.status(403).json({ error: 'Trainer chat is available for members and trainers only.' });
+  }
 
   const { peerId, text } = req.body || {};
   const cleanText = String(text || '').trim();
@@ -843,14 +846,23 @@ router.post('/trainer-chats', (req, res) => {
   let memberId = '';
 
   if (user.role === 'trainer') {
+    const targetMember = db.users.find(
+      (u) => u.id === peerId && u.role === 'member' && u.status === 'active'
+    );
+    if (!targetMember) {
+      return res.status(404).json({ error: 'Active member recipient not found' });
+    }
     trainerId = user.id;
-    memberId = String(peerId);
+    memberId = targetMember.id;
   } else {
     const coachPeers = buildCoachPeers(db);
     const matchedCoach = coachPeers.find(
       (cp) => cp.id === peerId || cp.cardId === peerId
     );
-    trainerId = matchedCoach ? matchedCoach.id : String(peerId);
+    if (!matchedCoach) {
+      return res.status(404).json({ error: 'Trainer recipient not found' });
+    }
+    trainerId = matchedCoach.id;
     memberId = user.id;
   }
 

@@ -993,12 +993,24 @@ router.delete('/queries/:id', (req, res) => {
   return res.json({ deleted: req.params.id });
 });
 
+function isSafeImageUrl(url, allowEmpty = false) {
+  const clean = String(url || '').trim();
+  if (!clean) return allowEmpty;
+  if (clean.startsWith('/images/')) return true;
+  if (/^https?:\/\/.+/i.test(clean)) return true;
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) return true;
+  return false;
+}
+
 // GYM PHOTO GALLERY
 router.post('/gallery', (req, res) => {
   const db = loadDb();
   const { title, caption = '', url } = req.body || {};
   if (!title || !url) {
     return res.status(400).json({ error: 'Image title and image file/URL are required' });
+  }
+  if (!isSafeImageUrl(url, false)) {
+    return res.status(400).json({ error: 'Invalid image URL or unsupported file format' });
   }
   if (!Array.isArray(db.settings.galleryImages)) db.settings.galleryImages = [];
   const item = {
@@ -1036,6 +1048,9 @@ router.post('/trainers', (req, res) => {
   if (!name || !designation) {
     return res.status(400).json({ error: 'Trainer name and designation are required' });
   }
+  if (!isSafeImageUrl(photoUrl, true)) {
+    return res.status(400).json({ error: 'Invalid trainer photo URL or unsupported image format' });
+  }
   if (!Array.isArray(db.settings.trainers)) db.settings.trainers = [];
   const item = {
     id: id('trn'),
@@ -1056,6 +1071,9 @@ router.patch('/trainers/:id', (req, res) => {
   if (!Array.isArray(db.settings.trainers)) db.settings.trainers = [];
   const item = db.settings.trainers.find((t) => t.id === req.params.id);
   if (!item) return res.status(404).json({ error: 'Trainer not found' });
+  if (req.body.photoUrl !== undefined && !isSafeImageUrl(req.body.photoUrl, true)) {
+    return res.status(400).json({ error: 'Invalid trainer photo URL or unsupported image format' });
+  }
   const fields = ['name', 'designation', 'specialty', 'experience', 'bio', 'photoUrl'];
   fields.forEach((f) => {
     if (req.body[f] !== undefined) {

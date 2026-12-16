@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { loadDb } = require('../db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'forge-iron-gym-dev-secret-change-in-prod';
 
@@ -25,7 +26,20 @@ function authenticate(req, res, next) {
 
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    req.user = payload;
+    const db = loadDb();
+    const currentUser = db.users.find((u) => u.id === payload.id);
+    if (!currentUser) {
+      return res.status(401).json({ error: 'Account no longer exists' });
+    }
+    if (currentUser.status === 'inactive') {
+      return res.status(403).json({ error: 'Account is inactive. Contact gym administration.' });
+    }
+    req.user = {
+      id: currentUser.id,
+      email: currentUser.email,
+      role: currentUser.role,
+      name: currentUser.name,
+    };
     return next();
   } catch (err) {
     return res.status(401).json({ error: 'Invalid or expired session token' });

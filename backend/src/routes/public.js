@@ -43,10 +43,11 @@ router.get('/overview', (req, res) => {
   }));
 
   const enrichedTrainers = enrichTrainerCards(db, today);
+  const { checkInCode, ...publicSettings } = db.settings;
 
   return res.json({
     settings: {
-      ...db.settings,
+      ...publicSettings,
       trainers: enrichedTrainers,
     },
     classes: classesPreview,

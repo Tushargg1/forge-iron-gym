@@ -6,12 +6,32 @@ const { toDateStr, addDays } = require('../utils/streaks');
 
 const router = express.Router();
 
+const authAttempts = new Map();
+function authRateLimit(req, res, next) {
+  const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
+  const now = Date.now();
+  const windowMs = 5 * 60 * 1000;
+  const entry = authAttempts.get(ip) || { count: 0, resetAt: now + windowMs };
+  if (now > entry.resetAt) {
+    entry.count = 0;
+    entry.resetAt = now + windowMs;
+  }
+  entry.count += 1;
+  authAttempts.set(ip, entry);
+  if (entry.count > 40) {
+    return res.status(429).json({
+      error: 'Too many authentication attempts. Please wait a few minutes and try again.',
+    });
+  }
+  return next();
+}
+
 function sanitizeUser(u) {
   const { passwordHash, ...safe } = u;
   return safe;
 }
 
-router.post('/login', (req, res) => {
+router.post('/login', authRateLimit, (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
@@ -34,7 +54,7 @@ router.post('/login', (req, res) => {
   return res.json({ token, user: sanitizeUser(user) });
 });
 
-router.post('/register', (req, res) => {
+router.post('/register', authRateLimit, (req, res) => {
   const {
     name,
     email,

@@ -293,12 +293,13 @@ function evaluateTrainerMetrics(
 function enrichTrainerCards(db, todayStr = toDateStr(new Date())) {
   return (db.settings.trainers || []).map((t) => {
     const firstName = String(t.name || '').split(' ')[0].toLowerCase();
-    const matchedUser = db.users.find(
-      (u) =>
-        (u.role === 'trainer' || u.role === 'admin') &&
-        firstName &&
-        u.name.toLowerCase().includes(firstName)
-    );
+    const matchedUser =
+      db.users.find(
+        (u) => u.role === 'trainer' && firstName && u.name.toLowerCase().includes(firstName)
+      ) ||
+      db.users.find(
+        (u) => u.role === 'admin' && firstName && u.name.toLowerCase().includes(firstName)
+      );
     const metrics = matchedUser
       ? evaluateTrainerMetrics(matchedUser, db.attendance, db.classes, todayStr, db)
       : null;
