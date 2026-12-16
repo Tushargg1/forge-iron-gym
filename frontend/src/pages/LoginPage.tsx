@@ -11,7 +11,7 @@ function getHomePathForRole(role?: string) {
 }
 
 export default function LoginPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
   const redirectPath = searchParams.get('redirect');
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
@@ -160,6 +160,7 @@ export default function LoginPage() {
               onClick={() => {
                 setMode('login');
                 setError('');
+                setSearchParams(redirectPath ? { redirect: redirectPath } : {});
               }}
               className={`btn btn-sm ${mode === 'login' ? 'btn-primary' : 'btn-ghost'}`}
             >
@@ -170,6 +171,9 @@ export default function LoginPage() {
               onClick={() => {
                 setMode('register');
                 setError('');
+                setSearchParams(
+                  redirectPath ? { mode: 'register', redirect: redirectPath } : { mode: 'register' }
+                );
               }}
               className={`btn btn-sm ${mode === 'register' ? 'btn-primary' : 'btn-ghost'}`}
             >

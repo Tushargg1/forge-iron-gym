@@ -762,6 +762,26 @@ button {
     padding-inline: 14px;
   }
 
+  .topbar-inner {
+    gap: 8px;
+    min-height: 58px;
+  }
+
+  .brand-mark {
+    gap: 7px;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .topbar .btn-sm {
+    padding: 0 9px !important;
+    font-size: 0.78rem;
+    min-height: 34px;
+  }
+
   .utility-bar {
     font-size: 0.72rem;
   }
