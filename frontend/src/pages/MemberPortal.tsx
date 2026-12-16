@@ -1311,7 +1311,7 @@ export default function MemberPortal() {
         {/* LEADERBOARD TAB */}
         {tab === 'leaderboard' && (
           <div className="panel table-wrap">
-            <table className="data-table">
+            <table className="data-table leaderboard-table">
               <thead>
                 <tr>
                   <th>Rank</th>

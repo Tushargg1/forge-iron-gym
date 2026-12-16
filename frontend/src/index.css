@@ -533,6 +533,27 @@ button {
   background-color: var(--bg-row-hover);
 }
 
+@media (max-width: 640px) {
+  .leaderboard-table th {
+    padding: 10px 6px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .leaderboard-table td {
+    padding: 10px 6px;
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+
+  .leaderboard-table .badge {
+    padding: 3px 7px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+}
+
 /* Navbar */
 .topbar {
   position: sticky;
