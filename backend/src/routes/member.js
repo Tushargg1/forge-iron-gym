@@ -4,7 +4,7 @@ const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 const { evaluateTrainerMetrics, enrichTrainerCards, parseShiftTiming } = require('../utils/trainerMetrics');
-const { computeMemberBadges } = require('../utils/badges');
+const { computeMemberBadges, getTrainerAwardedBadges, BADGE_CATALOG } = require('../utils/badges');
 const {
   computeBmi,
   getRecommendedExercises,
@@ -70,7 +70,7 @@ router.get('/dashboard', (req, res) => {
     reminders,
     bookedClasses,
     myTrainerRatings,
-    badges: computeMemberBadges(user, streaks, db.workoutLogs || []),
+    badges: computeMemberBadges(user, db),
     settings: {
       ...publicSettings,
       trainers: enrichTrainerCards(db, today),
@@ -285,6 +285,19 @@ router.get('/staff-overview', (req, res) => {
     .filter((b) => b.trainerId === user.id && b.status === 'confirmed' && b.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date) || a.slotTime.localeCompare(b.slotTime));
 
+  const awardedBadges = user.role === 'trainer' ? getTrainerAwardedBadges(user.id, db) : [];
+  const activeMembers =
+    user.role === 'trainer'
+      ? (db.users || [])
+          .filter((u) => u.role === 'member' && u.status === 'active')
+          .map((u) => ({
+            id: u.id,
+            name: u.name,
+            membershipPlan: u.membershipPlan,
+            goal: u.goal,
+          }))
+      : [];
+
   return res.json({
     user: safeUser,
     streaks,
@@ -297,6 +310,9 @@ router.get('/staff-overview', (req, res) => {
     memberRating: staffMetrics.memberRating,
     timingAlerts: staffMetrics.alerts,
     adminAlerts: staffReminders,
+    awardedBadges,
+    badgeCatalog: BADGE_CATALOG,
+    activeMembers,
     settings: publicSettings,
   });
 });
@@ -316,7 +332,7 @@ router.get('/leaderboard', (req, res) => {
         avatarColor: u.avatarColor,
         membershipPlan: u.membershipPlan,
         goal: u.goal,
-        badges: computeMemberBadges(u, stats, db.workoutLogs || []),
+        badges: computeMemberBadges(u, db),
         ...stats,
       };
     })
@@ -1162,6 +1178,99 @@ router.post('/nutrition/water', (req, res) => {
   log.waterMl = Math.max(0, Math.min(8000, Number(log.waterMl || 0) + Number(deltaMl)));
   saveDb(db);
   return res.json({ waterMl: log.waterMl, log });
+});
+
+// TRAINER-VERIFIED MEMBER BADGES
+router.post('/trainer-badges', (req, res) => {
+  const db = loadDb();
+  const trainer = (db.users || []).find((u) => u.id === req.user.id);
+  if (!trainer || trainer.role !== 'trainer' || trainer.status !== 'active') {
+    return res.status(403).json({
+      error: 'Only active gym trainers can verify and award badges to members.',
+    });
+  }
+
+  const { memberId, badgeId, customLabel = '', icon = 'award', note = '' } = req.body || {};
+  const member = (db.users || []).find(
+    (u) => u.id === memberId && u.role === 'member' && u.status === 'active'
+  );
+  if (!member) {
+    return res.status(404).json({ error: 'Active gym member not found' });
+  }
+
+  const preset = BADGE_CATALOG.find((b) => b.id === badgeId);
+  const label = preset ? preset.label : String(customLabel || '').trim().slice(0, 60);
+  const resolvedIcon = preset ? preset.icon : String(icon || 'award');
+  const resolvedBadgeId = preset
+    ? preset.id
+    : `custom_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+
+  if (!label) {
+    return res.status(400).json({ error: 'Select a badge or enter a custom badge title.' });
+  }
+
+  if (!Array.isArray(db.memberBadges)) db.memberBadges = [];
+  const duplicate = db.memberBadges.find(
+    (b) =>
+      b.memberId === member.id &&
+      b.trainerId === trainer.id &&
+      b.label.toLowerCase() === label.toLowerCase()
+  );
+  if (duplicate) {
+    return res.status(409).json({
+      error: `You have already awarded "${label}" to ${member.name}.`,
+    });
+  }
+
+  const today = toDateStr(new Date());
+  const badgeEntry = {
+    id: id('mbdg'),
+    memberId: member.id,
+    badgeId: resolvedBadgeId,
+    label,
+    icon: resolvedIcon,
+    trainerId: trainer.id,
+    trainerName: trainer.name,
+    note: String(note || '').trim().slice(0, 160),
+    awardedDate: today,
+    awardedAt: new Date().toISOString(),
+  };
+  db.memberBadges.unshift(badgeEntry);
+
+  db.reminders.push({
+    id: id('rem'),
+    userId: member.id,
+    type: 'announcement',
+    title: `Badge Earned: ${label}`,
+    message: `Coach ${trainer.name} verified your milestone in person and awarded you the "${label}" badge.`,
+    read: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  saveDb(db);
+  return res.status(201).json({
+    badge: badgeEntry,
+    awardedBadges: getTrainerAwardedBadges(trainer.id, db),
+  });
+});
+
+router.delete('/trainer-badges/:id', (req, res) => {
+  const db = loadDb();
+  if (!Array.isArray(db.memberBadges)) db.memberBadges = [];
+  const idx = db.memberBadges.findIndex((b) => b.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Badge record not found' });
+
+  const item = db.memberBadges[idx];
+  if (req.user.role !== 'admin' && item.trainerId !== req.user.id) {
+    return res.status(403).json({ error: 'Only the trainer who awarded this badge or an admin can remove it.' });
+  }
+
+  db.memberBadges.splice(idx, 1);
+  saveDb(db);
+  return res.json({
+    deleted: req.params.id,
+    awardedBadges: getTrainerAwardedBadges(req.user.id, db),
+  });
 });
 
 module.exports = router;

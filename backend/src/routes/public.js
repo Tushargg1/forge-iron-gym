@@ -26,7 +26,7 @@ router.get('/overview', (req, res) => {
         currentStreak: stats.currentStreak,
         longestStreak: stats.longestStreak,
         totalCheckIns: stats.totalCheckIns,
-        badges: computeMemberBadges(u, stats, db.workoutLogs || []),
+        badges: computeMemberBadges(u, db),
       };
     })
     .sort((a, b) => b.currentStreak - a.currentStreak || b.totalCheckIns - a.totalCheckIns)

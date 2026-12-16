@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Award, Clock, MessageSquare, ShieldCheck, Star, UserCheck } from 'lucide-react';
 
 export interface TrainerMemberRatingSummary {
@@ -24,6 +24,14 @@ export interface TrainerProfile {
   shiftTiming?: string;
   trainerScore?: number;
   trainerTier?: string;
+  awardedBadgesCount?: number;
+  awardedBadges?: Array<{
+    id: string;
+    label: string;
+    memberName: string;
+    awardedDate: string;
+    awardedAt?: string;
+  }>;
   memberRating?: TrainerMemberRatingSummary;
 }
 
@@ -55,6 +63,7 @@ export default function TrainerShowcase({
   onChatTrainer,
   myRatings,
 }: TrainerShowcaseProps) {
+  const [openBadgesFor, setOpenBadgesFor] = useState<string | null>(null);
   if (!trainers || trainers.length === 0) return null;
 
   return (
@@ -237,8 +246,67 @@ export default function TrainerShowcase({
                   <span>{trainer.experience}</span>
                 </div>
               )}
+
+              {typeof trainer.awardedBadgesCount === 'number' && trainer.awardedBadgesCount > 0 && (
+                <div style={{ marginTop: 2 }}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenBadgesFor((prev) => (prev === trainer.id ? null : trainer.id))
+                    }
+                    className="badge badge-neutral mono tabular"
+                    style={{
+                      fontSize: '0.7rem',
+                      padding: '2px 8px',
+                      border: '1px solid var(--border-subtle)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Award size={11} color="var(--accent)" />
+                    <span>{trainer.awardedBadgesCount} badges awarded</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
+
+          {openBadgesFor === trainer.id && (trainer.awardedBadges || []).length > 0 && (
+            <div
+              style={{
+                margin: '0 14px 12px',
+                padding: '10px 12px',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                Badges Given by {trainer.name} ({trainer.awardedBadges!.length})
+              </div>
+              {trainer.awardedBadges!.map((b) => (
+                <div
+                  key={b.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: '0.76rem',
+                  }}
+                >
+                  <span>
+                    <strong>{b.label}</strong> → {b.memberName}
+                  </span>
+                  <span className="mono" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
+                    {b.awardedDate}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Bio & Actions */}
           {(trainer.bio || onRateTrainer || onChatTrainer) && (

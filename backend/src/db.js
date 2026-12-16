@@ -978,6 +978,81 @@ function createSeedData() {
     },
   ];
 
+  const memberBadges = [
+    {
+      id: 'mbdg_1',
+      memberId: 'usr_aarav',
+      badgeId: 'streak_7',
+      label: '7-Day Iron Streak',
+      icon: 'flame',
+      trainerId: 'usr_trainer_vikram',
+      trainerName: 'Vikramaditya Singh (Coach)',
+      note: 'Verified 7+ consecutive morning check-ins',
+      awardedDate: addDays(today, -4),
+      awardedAt: `${addDays(today, -4)}T07:30:00.000Z`,
+    },
+    {
+      id: 'mbdg_2',
+      memberId: 'usr_aarav',
+      badgeId: 'squat_100',
+      label: '100 kg Squat Club',
+      icon: 'dumbbell',
+      trainerId: 'usr_trainer_vikram',
+      trainerName: 'Vikramaditya Singh (Coach)',
+      note: 'Witnessed full-depth 135 kg squat on Main Platform',
+      awardedDate: addDays(today, -3),
+      awardedAt: `${addDays(today, -3)}T08:15:00.000Z`,
+    },
+    {
+      id: 'mbdg_3',
+      memberId: 'usr_aarav',
+      badgeId: 'deadlift_140',
+      label: '140 kg Deadlift Club',
+      icon: 'dumbbell',
+      trainerId: 'usr_trainer_vikram',
+      trainerName: 'Vikramaditya Singh (Coach)',
+      note: 'Clean 165 kg conventional lockout verified in person',
+      awardedDate: addDays(today, -2),
+      awardedAt: `${addDays(today, -2)}T07:45:00.000Z`,
+    },
+    {
+      id: 'mbdg_4',
+      memberId: 'usr_aarav',
+      badgeId: 'kcal_1000',
+      label: '1,000+ kcal Torched',
+      icon: 'zap',
+      trainerId: 'usr_trainer_arjun',
+      trainerName: 'Arjun Rathore (Coach)',
+      note: 'Completed HIIT sled & conditioning benchmark',
+      awardedDate: addDays(today, -1),
+      awardedAt: `${addDays(today, -1)}T18:40:00.000Z`,
+    },
+    {
+      id: 'mbdg_5',
+      memberId: 'usr_elena',
+      badgeId: 'streak_7',
+      label: '7-Day Iron Streak',
+      icon: 'flame',
+      trainerId: 'usr_trainer_vikram',
+      trainerName: 'Vikramaditya Singh (Coach)',
+      note: 'Verified 19-day morning consistency',
+      awardedDate: addDays(today, -5),
+      awardedAt: `${addDays(today, -5)}T06:50:00.000Z`,
+    },
+    {
+      id: 'mbdg_6',
+      memberId: 'usr_elena',
+      badgeId: 'sessions_15',
+      label: '15+ Sessions',
+      icon: 'check',
+      trainerId: 'usr_trainer_arjun',
+      trainerName: 'Arjun Rathore (Coach)',
+      note: 'Completed 15+ supervised conditioning & barbell blocks',
+      awardedDate: addDays(today, -2),
+      awardedAt: `${addDays(today, -2)}T19:10:00.000Z`,
+    },
+  ];
+
   return {
     users,
     attendance,
@@ -987,6 +1062,7 @@ function createSeedData() {
     workoutLogs,
     complaints,
     memberReviews: [],
+    memberBadges,
     trainerRatings,
     trainerChats,
     adminQueries,
@@ -1046,6 +1122,9 @@ function loadDb() {
     if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
     if (!dbCache.complaints) dbCache.complaints = [];
     if (!dbCache.memberReviews) dbCache.memberReviews = [];
+    if (!dbCache.memberBadges) {
+      dbCache.memberBadges = createSeedData().memberBadges;
+    }
     if (!dbCache.trainerRatings) {
       dbCache.trainerRatings = createSeedData().trainerRatings;
     }

@@ -900,9 +900,19 @@ export default function MemberPortal() {
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {dashboard.badges.map((b: any) => (
-                    <span key={b.id} className="badge badge-accent">
+                    <span
+                      key={b.id}
+                      className="badge badge-accent"
+                      title={b.trainerName ? `Verified by ${b.trainerName}${b.awardedDate ? ` on ${b.awardedDate}` : ''}` : undefined}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+                    >
                       <Award size={12} />
-                      {b.label}
+                      <span>{b.label}</span>
+                      {b.trainerName && (
+                        <span style={{ fontWeight: 500, opacity: 0.85, fontSize: '0.72rem' }}>
+                          · by {b.trainerName}
+                        </span>
+                      )}
                     </span>
                   ))}
                 </div>

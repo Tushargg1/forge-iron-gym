@@ -1,4 +1,5 @@
 const { addDays, computeStreaks, toDateStr } = require('./streaks');
+const { getTrainerAwardedBadges } = require('./badges');
 
 const DAY_NAMES = [
   'Sunday',
@@ -305,12 +306,16 @@ function enrichTrainerCards(db, todayStr = toDateStr(new Date())) {
       ? evaluateTrainerMetrics(matchedUser, db.attendance, db.classes, todayStr, db)
       : null;
     const memberRating = getActiveMemberRatingSummary(db, t.id, t.name);
+    const awardedBadges = matchedUser ? getTrainerAwardedBadges(matchedUser.id, db) : [];
     return {
       ...t,
+      trainerUserId: matchedUser?.id || null,
       shiftTiming: matchedUser?.shiftTiming || t.shiftTiming || '06:00 AM – 02:00 PM',
       trainerScore: metrics?.score?.total ?? 92,
       trainerTier: metrics?.score?.tier ?? 'Elite',
       memberRating,
+      awardedBadgesCount: awardedBadges.length,
+      awardedBadges,
     };
   });
 }

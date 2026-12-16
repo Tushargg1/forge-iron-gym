@@ -5,6 +5,10 @@ export interface AthleteBadgeItem {
   id: string;
   label: string;
   icon?: string;
+  trainerId?: string;
+  trainerName?: string;
+  awardedDate?: string;
+  note?: string;
 }
 
 export interface AthleteBadgesModalSubject {
@@ -119,25 +123,44 @@ export default function AthleteBadgesModal({ athlete, onClose }: AthleteBadgesMo
               No milestone badges unlocked yet. Keep logging check-ins and workouts!
             </div>
           ) : (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {badges.map((b) => (
-                <span
+                <div
                   key={b.id}
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '8px 12px',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    padding: '10px 12px',
                     borderRadius: 'var(--radius-sm)',
                     backgroundColor: 'var(--bg-surface)',
                     border: '1px solid var(--border-subtle)',
-                    fontSize: '0.86rem',
-                    fontWeight: 600,
                   }}
                 >
-                  <BadgeIcon icon={b.icon} />
-                  <span>{b.label}</span>
-                </span>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                    <span style={{ marginTop: 2, flexShrink: 0 }}>
+                      <BadgeIcon icon={b.icon} />
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ fontSize: '0.88rem', fontWeight: 700 }}>{b.label}</span>
+                      {(b.trainerName || b.awardedDate) && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                          Given in front of{' '}
+                          <strong style={{ color: 'var(--text-primary)' }}>
+                            {b.trainerName || 'Club Trainer'}
+                          </strong>
+                          {b.awardedDate ? ` · ${b.awardedDate}` : ''}
+                        </span>
+                      )}
+                      {b.note && (
+                        <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                          {b.note}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           )}

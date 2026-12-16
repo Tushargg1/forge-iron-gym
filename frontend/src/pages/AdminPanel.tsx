@@ -2531,6 +2531,12 @@ export default function AdminPanel() {
                               ★ {s.memberRating.averageRating}/5 ({s.memberRating.ratingCount})
                             </span>
                           )}
+                          {s.role === 'trainer' && (
+                            <span className="badge badge-neutral mono tabular">
+                              <Award size={11} />
+                              {s.awardedBadgesCount ?? 0} badges given
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td>
@@ -2985,6 +2991,14 @@ export default function AdminPanel() {
                       {viewingRecord.attendanceSummary?.monthlyHours ?? 0}h · {viewingRecord.streaks.totalCheckIns} shifts
                     </div>
                   </div>
+                  {viewingRecord.member.role === 'trainer' && (
+                    <div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Badges Given</div>
+                      <div className="mono tabular" style={{ fontWeight: 700, color: 'var(--accent)' }}>
+                        {viewingRecord.awardedBadgesCount ?? (viewingRecord.awardedBadges?.length ?? 0)} awarded
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -3042,6 +3056,73 @@ export default function AdminPanel() {
                     ))}
                   </div>
                 )}
+              </div>
+            )}
+
+            {viewingRecord.member.role === 'trainer' && (
+              <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <strong>Badges Given by Trainer ({viewingRecord.awardedBadges?.length ?? 0})</strong>
+                  <span className="badge badge-accent mono tabular">
+                    {viewingRecord.awardedBadges?.length ?? 0} Total Awarded
+                  </span>
+                </div>
+                {(viewingRecord.awardedBadges || []).length === 0 ? (
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    No badges awarded to members by this trainer yet.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {viewingRecord.awardedBadges.map((b: any) => (
+                      <div
+                        key={b.id}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 8,
+                          padding: '8px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span className="badge badge-accent" style={{ fontSize: '0.74rem' }}>
+                            <Award size={11} />
+                            {b.label}
+                          </span>
+                          <span style={{ fontSize: '0.85rem' }}>
+                            to <strong>{b.memberName}</strong>
+                          </span>
+                          {b.note && (
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                              · {b.note}
+                            </span>
+                          )}
+                        </div>
+                        <span className="mono tabular" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                          {b.awardedDate}{b.awardedAt ? ` · ${formatClockTime(b.awardedAt)}` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {viewingRecord.member.role === 'member' && (viewingRecord.badges || []).length > 0 && (
+              <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <strong>Verified Club Badges ({viewingRecord.badges.length})</strong>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {viewingRecord.badges.map((b: any) => (
+                    <span key={b.id} className="badge badge-accent" style={{ fontSize: '0.76rem' }}>
+                      <Award size={12} />
+                      {b.label} · by {b.trainerName} ({b.awardedDate})
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
 

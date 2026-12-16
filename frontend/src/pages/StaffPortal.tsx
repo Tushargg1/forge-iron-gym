@@ -12,8 +12,10 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Plus,
   QrCode,
   ShieldCheck,
+  Trash2,
   Users,
   X,
   MessageSquare,
@@ -31,12 +33,13 @@ import BrandLoader from '../components/BrandLoader';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
 
-type StaffTab = 'attendance' | 'floor' | 'classes' | 'chats' | 'queries' | 'club';
+type StaffTab = 'attendance' | 'floor' | 'classes' | 'badges' | 'chats' | 'queries' | 'club';
 
 const STAFF_TABS: readonly StaffTab[] = [
   'attendance',
   'floor',
   'classes',
+  'badges',
   'chats',
   'queries',
   'club',
@@ -51,8 +54,59 @@ export default function StaffPortal() {
   const [scanMode, setScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
   const [shiftNote, setShiftNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [badgeMemberId, setBadgeMemberId] = useState('');
+  const [badgePresetId, setBadgePresetId] = useState('squat_100');
+  const [badgeCustomLabel, setBadgeCustomLabel] = useState('');
+  const [badgeNote, setBadgeNote] = useState('');
+  const [badgeSaving, setBadgeSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const navigate = useNavigate();
+
+  async function handleAwardBadge(e: React.FormEvent) {
+    e.preventDefault();
+    const targetMemberId = badgeMemberId || (data?.activeMembers?.[0]?.id ?? '');
+    if (!targetMemberId) {
+      setFeedback({ type: 'err', text: 'Select an active gym member first.' });
+      return;
+    }
+    setBadgeSaving(true);
+    setFeedback(null);
+    try {
+      const res = await apiFetch<{ badge: any; awardedBadges: any[] }>('/member/trainer-badges', {
+        method: 'POST',
+        body: JSON.stringify({
+          memberId: targetMemberId,
+          badgeId: badgePresetId === '__custom__' ? '' : badgePresetId,
+          customLabel: badgePresetId === '__custom__' ? badgeCustomLabel : '',
+          note: badgeNote,
+        }),
+      });
+      setData((prev: any) => (prev ? { ...prev, awardedBadges: res.awardedBadges } : prev));
+      setBadgeCustomLabel('');
+      setBadgeNote('');
+      setFeedback({
+        type: 'ok',
+        text: `Awarded "${res.badge.label}" badge in person!`,
+      });
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    } finally {
+      setBadgeSaving(false);
+    }
+  }
+
+  async function handleRevokeBadge(id: string) {
+    setFeedback(null);
+    try {
+      const res = await apiFetch<{ awardedBadges: any[] }>(`/member/trainer-badges/${id}`, {
+        method: 'DELETE',
+      });
+      setData((prev: any) => (prev ? { ...prev, awardedBadges: res.awardedBadges } : prev));
+      setFeedback({ type: 'ok', text: 'Badge removed from member.' });
+    } catch (err: any) {
+      setFeedback({ type: 'err', text: err.message });
+    }
+  }
 
   async function loadAll() {
     try {
@@ -152,6 +206,9 @@ export default function StaffPortal() {
     memberRating,
     timingAlerts = [],
     adminAlerts = [],
+    awardedBadges = [],
+    badgeCatalog = [],
+    activeMembers = [],
     settings,
   } = data;
   const isTrainer = user.role === 'trainer';
@@ -250,7 +307,12 @@ export default function StaffPortal() {
                   ['attendance', 'QR Entry & Exit', QrCode],
                   ['floor', 'Today Floor Log', Users],
                   ['classes', 'Classes & Schedule', Calendar],
-                  ...(isTrainer ? ([['chats', 'Member Chats', MessageSquare]] as const) : []),
+                  ...(isTrainer
+                    ? ([
+                        ['badges', 'Award Badges', Award],
+                        ['chats', 'Member Chats', MessageSquare],
+                      ] as const)
+                    : []),
                   ['queries', 'Admin Query', HelpCircle],
                   ['club', 'Facilities & Coaches', ShieldCheck],
                 ] as const
@@ -515,6 +577,24 @@ export default function StaffPortal() {
                     {trainerScore?.tier || 'Active'} · {trainerScore?.punctualityPercent ?? 0}% on-time
                   </div>
                 </div>
+                {isTrainer && (
+                  <div
+                    className="panel kpi-card"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setTab('badges')}
+                  >
+                    <div className="kpi-head">
+                      <span>Badges Awarded</span>
+                      <span className="stat-icon-chip"><Award size={16} /></span>
+                    </div>
+                    <div className="kpi-value" style={{ color: 'var(--accent)' }}>
+                      {awardedBadges.length}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      Tap to award or view history
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Trainer Score Breakdown */}
@@ -836,6 +916,164 @@ export default function StaffPortal() {
             </div>
           )}
 
+          {tab === 'badges' && isTrainer && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <form
+                onSubmit={handleAwardBadge}
+                className="panel"
+                style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>
+                      Award Verified Badge to Member
+                    </h2>
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      Milestones must be witnessed in front of a club trainer before adding to a member&apos;s profile.
+                    </p>
+                  </div>
+                  <span className="badge badge-accent mono tabular">
+                    {awardedBadges.length} Badges Awarded by You
+                  </span>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                    gap: 12,
+                    alignItems: 'end',
+                  }}
+                >
+                  <label className="field">
+                    <span className="field-label">Select Active Member</span>
+                    <select
+                      className="select"
+                      required
+                      value={badgeMemberId || activeMembers[0]?.id || ''}
+                      onChange={(e) => setBadgeMemberId(e.target.value)}
+                    >
+                      {activeMembers.map((m: any) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} ({m.membershipPlan})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="field">
+                    <span className="field-label">Milestone Badge</span>
+                    <select
+                      className="select"
+                      value={badgePresetId}
+                      onChange={(e) => setBadgePresetId(e.target.value)}
+                    >
+                      {badgeCatalog.map((b: any) => (
+                        <option key={b.id} value={b.id}>
+                          {b.label}
+                        </option>
+                      ))}
+                      <option value="__custom__">+ Custom Milestone Badge</option>
+                    </select>
+                  </label>
+
+                  {badgePresetId === '__custom__' && (
+                    <label className="field">
+                      <span className="field-label">Custom Badge Title</span>
+                      <input
+                        className="input"
+                        required
+                        value={badgeCustomLabel}
+                        onChange={(e) => setBadgeCustomLabel(e.target.value)}
+                        placeholder="e.g. Clean 80 kg Snatch"
+                      />
+                    </label>
+                  )}
+
+                  <label className="field">
+                    <span className="field-label">Witness / Verification Note</span>
+                    <input
+                      className="input"
+                      value={badgeNote}
+                      onChange={(e) => setBadgeNote(e.target.value)}
+                      placeholder="e.g. Clean depth verified on Platform 1"
+                    />
+                  </label>
+                </div>
+
+                <div>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={badgeSaving || activeMembers.length === 0}>
+                    <Plus size={15} />
+                    {badgeSaving ? 'Awarding...' : 'Add Badge to Member'}
+                  </button>
+                </div>
+              </form>
+
+              <div className="panel table-wrap">
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <div>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>
+                      Your Trainer Profile — Awarded Badges Log
+                    </h3>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Total given: <strong>{awardedBadges.length}</strong> · Removing your trainer account revokes all badges you issued.
+                    </p>
+                  </div>
+                </div>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Badge</th>
+                      <th>Given To (Member)</th>
+                      <th>When</th>
+                      <th>Verification Note</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {awardedBadges.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ color: 'var(--text-secondary)' }}>
+                          No badges awarded yet. Use the form above after witnessing a member&apos;s milestone in person.
+                        </td>
+                      </tr>
+                    ) : (
+                      awardedBadges.map((b: any) => (
+                        <tr key={b.id}>
+                          <td>
+                            <span className="badge badge-accent">
+                              <Award size={12} />
+                              {b.label}
+                            </span>
+                          </td>
+                          <td style={{ fontWeight: 600 }}>{b.memberName}</td>
+                          <td className="mono tabular" style={{ fontSize: '0.82rem' }}>
+                            {b.awardedDate}
+                            {b.awardedAt ? ` · ${formatClockTime(b.awardedAt)}` : ''}
+                          </td>
+                          <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                            {b.note || 'Verified in front of coach'}
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => handleRevokeBadge(b.id)}
+                              className="btn btn-secondary btn-sm"
+                              aria-label={`Revoke ${b.label} from ${b.memberName}`}
+                              style={{ padding: '0 8px' }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {tab === 'chats' && isTrainer && (
             <TrainerChatPanel mode="trainer" currentUserId={user.id} />
           )}
@@ -872,7 +1110,10 @@ export default function StaffPortal() {
             ['floor', 'Floor', Users],
             ['classes', 'Classes', Calendar],
             ...(isTrainer
-              ? ([['chats', 'Chats', MessageSquare]] as const)
+              ? ([
+                  ['badges', 'Badges', Award],
+                  ['chats', 'Chats', MessageSquare],
+                ] as const)
               : ([['queries', 'Query', HelpCircle]] as const)),
           ] as const
         ).map(([key, label, Icon]) => (

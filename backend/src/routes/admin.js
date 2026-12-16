@@ -5,6 +5,7 @@ const { authenticate, requireAdmin } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 const { computeBmi } = require('../utils/workoutEngine');
 const { evaluateTrainerMetrics, parseShiftTiming, getIstMinutesFromIso } = require('../utils/trainerMetrics');
+const { computeMemberBadges, getTrainerAwardedBadges } = require('../utils/badges');
 
 const router = express.Router();
 
@@ -439,6 +440,9 @@ router.get('/members/:id/record', (req, res) => {
       user.role === 'trainer' || user.role === 'worker'
         ? evaluateTrainerMetrics(user, db.attendance, db.classes, today, db)
         : null,
+    awardedBadges: user.role === 'trainer' ? getTrainerAwardedBadges(user.id, db) : [],
+    awardedBadgesCount: user.role === 'trainer' ? getTrainerAwardedBadges(user.id, db).length : 0,
+    badges: user.role === 'member' ? computeMemberBadges(user, db) : [],
     payments: monthPayments.length > 0 ? monthPayments : allPayments,
     enrolledClasses,
     assignedClasses,
@@ -544,6 +548,7 @@ router.get('/staff', (req, res) => {
         trainerScore: metrics.score,
         memberRating: metrics.memberRating,
         timingAlerts: metrics.alerts,
+        awardedBadgesCount: u.role === 'trainer' ? getTrainerAwardedBadges(u.id, db).length : 0,
       };
     })
     .sort((a, b) => (b.trainerScore?.total || 0) - (a.trainerScore?.total || 0));
@@ -669,6 +674,9 @@ router.delete('/staff/:id', (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'Staff account not found' });
   const removed = db.users.splice(idx, 1)[0];
   db.attendance = db.attendance.filter((a) => a.userId !== removed.id);
+  if (removed.role === 'trainer') {
+    db.memberBadges = (db.memberBadges || []).filter((b) => b.trainerId !== removed.id);
+  }
   saveDb(db);
   return res.json({ deleted: removed.id });
 });
