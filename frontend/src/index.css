@@ -1015,3 +1015,31 @@ button {
   transform-origin: center;
   animation: spin-wheel 1.4s linear infinite;
 }
+
+/* Membership Plans — Static Left-to-Right Row */
+.plans-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 6px;
+}
+
+.plans-row-card {
+  flex: 0 0 min(78vw, 275px);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1024px) {
+  .plans-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    overflow-x: visible;
+  }
+
+  .plans-row-card {
+    flex: initial;
+  }
+}

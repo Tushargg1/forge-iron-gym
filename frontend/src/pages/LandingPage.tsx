@@ -732,16 +732,10 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
-              gap: 18,
-            }}
-          >
+          <div className="plans-row">
             {loading &&
               [1, 2, 3, 4].map((n) => (
-                <div key={n} className="obsidian-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div key={n} className="obsidian-card plans-row-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div className="skeleton" style={{ height: 22, width: '60%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
                   <div className="skeleton" style={{ height: 34, width: '45%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
                   <div className="skeleton" style={{ height: 70, width: '100%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
@@ -751,7 +745,7 @@ export default function LandingPage() {
               (data?.settings.plans || []).map((plan, i) => (
               <div
                 key={plan.name}
-                className="obsidian-card panel-interactive"
+                className="obsidian-card panel-interactive plans-row-card"
                 style={{
                   padding: 26,
                   display: 'flex',
