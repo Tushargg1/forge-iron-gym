@@ -137,16 +137,17 @@ function evaluateTrainerMetrics(
 
   const streaks = computeStreaks(userAttendance.map((a) => a.date), todayStr);
   const shift = parseShiftTiming(user.shiftTiming);
+  const lateGrace = Number(db?.settings?.lateThresholdMinutes ?? 15);
   const { minutesOfDay: nowIstMin, dayName: todayDayName } = getIstNowParts();
 
   const thirtyDaysAgo = addDays(todayStr, -29);
   const recent30 = userAttendance.filter((a) => a.date >= thirtyDaysAgo && a.date <= todayStr);
 
-  // 1. Punctuality (max 35) — 15 min grace past shift start
+  // 1. Punctuality (max 35) — uses Admin-configured late threshold
   let onTimeCount = 0;
   recent30.forEach((a) => {
     const entryMin = getIstMinutesFromIso(a.checkInTime);
-    if (entryMin !== null && entryMin <= shift.startMinutes + 15) {
+    if (entryMin !== null && entryMin <= shift.startMinutes + lateGrace) {
       onTimeCount += 1;
     }
   });
@@ -316,6 +317,7 @@ function enrichTrainerCards(db, todayStr = toDateStr(new Date())) {
 
 module.exports = {
   parseShiftTiming,
+  getIstMinutesFromIso,
   evaluateTrainerMetrics,
   enrichTrainerCards,
 };

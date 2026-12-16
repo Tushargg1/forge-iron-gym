@@ -689,6 +689,8 @@ function createSeedData() {
     announcement: `Winter Strength Classic is scheduled for ${addDays(today, 5)} at 09:00 AM. Reserve your platform slot in Classes & Events.`,
     checkInCode: 'FORGE-IRON-CHECKIN',
     inactiveRetentionDays: 50,
+    lateThresholdMinutes: 15,
+    earlyExitThresholdMinutes: 15,
     calendarOverrides: {
       [addDays(today, 9)]: {
         closed: true,
@@ -1035,6 +1037,12 @@ function loadDb() {
     }
     if (dbCache.settings && !dbCache.settings.calendarOverrides) {
       dbCache.settings.calendarOverrides = {};
+    }
+    if (dbCache.settings && dbCache.settings.lateThresholdMinutes === undefined) {
+      dbCache.settings.lateThresholdMinutes = 15;
+    }
+    if (dbCache.settings && dbCache.settings.earlyExitThresholdMinutes === undefined) {
+      dbCache.settings.earlyExitThresholdMinutes = 15;
     }
     if (dbCache.settings && !dbCache.settings.galleryImages) {
       dbCache.settings.galleryImages = [

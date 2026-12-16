@@ -4,7 +4,7 @@ const { loadDb, saveDb, id, purgeExpiredInactiveData } = require('../db');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 const { computeBmi } = require('../utils/workoutEngine');
-const { evaluateTrainerMetrics } = require('../utils/trainerMetrics');
+const { evaluateTrainerMetrics, parseShiftTiming, getIstMinutesFromIso } = require('../utils/trainerMetrics');
 
 const router = express.Router();
 
@@ -254,28 +254,113 @@ router.get('/members/:id/record', (req, res) => {
   const user = db.users.find((u) => u.id === req.params.id);
   if (!user) return res.status(404).json({ error: 'Member not found' });
 
+  const requestedMonth = String(req.query.month || today.slice(0, 7));
+  const month = /^\d{4}-\d{2}$/.test(requestedMonth) ? requestedMonth : today.slice(0, 7);
+  const lateThreshold = Number(db.settings?.lateThresholdMinutes ?? 15);
+  const earlyExitThreshold = Number(db.settings?.earlyExitThresholdMinutes ?? 15);
+  const isStaff = user.role === 'trainer' || user.role === 'worker';
+  const shift = isStaff ? parseShiftTiming(user.shiftTiming) : null;
+
   const attendanceList = db.attendance
     .filter((a) => a.userId === user.id)
     .sort((a, b) => b.date.localeCompare(a.date));
   const streaks = computeStreaks(attendanceList.map((a) => a.date), today);
   const feeInfo = getFeeStatus(user.feeDueDate, today);
 
-  const workoutLogs = (db.workoutLogs || [])
+  const enrichAttendance = (a) => {
+    const entryMin = getIstMinutesFromIso(a.checkInTime);
+    const exitMin = getIstMinutesFromIso(a.checkOutTime);
+    const lateByMinutes =
+      shift && entryMin !== null ? Math.max(0, entryMin - shift.startMinutes) : 0;
+    const earlyByMinutes =
+      shift && exitMin !== null ? Math.max(0, shift.endMinutes - exitMin) : 0;
+    const isLate = Boolean(shift && lateByMinutes > lateThreshold);
+    const isEarlyExit = Boolean(shift && a.checkOutTime && earlyByMinutes > earlyExitThreshold);
+    return {
+      ...a,
+      lateByMinutes,
+      earlyByMinutes,
+      isLate,
+      isEarlyExit,
+    };
+  };
+
+  const monthAttendance = attendanceList
+    .filter((a) => a.date.startsWith(month))
+    .map(enrichAttendance);
+
+  // Build full month calendar with Present / Late / Early Exit / Absent / Closed / Upcoming
+  const [yr, mo] = month.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const attMap = new Map(monthAttendance.map((a) => [a.date, a]));
+  const overrides = db.settings?.calendarOverrides || {};
+  const joinedAt = user.joinedAt || '2024-01-01';
+
+  const monthCalendar = [];
+  let presentDays = 0;
+  let absentDays = 0;
+  let lateDays = 0;
+  let earlyExitDays = 0;
+  let closedDays = 0;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${month}-${String(day).padStart(2, '0')}`;
+    const weekday = new Date(yr, mo - 1, day).getDay();
+    const ov = overrides[dateStr];
+    const att = attMap.get(dateStr);
+
+    let status = 'upcoming';
+    if (att) {
+      presentDays += 1;
+      if (att.isLate) lateDays += 1;
+      if (att.isEarlyExit) earlyExitDays += 1;
+      if (att.isLate && att.isEarlyExit) status = 'late_and_early';
+      else if (att.isLate) status = 'late';
+      else if (att.isEarlyExit) status = 'early_exit';
+      else status = 'present';
+    } else if (ov?.closed) {
+      status = 'closed';
+      closedDays += 1;
+    } else if (dateStr > today) {
+      status = 'upcoming';
+    } else if (dateStr < joinedAt) {
+      status = 'before_join';
+    } else {
+      status = 'absent';
+      absentDays += 1;
+    }
+
+    monthCalendar.push({
+      date: dateStr,
+      day,
+      weekday,
+      status,
+      checkInTime: att?.checkInTime || null,
+      checkOutTime: att?.checkOutTime || null,
+      durationMinutes: att?.durationMinutes || null,
+      lateByMinutes: att?.lateByMinutes || 0,
+      earlyByMinutes: att?.earlyByMinutes || 0,
+      workoutType: att?.workoutType || '',
+      reason: ov?.reason || '',
+    });
+  }
+
+  const allWorkoutLogs = (db.workoutLogs || [])
     .filter((l) => l.userId === user.id)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const monthWorkoutLogs = allWorkoutLogs.filter((l) => l.date.startsWith(month));
 
   const sevenDaysAgo = addDays(today, -6);
   const thirtyDaysAgo = addDays(today, -29);
-  const weeklyCalories = workoutLogs
+  const weeklyCalories = allWorkoutLogs
     .filter((l) => l.date >= sevenDaysAgo && l.date <= today)
     .reduce((s, l) => s + Number(l.calories || 0), 0);
-  const monthlyCalories = workoutLogs
-    .filter((l) => l.date >= thirtyDaysAgo && l.date <= today)
-    .reduce((s, l) => s + Number(l.calories || 0), 0);
+  const monthlyCalories = monthWorkoutLogs.reduce((s, l) => s + Number(l.calories || 0), 0);
 
-  const payments = db.payments
+  const allPayments = db.payments
     .filter((p) => p.userId === user.id)
     .sort((a, b) => b.paidDate.localeCompare(a.paidDate));
+  const monthPayments = allPayments.filter((p) => (p.paidDate || '').startsWith(month));
 
   const enrolledClasses = db.classes
     .filter((c) => c.enrolledUserIds.includes(user.id))
@@ -294,9 +379,10 @@ router.get('/members/:id/record', (req, res) => {
     (s, a) => s + Number(a.durationMinutes || 0),
     0
   );
-  const monthlyMinutesLogged = attendanceList
-    .filter((a) => a.date >= thirtyDaysAgo && a.date <= today)
-    .reduce((s, a) => s + Number(a.durationMinutes || 0), 0);
+  const monthMinutesLogged = monthAttendance.reduce(
+    (s, a) => s + Number(a.durationMinutes || 0),
+    0
+  );
 
   const firstName = user.name.split(' ')[0].toLowerCase();
   const assignedClasses =
@@ -317,28 +403,43 @@ router.get('/members/:id/record', (req, res) => {
       : [];
 
   return res.json({
+    month,
+    thresholds: {
+      lateThresholdMinutes: lateThreshold,
+      earlyExitThresholdMinutes: earlyExitThreshold,
+    },
+    monthSummary: {
+      presentDays,
+      absentDays,
+      lateDays,
+      earlyExitDays,
+      closedDays,
+      monthlyHours: Math.round((monthMinutesLogged / 60) * 10) / 10,
+      monthlyCalories,
+    },
+    monthCalendar,
     member: {
       ...sanitizeUser(user),
       bmi: computeBmi(weightKg, heightCm),
     },
     streaks,
     feeInfo,
-    recentAttendance: attendanceList.slice(0, 30),
-    workoutLogs: workoutLogs.slice(0, 30),
+    recentAttendance: monthAttendance,
+    workoutLogs: monthWorkoutLogs,
     calorieSummary: {
       weeklyCalories,
       monthlyCalories,
-      totalWorkoutsLogged: workoutLogs.length,
+      totalWorkoutsLogged: monthWorkoutLogs.length,
     },
     attendanceSummary: {
       totalMinutesLogged,
-      monthlyHours: Math.round((monthlyMinutesLogged / 60) * 10) / 10,
+      monthlyHours: Math.round((monthMinutesLogged / 60) * 10) / 10,
     },
     trainerMetrics:
       user.role === 'trainer' || user.role === 'worker'
         ? evaluateTrainerMetrics(user, db.attendance, db.classes, today, db)
         : null,
-    payments,
+    payments: monthPayments.length > 0 ? monthPayments : allPayments,
     enrolledClasses,
     assignedClasses,
   });
@@ -847,10 +948,29 @@ router.post('/reminders', (req, res) => {
 // SETTINGS
 router.patch('/settings', (req, res) => {
   const db = loadDb();
-  const allowed = ['gymName', 'subtitle', 'openHours', 'address', 'contactEmail', 'contactPhone', 'announcement', 'checkInCode', 'inactiveRetentionDays', 'plans'];
+  const allowed = [
+    'gymName',
+    'subtitle',
+    'openHours',
+    'address',
+    'contactEmail',
+    'contactPhone',
+    'announcement',
+    'checkInCode',
+    'inactiveRetentionDays',
+    'lateThresholdMinutes',
+    'earlyExitThresholdMinutes',
+    'plans',
+  ];
   for (const key of allowed) {
     if (req.body[key] !== undefined) {
-      db.settings[key] = key === 'inactiveRetentionDays' ? Math.max(1, Number(req.body[key])) : req.body[key];
+      if (key === 'inactiveRetentionDays') {
+        db.settings[key] = Math.max(1, Number(req.body[key]));
+      } else if (key === 'lateThresholdMinutes' || key === 'earlyExitThresholdMinutes') {
+        db.settings[key] = Math.min(180, Math.max(0, Number(req.body[key])));
+      } else {
+        db.settings[key] = req.body[key];
+      }
     }
   }
   const purgedUsers = purgeExpiredInactiveData(db);

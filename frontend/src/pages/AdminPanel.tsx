@@ -120,6 +120,7 @@ export default function AdminPanel() {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<any>(null);
+  const [loadingRecordMonth, setLoadingRecordMonth] = useState(false);
   const [sentWhatsAppKeys, setSentWhatsAppKeys] = useState<string[]>(() => {
     try {
       const todayKey = `forge_wa_sent_${new Date().toISOString().slice(0, 10)}`;
@@ -207,6 +208,25 @@ export default function AdminPanel() {
 
   function notify(type: 'ok' | 'err', text: string) {
     setToast({ type, text });
+  }
+
+  async function openUserRecord(userId: string, month?: string) {
+    setLoadingRecordMonth(true);
+    try {
+      const qs = month ? `?month=${encodeURIComponent(month)}` : '';
+      const rec = await apiFetch(`/admin/members/${userId}/record${qs}`);
+      setViewingRecord(rec);
+    } catch (err: any) {
+      notify('err', err.message);
+    } finally {
+      setLoadingRecordMonth(false);
+    }
+  }
+
+  function shiftMonthStr(monthStr: string, delta: number) {
+    const [y, m] = monthStr.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
   async function handleAddMember(e: React.FormEvent) {
@@ -2616,6 +2636,40 @@ export default function AdminPanel() {
                 }
               />
             </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <label className="field">
+                <span className="field-label">Late Entry Threshold (Minutes after shift start)</span>
+                <input
+                  className="input"
+                  type="number"
+                  min={0}
+                  max={180}
+                  value={settingsForm.lateThresholdMinutes ?? 15}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      lateThresholdMinutes: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Early Exit Threshold (Minutes before shift end)</span>
+                <input
+                  className="input"
+                  type="number"
+                  min={0}
+                  max={180}
+                  value={settingsForm.earlyExitThresholdMinutes ?? 15}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      earlyExitThresholdMinutes: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+            </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button type="submit" className="btn btn-primary">
                 Save Club Settings
@@ -2849,8 +2903,163 @@ export default function AdminPanel() {
               </div>
             )}
 
+            {/* Month Selector & Month-Wise Attendance Calendar */}
+            {viewingRecord.month && (
+              <div className="panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <strong style={{ fontSize: '1rem' }}>Month-Wise Attendance &amp; Punctuality Calendar</strong>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Thresholds: Late &gt;{viewingRecord.thresholds?.lateThresholdMinutes ?? 15}m · Early Exit &gt;{viewingRecord.thresholds?.earlyExitThresholdMinutes ?? 15}m
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <button
+                      type="button"
+                      disabled={loadingRecordMonth}
+                      onClick={() => openUserRecord(viewingRecord.member.id, shiftMonthStr(viewingRecord.month, -1))}
+                      className="btn btn-secondary btn-sm"
+                    >
+                      &larr; Prev
+                    </button>
+                    <input
+                      type="month"
+                      className="input"
+                      style={{ minHeight: 34, width: 155, padding: '4px 8px' }}
+                      value={viewingRecord.month}
+                      onChange={(e) => {
+                        if (e.target.value) openUserRecord(viewingRecord.member.id, e.target.value);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={loadingRecordMonth}
+                      onClick={() => openUserRecord(viewingRecord.member.id, shiftMonthStr(viewingRecord.month, 1))}
+                      className="btn btn-secondary btn-sm"
+                    >
+                      Next &rarr;
+                    </button>
+                  </div>
+                </div>
+
+                {viewingRecord.monthSummary && (
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <span className="badge badge-ok mono tabular">Present: {viewingRecord.monthSummary.presentDays}d</span>
+                    <span className="badge badge-danger mono tabular">Absent: {viewingRecord.monthSummary.absentDays}d</span>
+                    <span className="badge badge-warn mono tabular">
+                      Late (&gt;{viewingRecord.thresholds?.lateThresholdMinutes ?? 15}m): {viewingRecord.monthSummary.lateDays}d
+                    </span>
+                    <span className="badge badge-accent mono tabular">
+                      Early Exit (&gt;{viewingRecord.thresholds?.earlyExitThresholdMinutes ?? 15}m): {viewingRecord.monthSummary.earlyExitDays}d
+                    </span>
+                    {viewingRecord.monthSummary.closedDays > 0 && (
+                      <span className="badge badge-neutral mono tabular">Closed: {viewingRecord.monthSummary.closedDays}d</span>
+                    )}
+                  </div>
+                )}
+
+                {Array.isArray(viewingRecord.monthCalendar) && viewingRecord.monthCalendar.length > 0 && (
+                  <div>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                        gap: 6,
+                        marginBottom: 6,
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: 'var(--text-muted)',
+                        textAlign: 'center',
+                      }}
+                    >
+                      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                        <div key={d}>{d}</div>
+                      ))}
+                    </div>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                        gap: 6,
+                      }}
+                    >
+                      {Array.from({ length: viewingRecord.monthCalendar[0].weekday }).map((_, i) => (
+                        <div key={`pad-${i}`} />
+                      ))}
+                      {viewingRecord.monthCalendar.map((cell: any) => {
+                        const isAbsent = cell.status === 'absent';
+                        const isLate = cell.status === 'late' || cell.status === 'late_and_early';
+                        const isEarly = cell.status === 'early_exit' || cell.status === 'late_and_early';
+                        const isPresent = cell.status === 'present';
+                        const isClosed = cell.status === 'closed';
+                        const bg = isPresent
+                          ? 'var(--status-ok-soft)'
+                          : isLate || isEarly
+                          ? 'var(--status-warn-soft)'
+                          : isAbsent
+                          ? 'var(--status-danger-soft)'
+                          : isClosed
+                          ? 'var(--bg-surface-hover)'
+                          : 'var(--bg-surface)';
+                        const color = isPresent
+                          ? 'var(--status-ok)'
+                          : isLate || isEarly
+                          ? 'var(--status-warn)'
+                          : isAbsent
+                          ? 'var(--status-danger)'
+                          : 'var(--text-muted)';
+                        const tip = isAbsent
+                          ? `${cell.date}: Absent`
+                          : isClosed
+                          ? `${cell.date}: Gym Closed (${cell.reason || 'Holiday'})`
+                          : cell.checkInTime
+                          ? `${cell.date}: In ${formatClockTime(cell.checkInTime)}${cell.checkOutTime ? ` · Out ${formatClockTime(cell.checkOutTime)}` : ''}${cell.lateByMinutes > 0 ? ` · Late +${cell.lateByMinutes}m` : ''}${cell.earlyByMinutes > 0 ? ` · Early -${cell.earlyByMinutes}m` : ''}`
+                          : `${cell.date}: ${cell.status}`;
+
+                        return (
+                          <div
+                            key={cell.date}
+                            title={tip}
+                            style={{
+                              padding: '6px 4px',
+                              borderRadius: 'var(--radius-sm)',
+                              backgroundColor: bg,
+                              color,
+                              border: '1px solid var(--border-subtle)',
+                              textAlign: 'center',
+                              fontSize: '0.74rem',
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            <div className="mono tabular" style={{ fontWeight: 700 }}>{cell.day}</div>
+                            <div style={{ fontSize: '0.62rem', marginTop: 2 }}>
+                              {isPresent
+                                ? 'OK'
+                                : cell.status === 'late_and_early'
+                                ? `+${cell.lateByMinutes}/-${cell.earlyByMinutes}m`
+                                : isLate
+                                ? `+${cell.lateByMinutes}m`
+                                : isEarly
+                                ? `-${cell.earlyByMinutes}m`
+                                : isAbsent
+                                ? 'ABS'
+                                : isClosed
+                                ? 'OFF'
+                                : '·'}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>Entry &amp; Exit Attendance Log</h3>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: 8 }}>
+                Entry &amp; Exit Attendance Log ({viewingRecord.month || 'All'})
+              </h3>
               <div className="panel table-wrap">
                 <table className="data-table">
                   <thead>
@@ -2865,14 +3074,32 @@ export default function AdminPanel() {
                   </thead>
                   <tbody>
                     {(viewingRecord.recentAttendance || []).length === 0 ? (
-                      <tr><td colSpan={6} style={{ color: 'var(--text-secondary)' }}>No attendance entries yet.</td></tr>
+                      <tr><td colSpan={6} style={{ color: 'var(--text-secondary)' }}>No attendance entries for {viewingRecord.month || 'this period'}.</td></tr>
                     ) : (
-                      viewingRecord.recentAttendance.slice(0, 12).map((a: any) => (
+                      viewingRecord.recentAttendance.map((a: any) => (
                         <tr key={a.id}>
                           <td className="mono tabular">{a.date}</td>
-                          <td className="mono tabular">{formatClockTime(a.checkInTime)}</td>
                           <td className="mono tabular">
-                            {a.checkOutTime ? formatClockTime(a.checkOutTime) : <span className="badge badge-warn">On Floor</span>}
+                            {formatClockTime(a.checkInTime)}
+                            {a.isLate && (
+                              <span className="badge badge-warn" style={{ marginLeft: 6, fontSize: '0.68rem' }}>
+                                Late +{a.lateByMinutes}m
+                              </span>
+                            )}
+                          </td>
+                          <td className="mono tabular">
+                            {a.checkOutTime ? (
+                              <>
+                                {formatClockTime(a.checkOutTime)}
+                                {a.isEarlyExit && (
+                                  <span className="badge badge-accent" style={{ marginLeft: 6, fontSize: '0.68rem' }}>
+                                    Early -{a.earlyByMinutes}m
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="badge badge-warn">On Floor</span>
+                            )}
                           </td>
                           <td className="mono tabular">{formatDuration(a.durationMinutes)}</td>
                           <td>{a.workoutType}</td>
