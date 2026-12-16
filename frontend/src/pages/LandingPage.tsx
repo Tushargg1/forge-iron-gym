@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Check,
   Users,
+  Search,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -63,6 +64,7 @@ export default function LandingPage() {
   const [data, setData] = useState<PublicOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
+  const [classSearch, setClassSearch] = useState('');
   const [error, setError] = useState('');
   const user = getStoredUser();
 
@@ -74,7 +76,15 @@ export default function LandingPage() {
   }, []);
 
   const filteredClasses =
-    data?.classes.filter((c) => (filter === 'All' ? true : c.category === filter)) || [];
+    data?.classes.filter((c) => {
+      if (filter !== 'All' && c.category !== filter) return false;
+      if (classSearch.trim()) {
+        const q = classSearch.trim().toLowerCase();
+        const hay = `${c.title} ${c.description} ${c.trainer} ${c.dayOfWeek} ${c.location}`.toLowerCase();
+        return hay.includes(q);
+      }
+      return true;
+    }) || [];
 
   return (
     <div>
@@ -536,17 +546,30 @@ export default function LandingPage() {
                 Reserve your spot inside the Member Portal. Capacity updates in real time.
               </p>
             </div>
-            <div className="pill-group">
-              {(['All', 'Class', 'Event', 'Workshop'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setFilter(tab)}
-                  className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-ghost'}`}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <div style={{ position: 'relative', minWidth: 220, flex: '1 1 220px' }}>
+                <Search size={15} style={{ position: 'absolute', left: 11, top: 13, color: 'var(--text-muted)' }} />
+                <input
+                  className="input"
+                  style={{ paddingLeft: 34 }}
+                  value={classSearch}
+                  onChange={(e) => setClassSearch(e.target.value)}
+                  placeholder="Search class, coach, or day..."
+                  aria-label="Search classes and events"
+                />
+              </div>
+              <div className="pill-group">
+                {(['All', 'Class', 'Event', 'Workshop'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setFilter(tab)}
+                    className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-ghost'}`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

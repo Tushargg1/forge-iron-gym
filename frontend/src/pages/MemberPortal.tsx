@@ -26,6 +26,7 @@ import {
   Utensils,
   UserCheck,
   Award,
+  Search,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -136,6 +137,7 @@ export default function MemberPortal() {
   const [receiptBill, setReceiptBill] = useState<any>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [classFilter, setClassFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
+  const [classSearch, setClassSearch] = useState('');
   const navigate = useNavigate();
 
   async function loadAll() {
@@ -426,9 +428,15 @@ export default function MemberPortal() {
   const last30 = buildLast30Days();
   const dateSet = new Set<string>(attendanceDates || []);
 
-  const filteredClasses = classes.filter((c) =>
-    classFilter === 'All' ? true : c.category === classFilter
-  );
+  const filteredClasses = classes.filter((c) => {
+    if (classFilter !== 'All' && c.category !== classFilter) return false;
+    if (classSearch.trim()) {
+      const q = classSearch.trim().toLowerCase();
+      const hay = `${c.title} ${c.description || ''} ${c.trainer} ${c.dayOfWeek} ${c.location}`.toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  });
 
   return (
     <div>
@@ -1364,17 +1372,30 @@ export default function MemberPortal() {
         {/* CLASSES & EVENTS TAB */}
         {tab === 'classes' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {(['All', 'Class', 'Event', 'Workshop'] as const).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setClassFilter(cat)}
-                  className={`btn btn-sm ${classFilter === cat ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(['All', 'Class', 'Event', 'Workshop'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setClassFilter(cat)}
+                    className={`btn btn-sm ${classFilter === cat ? 'btn-primary' : 'btn-secondary'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320 }}>
+                <Search size={15} style={{ position: 'absolute', left: 11, top: 13, color: 'var(--text-muted)' }} />
+                <input
+                  className="input"
+                  style={{ paddingLeft: 34 }}
+                  value={classSearch}
+                  onChange={(e) => setClassSearch(e.target.value)}
+                  placeholder="Search class, coach, or day..."
+                  aria-label="Search classes and events"
+                />
+              </div>
             </div>
 
             <div
