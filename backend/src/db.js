@@ -719,6 +719,24 @@ function createSeedData() {
         caption: 'Concept2 rowers, heavy sleds, kettlebells, and coach-led metabolic lanes.',
         url: '/images/training-zone.jpg',
       },
+      {
+        id: 'img_3',
+        title: 'Combat & Boxing Studio',
+        caption: 'Heavy leather bags, footwork turf lanes, and rotational core conditioning.',
+        url: '/images/combat-studio.jpg',
+      },
+      {
+        id: 'img_4',
+        title: 'Free Weights & Dumbbell Wall',
+        caption: 'Full knurled urethane dumbbell run from 2.5 kg to 60 kg with competition benches.',
+        url: '/images/dumbbell-zone.jpg',
+      },
+      {
+        id: 'img_5',
+        title: 'Mobility & Recovery Loft',
+        caption: 'Sunlit stretching loft with stall bars, mobility bands, and breathwork zones.',
+        url: '/images/recovery-lounge.jpg',
+      },
     ],
     trainers: [
       {
@@ -1044,21 +1062,8 @@ function loadDb() {
     if (dbCache.settings && dbCache.settings.earlyExitThresholdMinutes === undefined) {
       dbCache.settings.earlyExitThresholdMinutes = 15;
     }
-    if (dbCache.settings && !dbCache.settings.galleryImages) {
-      dbCache.settings.galleryImages = [
-        {
-          id: 'img_1',
-          title: 'Main Lifting Platform',
-          caption: 'Calibrated competition plates, Olympic squat racks, and deadlift bays.',
-          url: '/images/gym-floor.jpg',
-        },
-        {
-          id: 'img_2',
-          title: 'Turf & Conditioning Zone',
-          caption: 'Concept2 rowers, heavy sleds, kettlebells, and coach-led metabolic lanes.',
-          url: '/images/training-zone.jpg',
-        },
-      ];
+    if (dbCache.settings && (!dbCache.settings.galleryImages || dbCache.settings.galleryImages.length <= 2)) {
+      dbCache.settings.galleryImages = createSeedData().settings.galleryImages;
     }
     if (dbCache.settings && !dbCache.settings.trainers) {
       dbCache.settings.trainers = createSeedData().settings.trainers;

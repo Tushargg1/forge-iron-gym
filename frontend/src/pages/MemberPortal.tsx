@@ -33,6 +33,7 @@ import WorkoutPlanner from '../components/WorkoutPlanner';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
 import TrainerShowcase from '../components/TrainerShowcase';
+import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import PtBookingPanel from '../components/PtBookingPanel';
@@ -1098,15 +1099,10 @@ export default function MemberPortal() {
               </div>
             </div>
 
-            {/* Club Training Zones Visual Strip */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: 18,
-              }}
-            >
-              {(
+            {/* Club Training Zones Scrolling Carousel */}
+            <GymGalleryCarousel
+              compact
+              images={
                 dashboard.settings?.galleryImages || [
                   {
                     id: 'def_1',
@@ -1120,25 +1116,27 @@ export default function MemberPortal() {
                     caption: 'Sleds, Concept2 rowers, kettlebells, and metabolic HIIT lanes.',
                     url: '/images/training-zone.jpg',
                   },
+                  {
+                    id: 'def_3',
+                    title: 'Combat & Boxing Studio',
+                    caption: 'Heavy leather bags, footwork turf lanes, and rotational core conditioning.',
+                    url: '/images/combat-studio.jpg',
+                  },
+                  {
+                    id: 'def_4',
+                    title: 'Free Weights & Dumbbell Wall',
+                    caption: 'Full knurled urethane dumbbell run from 2.5 kg to 60 kg with competition benches.',
+                    url: '/images/dumbbell-zone.jpg',
+                  },
+                  {
+                    id: 'def_5',
+                    title: 'Mobility & Recovery Loft',
+                    caption: 'Sunlit stretching loft with stall bars, mobility bands, and breathwork zones.',
+                    url: '/images/recovery-lounge.jpg',
+                  },
                 ]
-              ).map((img: any) => (
-                <div key={img.id} className="panel panel-interactive" style={{ overflow: 'hidden' }}>
-                  <img
-                    src={img.url}
-                    alt={img.title}
-                    style={{ width: '100%', height: 180, objectFit: 'cover', display: 'block' }}
-                  />
-                  <div style={{ padding: 18 }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>{img.title}</h3>
-                    {img.caption && (
-                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                        {img.caption}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+              }
+            />
 
             {/* Leaderboard & Upcoming Classes on Member Home */}
             <div
