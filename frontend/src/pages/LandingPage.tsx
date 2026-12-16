@@ -566,7 +566,7 @@ export default function LandingPage() {
                 </div>
               ))}
             {!loading &&
-              filteredClasses.map((cls) => (
+              filteredClasses.slice(0, 5).map((cls) => (
               <div
                 key={cls.id}
                 className="panel panel-interactive"
@@ -643,6 +643,15 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+
+          {!loading && (data?.classes.length ?? 0) > 0 && (
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+              <Link to="/classes" className="btn btn-primary">
+                Load More · View All {data?.classes.length} Classes &amp; Events (Day / Week / Month)
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -804,6 +813,15 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+
+          {!loading && (data?.classes.length ?? 0) > 0 && (
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+              <Link to="/classes" className="btn btn-primary">
+                Load More · View All {data?.classes.length} Classes &amp; Events (Day / Week / Month)
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
