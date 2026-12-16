@@ -14,6 +14,7 @@ import {
   MapPin,
   Menu,
   MessageSquareQuote,
+  QrCode,
   Trophy,
   UserPlus,
   X,
@@ -50,6 +51,7 @@ export default function PublicHeader({
     { to: '/reviews', label: 'Member Reviews', Icon: MessageSquareQuote },
     { to: '/classes', label: 'Classes & Events', Icon: Calendar },
     { to: '/#leaderboard', label: 'Leaderboard', Icon: Trophy },
+    { to: '/checkin', label: 'QR Check-In', Icon: QrCode },
     { to: '/legal', label: 'Legal & Safety', Icon: FileText },
   ];
 
@@ -230,68 +232,93 @@ export default function PublicHeader({
           </nav>
         </div>
 
-        {/* Theme Toggle + Login & Sign Up inside Side Navbar */}
+        {/* Theme Switcher + Account Actions Footer */}
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 10,
-            paddingTop: 14,
-            borderTop: '1px solid var(--border-subtle)',
+            gap: 12,
+            padding: 14,
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Theme
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span
+              className="mono"
+              style={{
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.09em',
+                textTransform: 'uppercase',
+                color: 'var(--text-muted)',
+              }}
+            >
+              Appearance
             </span>
-            <ThemeToggle />
+            <ThemeToggle variant="segmented" />
           </div>
 
-          {user ? (
-            <>
-              <Link
-                to={portalPath}
-                onClick={() => setDrawerOpen(false)}
-                className="btn btn-primary btn-sm"
-                style={{ width: '100%' }}
-              >
-                Open Dashboard
-                <ArrowRight size={14} />
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  clearAuth();
-                  setDrawerOpen(false);
-                  navigate('/login');
-                }}
-                className="btn btn-secondary btn-sm"
-                style={{ width: '100%' }}
-              >
-                <LogOut size={14} />
-                Sign Out
-              </button>
-            </>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <Link
-                to="/login"
-                onClick={() => setDrawerOpen(false)}
-                className="btn btn-secondary btn-sm"
-              >
-                <LogIn size={14} />
-                Login
-              </Link>
-              <Link
-                to="/login?mode=register"
-                onClick={() => setDrawerOpen(false)}
-                className="btn btn-primary btn-sm"
-              >
-                <UserPlus size={14} />
-                Sign Up
-              </Link>
-            </div>
-          )}
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {user ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 2 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {user.name}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
+                      {user.role} Account
+                    </div>
+                  </div>
+                </div>
+                <Link
+                  to={portalPath}
+                  onClick={() => setDrawerOpen(false)}
+                  className="btn btn-primary btn-sm"
+                  style={{ width: '100%' }}
+                >
+                  Open Dashboard
+                  <ArrowRight size={14} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearAuth();
+                    setDrawerOpen(false);
+                    navigate('/login');
+                  }}
+                  className="btn btn-secondary btn-sm"
+                  style={{ width: '100%' }}
+                >
+                  <LogOut size={14} />
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login?mode=register"
+                  onClick={() => setDrawerOpen(false)}
+                  className="btn btn-primary btn-sm"
+                  style={{ width: '100%' }}
+                >
+                  <UserPlus size={14} />
+                  Join Club
+                </Link>
+                <Link
+                  to="/login"
+                  onClick={() => setDrawerOpen(false)}
+                  className="btn btn-secondary btn-sm"
+                  style={{ width: '100%' }}
+                >
+                  <LogIn size={14} />
+                  Member &amp; Staff Login
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </aside>
     </>
