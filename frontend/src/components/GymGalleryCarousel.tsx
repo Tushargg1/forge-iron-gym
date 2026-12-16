@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export interface GalleryImageItem {
   id: string;
@@ -20,8 +20,24 @@ export default function GymGalleryCarousel({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [paused, setPaused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const items = images && images.length > 0 ? images : [];
+
+  useEffect(() => {
+    if (expandedIndex === null) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setExpandedIndex(null);
+      if (e.key === 'ArrowLeft') {
+        setExpandedIndex((prev) => (prev === null ? null : (prev - 1 + items.length) % items.length));
+      }
+      if (e.key === 'ArrowRight') {
+        setExpandedIndex((prev) => (prev === null ? null : (prev + 1) % items.length));
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [expandedIndex, items.length]);
 
   useEffect(() => {
     if (items.length <= 1 || paused) return;
@@ -151,16 +167,27 @@ export default function GymGalleryCarousel({
             WebkitOverflowScrolling: 'touch',
           }}
         >
-          {items.map((img) => (
+          {items.map((img, i) => (
             <div
               key={img.id}
               className="panel panel-interactive gallery-scroll-card"
+              onClick={() => setExpandedIndex(i)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setExpandedIndex(i);
+                }
+              }}
+              aria-label={`Expand ${img.title}`}
               style={{
                 flex: compact ? '0 0 min(82vw, 340px)' : '0 0 min(85vw, 390px)',
                 scrollSnapAlign: 'start',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
+                cursor: 'zoom-in',
               }}
             >
               <img
@@ -209,6 +236,114 @@ export default function GymGalleryCarousel({
               }}
             />
           ))}
+        </div>
+      )}
+
+      {expandedIndex !== null && items[expandedIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={items[expandedIndex].title}
+          onClick={() => setExpandedIndex(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 95,
+            backgroundColor: 'rgba(10, 12, 16, 0.88)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            className="panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 900, width: '100%', overflow: 'hidden', position: 'relative' }}
+          >
+            <div style={{ position: 'relative' }}>
+              <img
+                src={items[expandedIndex].url}
+                alt={items[expandedIndex].title}
+                style={{
+                  width: '100%',
+                  maxHeight: '72vh',
+                  objectFit: 'contain',
+                  backgroundColor: '#0b0d11',
+                  display: 'block',
+                }}
+              />
+              {items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous expanded photo"
+                    onClick={() => setExpandedIndex((expandedIndex - 1 + items.length) % items.length)}
+                    style={{
+                      position: 'absolute',
+                      left: 12,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: 40,
+                      height: 40,
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(15, 17, 21, 0.72)',
+                      color: '#ffffff',
+                      border: '1px solid rgba(255, 255, 255, 0.28)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      padding: 0,
+                    }}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next expanded photo"
+                    onClick={() => setExpandedIndex((expandedIndex + 1) % items.length)}
+                    style={{
+                      position: 'absolute',
+                      right: 12,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: 40,
+                      height: 40,
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(15, 17, 21, 0.72)',
+                      color: '#ffffff',
+                      border: '1px solid rgba(255, 255, 255, 0.28)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      padding: 0,
+                    }}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{items[expandedIndex].title}</h3>
+                {items[expandedIndex].caption && (
+                  <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    {items[expandedIndex].caption}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-label="Close expanded photo"
+                onClick={() => setExpandedIndex(null)}
+                style={{ padding: '0 10px', flexShrink: 0 }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
