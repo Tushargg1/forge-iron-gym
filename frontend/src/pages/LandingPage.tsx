@@ -7,12 +7,12 @@ import {
   Check,
   Users,
   Search,
-  Star,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
 import PublicHeader from '../components/PublicHeader';
 import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
+import ReviewsCarousel from '../components/ReviewsCarousel';
 
 interface PublicOverview {
   settings: {
@@ -502,36 +502,7 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: 16,
-              }}
-            >
-              {(data?.reviews || []).slice(0, 3).map((rev) => (
-                <article
-                  key={rev.id}
-                  className="panel"
-                  style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ display: 'flex', gap: 3, color: '#f59e0b' }}>
-                      {Array.from({ length: rev.rating || 5 }).map((_, i) => (
-                        <Star key={i} size={14} fill="#f59e0b" />
-                      ))}
-                    </div>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.55 }}>
-                      &ldquo;{rev.quote}&rdquo;
-                    </p>
-                  </div>
-                  <div style={{ paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{rev.author}</div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{rev.badge}</div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ReviewsCarousel reviews={data?.reviews || []} />
           </div>
         </section>
       )}

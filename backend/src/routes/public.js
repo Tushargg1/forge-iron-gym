@@ -102,6 +102,24 @@ router.get('/overview', (req, res) => {
         'Thursday evening boxing conditioning and turf sleds with Coach Arjun are easily the best workout hour in Bengaluru.',
       verified: true,
     },
+    {
+      id: 'rev_7',
+      author: 'Kabir Malhotra',
+      badge: 'Annual Elite · 22d Streak',
+      rating: 5,
+      quote:
+        'Having my custom 5-day split, calorie burn, and trainer feedback in one portal means zero guesswork when I walk onto the floor.',
+      verified: true,
+    },
+    {
+      id: 'rev_8',
+      author: 'Devika Menon',
+      badge: 'Quarterly Performance · 16d Streak',
+      rating: 5,
+      quote:
+        'Morning mobility & breathwork sessions with Coach Neha fixed my shoulder stiffness and improved my overhead press.',
+      verified: true,
+    },
   ];
 
   return res.json({
