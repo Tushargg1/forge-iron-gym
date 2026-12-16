@@ -7,6 +7,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Phone,
   Users,
   Search,
   Star,
@@ -26,6 +30,12 @@ interface PublicOverview {
     address: string;
     contactEmail: string;
     contactPhone: string;
+    whatsappNumber?: string;
+    googleMapsUrl?: string;
+    instagramUrl?: string;
+    youtubeUrl?: string;
+    facebookUrl?: string;
+    xUrl?: string;
     announcement: string;
     plans: Array<{
       name: string;
@@ -1059,6 +1069,95 @@ export default function LandingPage() {
                 <Link to="/login" style={{ fontSize: '0.9rem' }}>Member Portal</Link>
                 <Link to="/login" style={{ fontSize: '0.9rem' }}>Trainer &amp; Staff Desk</Link>
                 <Link to="/login" style={{ fontSize: '0.9rem' }}>Admin Center</Link>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                  Contact &amp; Location
+                </span>
+                {(data?.settings.contactPhone || '+91 80 4120 8800') && (
+                  <a
+                    href={`tel:${(data?.settings.contactPhone || '+91 80 4120 8800').replace(/\s+/g, '')}`}
+                    style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  >
+                    <Phone size={14} color="var(--accent)" />
+                    <span>{data?.settings.contactPhone || '+91 80 4120 8800'}</span>
+                  </a>
+                )}
+                {(data?.settings.contactEmail || 'desk@forgeiron.gym') && (
+                  <a
+                    href={`mailto:${data?.settings.contactEmail || 'desk@forgeiron.gym'}`}
+                    style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6, wordBreak: 'break-all' }}
+                  >
+                    <Mail size={14} color="var(--accent)" />
+                    <span>{data?.settings.contactEmail || 'desk@forgeiron.gym'}</span>
+                  </a>
+                )}
+                <a
+                  href={
+                    data?.settings.googleMapsUrl ||
+                    `https://maps.google.com/?q=${encodeURIComponent(
+                      data?.settings.address || '100 Feet Road, Indiranagar, Bengaluru 560038'
+                    )}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent)', fontWeight: 600 }}
+                >
+                  <MapPin size={14} />
+                  <span>Google Maps Location</span>
+                  <ExternalLink size={12} />
+                </a>
+                {(data?.settings.instagramUrl ||
+                  data?.settings.youtubeUrl ||
+                  data?.settings.facebookUrl ||
+                  data?.settings.xUrl) && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                    {data?.settings.instagramUrl && (
+                      <a
+                        href={data.settings.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="badge badge-neutral"
+                        style={{ fontSize: '0.74rem' }}
+                      >
+                        Instagram
+                      </a>
+                    )}
+                    {data?.settings.youtubeUrl && (
+                      <a
+                        href={data.settings.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="badge badge-neutral"
+                        style={{ fontSize: '0.74rem' }}
+                      >
+                        YouTube
+                      </a>
+                    )}
+                    {data?.settings.facebookUrl && (
+                      <a
+                        href={data.settings.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="badge badge-neutral"
+                        style={{ fontSize: '0.74rem' }}
+                      >
+                        Facebook
+                      </a>
+                    )}
+                    {data?.settings.xUrl && (
+                      <a
+                        href={data.settings.xUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="badge badge-neutral"
+                        style={{ fontSize: '0.74rem' }}
+                      >
+                        X / Twitter
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

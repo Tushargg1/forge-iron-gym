@@ -2676,6 +2676,84 @@ export default function AdminPanel() {
                 onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
               />
             </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <label className="field">
+                <span className="field-label">Contact Phone Number</span>
+                <input
+                  className="input"
+                  value={settingsForm.contactPhone || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, contactPhone: e.target.value })}
+                  placeholder="+91 80 4120 8800"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Contact Email</span>
+                <input
+                  className="input"
+                  type="email"
+                  value={settingsForm.contactEmail || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, contactEmail: e.target.value })}
+                  placeholder="desk@forgeiron.gym"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">WhatsApp Desk Number</span>
+                <input
+                  className="input"
+                  value={settingsForm.whatsappNumber || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, whatsappNumber: e.target.value })}
+                  placeholder="+91 98204 11200"
+                />
+              </label>
+            </div>
+            <label className="field">
+              <span className="field-label">Google Maps Location Link</span>
+              <input
+                className="input"
+                type="url"
+                value={settingsForm.googleMapsUrl || ''}
+                onChange={(e) => setSettingsForm({ ...settingsForm, googleMapsUrl: e.target.value })}
+                placeholder="https://maps.google.com/?q=..."
+              />
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <label className="field">
+                <span className="field-label">Instagram URL / Handle</span>
+                <input
+                  className="input"
+                  value={settingsForm.instagramUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, instagramUrl: e.target.value })}
+                  placeholder="https://instagram.com/forgeandirongym"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">YouTube URL</span>
+                <input
+                  className="input"
+                  value={settingsForm.youtubeUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, youtubeUrl: e.target.value })}
+                  placeholder="https://youtube.com/@forgeandirongym"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">Facebook URL</span>
+                <input
+                  className="input"
+                  value={settingsForm.facebookUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, facebookUrl: e.target.value })}
+                  placeholder="https://facebook.com/..."
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">X (Twitter) URL</span>
+                <input
+                  className="input"
+                  value={settingsForm.xUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, xUrl: e.target.value })}
+                  placeholder="https://x.com/..."
+                />
+              </label>
+            </div>
             <label className="field">
               <span className="field-label">Live Public Announcement Banner</span>
               <textarea
