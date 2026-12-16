@@ -13,7 +13,7 @@ function getHomePathForRole(role?: string) {
 export default function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
-  const initialPlan = searchParams.get('plan') || 'Quarterly Performance';
+  const initialPlan = searchParams.get('plan') || '';
   const redirectPath = searchParams.get('redirect');
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [name, setName] = useState('');
@@ -21,7 +21,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [membershipPlan, setMembershipPlan] = useState(initialPlan);
-  const [goal, setGoal] = useState('Strength & Hypertrophy');
+  const [goal, setGoal] = useState('');
   const [emergencyContactName, setEmergencyContactName] = useState('');
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [medicalNotes, setMedicalNotes] = useState('');
@@ -33,10 +33,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     setMode(searchParams.get('mode') === 'register' ? 'register' : 'login');
-    const urlPlan = searchParams.get('plan');
-    if (urlPlan) {
-      setMembershipPlan(urlPlan);
-    }
+    setMembershipPlan(searchParams.get('plan') || '');
     setError('');
   }, [searchParams]);
 
@@ -295,9 +292,13 @@ export default function LoginPage() {
                     <span className="field-label">Membership Plan</span>
                     <select
                       className="select"
+                      required
                       value={membershipPlan}
                       onChange={(e) => setMembershipPlan(e.target.value)}
                     >
+                      <option value="" disabled>
+                        Select membership plan...
+                      </option>
                       <option value="Monthly Iron">Monthly Iron (₹1,999 / 30d)</option>
                       <option value="Quarterly Performance">Quarterly Performance (₹4,999 / 90d)</option>
                       <option value="Annual Elite">Annual Elite (₹14,999 / 365d)</option>
@@ -309,9 +310,10 @@ export default function LoginPage() {
                     <span className="field-label">Training Goal</span>
                     <input
                       className="input"
+                      required
                       value={goal}
                       onChange={(e) => setGoal(e.target.value)}
-                      placeholder="Strength & Hypertrophy"
+                      placeholder="e.g. Strength & Hypertrophy"
                     />
                   </label>
                 </div>
