@@ -808,21 +808,6 @@ button {
     width: 100%;
   }
 
-  .topbar-inner {
-    gap: 8px;
-    min-height: 58px;
-  }
-
-  .brand-mark {
-    font-size: 0.98rem;
-    gap: 8px;
-  }
-
-  .brand-icon {
-    width: 30px;
-    height: 30px;
-  }
-
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -1122,4 +1107,31 @@ button {
 .reviews-marquee-viewport:hover .reviews-marquee-track,
 .reviews-marquee-viewport:active .reviews-marquee-track {
   animation-play-state: paused;
+}
+
+/* Responsive Footer & Landing Section Padding */
+.footer-split-pane {
+  padding: 56px 36px;
+}
+
+.footer-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 22px;
+}
+
+@media (min-width: 760px) {
+  .footer-links-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-split-pane {
+    padding: 36px 18px;
+  }
+
+  .footer-links-grid {
+    gap: 22px 14px;
+  }
 }

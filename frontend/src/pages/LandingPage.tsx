@@ -1040,8 +1040,8 @@ export default function LandingPage() {
         >
           {/* Left Dark Photo CTA */}
           <div
+            className="footer-split-pane"
             style={{
-              padding: '56px 36px',
               backgroundImage:
                 'linear-gradient(120deg, rgba(17,17,20,0.88), rgba(17,17,20,0.78)), url(/images/training-zone.jpg)',
               backgroundSize: 'cover',
@@ -1078,68 +1078,62 @@ export default function LandingPage() {
 
           {/* Right Paper Info & Links */}
           <div
+            className="footer-split-pane"
             style={{
-              padding: '56px 36px',
               backgroundColor: 'var(--bg-surface)',
               borderTop: '1px solid var(--border-subtle)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              gap: 28,
+              gap: 24,
             }}
           >
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                gap: 24,
-              }}
-            >
+            <div className="footer-links-grid">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
                   Club &amp; Training
                 </span>
-                <a href="#trainers" style={{ fontSize: '0.9rem' }}>Coaches &amp; Scores</a>
-                <a href="#schedule" style={{ fontSize: '0.9rem' }}>Classes &amp; Timings</a>
-                <a href="#leaderboard" style={{ fontSize: '0.9rem' }}>Streak Leaderboard</a>
-                <a href="#memberships" style={{ fontSize: '0.9rem' }}>Membership Plans</a>
+                <a href="#trainers" style={{ fontSize: '0.88rem' }}>Coaches &amp; Scores</a>
+                <a href="#schedule" style={{ fontSize: '0.88rem' }}>Classes &amp; Timings</a>
+                <a href="#leaderboard" style={{ fontSize: '0.88rem' }}>Streak Leaderboard</a>
+                <a href="#memberships" style={{ fontSize: '0.88rem' }}>Membership Plans</a>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
                   Legal &amp; Safety
                 </span>
-                <Link to="/legal#terms" style={{ fontSize: '0.9rem' }}>Terms &amp; Conditions</Link>
-                <Link to="/legal#privacy" style={{ fontSize: '0.9rem' }}>DPDP Privacy Policy</Link>
-                <Link to="/legal#waiver" style={{ fontSize: '0.9rem' }}>Liability Waiver</Link>
-                <Link to="/legal#refunds" style={{ fontSize: '0.9rem' }}>Refund Policy</Link>
+                <Link to="/legal#terms" style={{ fontSize: '0.88rem' }}>Terms &amp; Conditions</Link>
+                <Link to="/legal#privacy" style={{ fontSize: '0.88rem' }}>DPDP Privacy Policy</Link>
+                <Link to="/legal#waiver" style={{ fontSize: '0.88rem' }}>Liability Waiver</Link>
+                <Link to="/legal#refunds" style={{ fontSize: '0.88rem' }}>Refund Policy</Link>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
                   Portals
                 </span>
-                <Link to="/login" style={{ fontSize: '0.9rem' }}>Member Portal</Link>
-                <Link to="/login" style={{ fontSize: '0.9rem' }}>Trainer &amp; Staff Desk</Link>
-                <Link to="/login" style={{ fontSize: '0.9rem' }}>Admin Center</Link>
+                <Link to="/login" style={{ fontSize: '0.88rem' }}>Member Portal</Link>
+                <Link to="/login" style={{ fontSize: '0.88rem' }}>Trainer &amp; Staff Desk</Link>
+                <Link to="/login" style={{ fontSize: '0.88rem' }}>Admin Center</Link>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0 }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
                   Contact &amp; Location
                 </span>
                 {(data?.settings.contactPhone || '+91 80 4120 8800') && (
                   <a
                     href={`tel:${(data?.settings.contactPhone || '+91 80 4120 8800').replace(/\s+/g, '')}`}
-                    style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ fontSize: '0.86rem', display: 'inline-flex', alignItems: 'center', gap: 6, width: 'fit-content', whiteSpace: 'nowrap' }}
                   >
-                    <Phone size={14} color="var(--accent)" />
+                    <Phone size={13} color="var(--accent)" style={{ flexShrink: 0 }} />
                     <span>{data?.settings.contactPhone || '+91 80 4120 8800'}</span>
                   </a>
                 )}
                 {(data?.settings.contactEmail || 'desk@forgeiron.gym') && (
                   <a
                     href={`mailto:${data?.settings.contactEmail || 'desk@forgeiron.gym'}`}
-                    style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6, wordBreak: 'break-all' }}
+                    style={{ fontSize: '0.86rem', display: 'inline-flex', alignItems: 'center', gap: 6, width: 'fit-content', maxWidth: '100%', wordBreak: 'break-word' }}
                   >
-                    <Mail size={14} color="var(--accent)" />
+                    <Mail size={13} color="var(--accent)" style={{ flexShrink: 0 }} />
                     <span>{data?.settings.contactEmail || 'desk@forgeiron.gym'}</span>
                   </a>
                 )}
@@ -1152,24 +1146,33 @@ export default function LandingPage() {
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent)', fontWeight: 600 }}
+                  style={{
+                    fontSize: '0.86rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    width: 'fit-content',
+                    whiteSpace: 'nowrap',
+                    color: 'var(--accent)',
+                    fontWeight: 600,
+                  }}
                 >
-                  <MapPin size={14} />
-                  <span>Google Maps Location</span>
-                  <ExternalLink size={12} />
+                  <MapPin size={13} style={{ flexShrink: 0 }} />
+                  <span>Open in Maps</span>
+                  <ExternalLink size={12} style={{ flexShrink: 0 }} />
                 </a>
                 {(data?.settings.instagramUrl ||
                   data?.settings.youtubeUrl ||
                   data?.settings.facebookUrl ||
                   data?.settings.xUrl) && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
                     {data?.settings.instagramUrl && (
                       <a
                         href={data.settings.instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="badge badge-neutral"
-                        style={{ fontSize: '0.74rem' }}
+                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
                       >
                         Instagram
                       </a>
@@ -1180,7 +1183,7 @@ export default function LandingPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="badge badge-neutral"
-                        style={{ fontSize: '0.74rem' }}
+                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
                       >
                         YouTube
                       </a>
@@ -1191,7 +1194,7 @@ export default function LandingPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="badge badge-neutral"
-                        style={{ fontSize: '0.74rem' }}
+                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
                       >
                         Facebook
                       </a>
@@ -1202,7 +1205,7 @@ export default function LandingPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="badge badge-neutral"
-                        style={{ fontSize: '0.74rem' }}
+                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
                       >
                         X / Twitter
                       </a>
@@ -1212,9 +1215,15 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              <strong>{data?.settings.gymName || 'FORGE & IRON'}</strong> · {data?.settings.address} ·{' '}
-              {data?.settings.contactPhone || '+91 80 4120 8800'}
+            <div
+              style={{
+                paddingTop: 16,
+                borderTop: '1px solid var(--border-subtle)',
+                fontSize: '0.82rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <strong>{data?.settings.gymName || 'FORGE & IRON'}</strong> · {data?.settings.address}
             </div>
           </div>
         </div>
