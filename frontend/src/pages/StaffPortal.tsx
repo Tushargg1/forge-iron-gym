@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -21,8 +21,9 @@ import {
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
-import QrScannerModal from '../components/QrScannerModal';
 import TrainerShowcase from '../components/TrainerShowcase';
+
+const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import InstallAppButton from '../components/InstallAppButton';
@@ -848,15 +849,17 @@ export default function StaffPortal() {
       </div>
 
       {showQrScanner && (
-        <QrScannerModal
-          title={
-            scanMode === 'checkout'
-              ? 'Scan Gym QR — Exit Marker'
-              : 'Scan Gym QR — Entry Attendance'
-          }
-          onScan={handleQrScan}
-          onClose={() => setShowQrScanner(false)}
-        />
+        <Suspense fallback={null}>
+          <QrScannerModal
+            title={
+              scanMode === 'checkout'
+                ? 'Scan Gym QR — Exit Marker'
+                : 'Scan Gym QR — Entry Attendance'
+            }
+            onScan={handleQrScan}
+            onClose={() => setShowQrScanner(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

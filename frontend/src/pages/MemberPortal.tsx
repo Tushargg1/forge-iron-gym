@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Dumbbell,
@@ -29,8 +29,9 @@ import {
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
-import QrScannerModal from '../components/QrScannerModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
+
+const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
 import TrainerShowcase from '../components/TrainerShowcase';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
@@ -2003,15 +2004,17 @@ export default function MemberPortal() {
       </div>
 
       {showQrScanner && (
-        <QrScannerModal
-          title={
-            qrScanMode === 'checkout'
-              ? 'Scan Gym QR — Exit Marker'
-              : 'Scan Gym Front-Desk QR (Entry / Exit)'
-          }
-          onScan={handleCheckInWithQr}
-          onClose={() => setShowQrScanner(false)}
-        />
+        <Suspense fallback={null}>
+          <QrScannerModal
+            title={
+              qrScanMode === 'checkout'
+                ? 'Scan Gym QR — Exit Marker'
+                : 'Scan Gym Front-Desk QR (Entry / Exit)'
+            }
+            onScan={handleCheckInWithQr}
+            onClose={() => setShowQrScanner(false)}
+          />
+        </Suspense>
       )}
 
       {ratingTrainer && (

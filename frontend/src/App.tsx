@@ -1,12 +1,22 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import MemberPortal from './pages/MemberPortal';
-import AdminPanel from './pages/AdminPanel';
-import StaffPortal from './pages/StaffPortal';
-import CheckInPage from './pages/CheckInPage';
-import LegalPage from './pages/LegalPage';
 import { getStoredUser, getToken } from './api';
+
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const MemberPortal = lazy(() => import('./pages/MemberPortal'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const StaffPortal = lazy(() => import('./pages/StaffPortal'));
+const CheckInPage = lazy(() => import('./pages/CheckInPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+
+function RouteLoader() {
+  return (
+    <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
+      Loading...
+    </div>
+  );
+}
 
 function RequireAuth({
   children,
@@ -32,38 +42,40 @@ function RequireAuth({
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
-        <Route path="/legal" element={<LegalPage />} />
-        <Route path="/checkin" element={<CheckInPage />} />
-        <Route
-          path="/portal"
-          element={
-            <RequireAuth allowedRoles={['member', 'admin']}>
-              <MemberPortal />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/staff"
-          element={
-            <RequireAuth allowedRoles={['trainer', 'worker', 'admin']}>
-              <StaffPortal />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <RequireAuth allowedRoles={['admin']}>
-              <AdminPanel />
-            </RequireAuth>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
+          <Route path="/legal" element={<LegalPage />} />
+          <Route path="/checkin" element={<CheckInPage />} />
+          <Route
+            path="/portal"
+            element={
+              <RequireAuth allowedRoles={['member', 'admin']}>
+                <MemberPortal />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/staff"
+            element={
+              <RequireAuth allowedRoles={['trainer', 'worker', 'admin']}>
+                <StaffPortal />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth allowedRoles={['admin']}>
+                <AdminPanel />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
