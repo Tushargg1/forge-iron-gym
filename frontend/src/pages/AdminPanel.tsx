@@ -35,6 +35,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
+import BrandLoader from '../components/BrandLoader';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { downloadCsv } from '../utils/csvExport';
@@ -547,9 +548,11 @@ export default function AdminPanel() {
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
-        Loading Admin Command Center...
-      </div>
+      <BrandLoader
+        fullScreen
+        label="Loading Admin Command Center"
+        sublabel="Syncing members, staff shifts, attendance logs, and GST billing..."
+      />
     );
   }
 

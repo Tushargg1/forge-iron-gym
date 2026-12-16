@@ -819,6 +819,103 @@ button {
   animation: pulse-skeleton 1.4s ease-in-out infinite;
 }
 
+/* Brand Orbital Loader */
+@keyframes forge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes forge-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes forge-bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.brand-loader-screen {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 40px 20px;
+}
+
+.brand-loader-card {
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.brand-loader-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--border-subtle);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+  animation: forge-spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.brand-loader-ring-inner {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-bottom-color: var(--text-muted);
+  border-left-color: var(--text-muted);
+  opacity: 0.45;
+  animation: forge-spin-rev 1.4s linear infinite;
+}
+
+.brand-loader-core {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.brand-loader-track {
+  width: 170px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface-hover);
+  overflow: hidden;
+}
+
+.brand-loader-bar {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: forge-bar-slide 1.2s ease-in-out infinite;
+}
+
 /* Exercise Rep Animations */
 @keyframes rep-vertical {
   0%, 100% { transform: translateY(0px); }

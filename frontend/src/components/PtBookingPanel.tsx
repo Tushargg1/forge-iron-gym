@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Clock, Trash2, UserCheck } from 'lucide-react';
 import { apiFetch } from '../api';
+import BrandLoader from './BrandLoader';
 
 export default function PtBookingPanel() {
   const [trainers, setTrainers] = useState<any[]>([]);
@@ -158,7 +159,7 @@ export default function PtBookingPanel() {
         )}
 
         {loading ? (
-          <div style={{ color: 'var(--text-secondary)' }}>Loading coach slots...</div>
+          <BrandLoader label="Loading Coach Slots" sublabel="Checking trainer shift availability..." />
         ) : (
           <div
             style={{

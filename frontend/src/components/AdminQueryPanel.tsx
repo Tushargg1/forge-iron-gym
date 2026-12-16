@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HelpCircle, Send } from 'lucide-react';
 import { apiFetch } from '../api';
 import { formatClockTime } from '../utils/timeFormat';
+import BrandLoader from './BrandLoader';
 
 interface QueryMessage {
   id: string;
@@ -171,9 +172,7 @@ export default function AdminQueryPanel() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Your Admin Query Threads</h3>
         {loading ? (
-          <div className="panel" style={{ padding: 20, color: 'var(--text-secondary)' }}>
-            Loading queries...
-          </div>
+          <BrandLoader label="Loading Queries" sublabel="Fetching your Admin conversations..." />
         ) : queries.length === 0 ? (
           <div className="panel" style={{ padding: 20, color: 'var(--text-secondary)' }}>
             You haven&apos;t raised any queries yet.

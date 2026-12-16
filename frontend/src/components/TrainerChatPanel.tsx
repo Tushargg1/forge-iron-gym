@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Lock, MessageSquare, Send } from 'lucide-react';
 import { apiFetch } from '../api';
 import { formatClockTime } from '../utils/timeFormat';
+import BrandLoader from './BrandLoader';
 
 interface ChatPeer {
   id: string;
@@ -114,9 +115,10 @@ export default function TrainerChatPanel({
 
   if (loading) {
     return (
-      <div className="panel" style={{ padding: 24, color: 'var(--text-secondary)' }}>
-        Loading private in-app chat...
-      </div>
+      <BrandLoader
+        label="Opening Private Chat"
+        sublabel="Loading encrypted in-app messages..."
+      />
     );
   }
 

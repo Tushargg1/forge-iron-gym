@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../api';
 import ExerciseVisual, { getExerciseGuide } from './ExerciseVisual';
+import BrandLoader from './BrandLoader';
 
 const PLAN_OPTIONS = [
   'Push Pull Legs',
@@ -304,7 +305,12 @@ export default function WorkoutPlanner({
   }
 
   if (loading) {
-    return <div style={{ color: 'var(--text-secondary)' }}>Loading intelligent workout planner...</div>;
+    return (
+      <BrandLoader
+        label="Building Workout Plan"
+        sublabel="Personalizing sets, reps, and calorie burn from your body metrics..."
+      />
+    );
   }
 
   if (!data) return null;

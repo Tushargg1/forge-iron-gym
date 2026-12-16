@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Droplets, Plus, Trash2, Utensils } from 'lucide-react';
 import { apiFetch } from '../api';
+import BrandLoader from './BrandLoader';
 
 const INDIAN_MEAL_PRESETS = [
   { name: 'Paneer Bhurji (150g) + 2 Roti', proteinG: 28, calories: 520 },
@@ -76,9 +77,10 @@ export default function NutritionTrackerPanel() {
 
   if (loading) {
     return (
-      <div className="panel" style={{ padding: 24, color: 'var(--text-secondary)' }}>
-        Loading Indian diet &amp; hydration targets...
-      </div>
+      <BrandLoader
+        label="Loading Diet & Water Tracker"
+        sublabel="Calculating protein and calorie targets..."
+      />
     );
   }
 

@@ -27,6 +27,7 @@ const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import InstallAppButton from '../components/InstallAppButton';
+import BrandLoader from '../components/BrandLoader';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
 
@@ -130,9 +131,11 @@ export default function StaffPortal() {
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
-        Loading Staff &amp; Trainer Desk...
-      </div>
+      <BrandLoader
+        fullScreen
+        label="Loading Staff & Trainer Desk"
+        sublabel="Checking shift timings, floor log, and trainer score..."
+      />
     );
   }
 

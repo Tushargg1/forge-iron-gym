@@ -38,6 +38,7 @@ import AdminQueryPanel from '../components/AdminQueryPanel';
 import PtBookingPanel from '../components/PtBookingPanel';
 import NutritionTrackerPanel from '../components/NutritionTrackerPanel';
 import InstallAppButton from '../components/InstallAppButton';
+import BrandLoader from '../components/BrandLoader';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
@@ -409,9 +410,11 @@ export default function MemberPortal() {
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
-        Loading your member portal...
-      </div>
+      <BrandLoader
+        fullScreen
+        label="Loading Member Portal"
+        sublabel="Fetching attendance streaks, workout plan, and club schedule..."
+      />
     );
   }
 

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
+import BrandLoader from './components/BrandLoader';
 import { getStoredUser, getToken } from './api';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -11,11 +12,7 @@ const CheckInPage = lazy(() => import('./pages/CheckInPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 
 function RouteLoader() {
-  return (
-    <div className="container" style={{ padding: '64px 24px', color: 'var(--text-secondary)' }}>
-      Loading...
-    </div>
-  );
+  return <BrandLoader fullScreen label="Forge & Iron" sublabel="Opening module..." />;
 }
 
 function RequireAuth({
