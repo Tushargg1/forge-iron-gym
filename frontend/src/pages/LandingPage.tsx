@@ -21,6 +21,7 @@ import PublicHeader from '../components/PublicHeader';
 import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import ReviewsCarousel from '../components/ReviewsCarousel';
+import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 
 interface PublicOverview {
   settings: {
@@ -66,6 +67,7 @@ interface PublicOverview {
     currentStreak: number;
     longestStreak: number;
     totalCheckIns: number;
+    badges?: Array<{ id: string; label: string; icon?: string }>;
   }>;
   reviews?: Array<{
     id: string;
@@ -94,6 +96,7 @@ export default function LandingPage() {
   const [reviewSuccess, setReviewSuccess] = useState('');
   const plansRef = useRef<HTMLDivElement | null>(null);
   const [planScroll, setPlanScroll] = useState({ left: false, right: true });
+  const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
   const user = getStoredUser();
 
   function updatePlanScroll() {
@@ -360,9 +363,24 @@ export default function LandingPage() {
                         .slice(0, 2)}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9375rem', color: 'var(--text-on-obsidian)' }}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAthleteBadges(member)}
+                        style={{
+                          fontWeight: 600,
+                          fontSize: '0.9375rem',
+                          color: 'var(--text-on-obsidian)',
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          textAlign: 'left',
+                          textDecoration: 'underline',
+                          textDecorationColor: 'rgba(255, 255, 255, 0.35)',
+                          textUnderlineOffset: 3,
+                        }}
+                      >
                         {member.name}
-                      </div>
+                      </button>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted-on-obsidian)' }}>
                         {member.goal}
                       </div>
@@ -812,7 +830,26 @@ export default function LandingPage() {
                     <td className="mono tabular" style={{ fontWeight: 700, color: idx === 0 ? 'var(--accent)' : 'var(--text-secondary)' }}>
                       #{idx + 1}
                     </td>
-                    <td style={{ fontWeight: 600 }}>{m.name}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAthleteBadges(m)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          font: 'inherit',
+                          fontWeight: 600,
+                          color: 'var(--text-primary)',
+                          textAlign: 'left',
+                          textDecoration: 'underline',
+                          textDecorationColor: 'var(--border-strong)',
+                          textUnderlineOffset: 3,
+                        }}
+                      >
+                        {m.name}
+                      </button>
+                    </td>
                     <td style={{ color: 'var(--text-secondary)' }}>{m.goal}</td>
                     <td>
                       <span className="badge badge-accent mono tabular">
@@ -1318,6 +1355,11 @@ export default function LandingPage() {
           </div>
         </div>
       )}
+
+      <AthleteBadgesModal
+        athlete={selectedAthleteBadges}
+        onClose={() => setSelectedAthleteBadges(null)}
+      />
     </div>
   );
 }

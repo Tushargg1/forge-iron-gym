@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
@@ -102,6 +103,7 @@ export default function MemberPortal() {
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [qrScanMode, setQrScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
   const [ratingTrainer, setRatingTrainer] = useState<any>(null);
+  const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
   const [ratingStars, setRatingStars] = useState(5);
   const [ratingComment, setRatingComment] = useState('');
   const [savingRating, setSavingRating] = useState(false);
@@ -1186,9 +1188,23 @@ export default function MemberPortal() {
                           <span className="mono tabular" style={{ width: 22, fontWeight: 700, color: idx === 0 ? 'var(--accent)' : 'var(--text-muted)' }}>
                             #{idx + 1}
                           </span>
-                          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAthleteBadges(m)}
+                            style={{
+                              fontWeight: 600,
+                              fontSize: '0.9rem',
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              textAlign: 'left',
+                              textDecoration: 'underline',
+                              textDecorationColor: 'var(--border-strong)',
+                              textUnderlineOffset: 3,
+                            }}
+                          >
                             {m.name} {isMe ? '(You)' : ''}
-                          </span>
+                          </button>
                         </div>
                         <span className="badge badge-accent mono tabular">
                           <Flame size={12} />
@@ -1337,7 +1353,22 @@ export default function MemberPortal() {
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 600 }}>{m.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAthleteBadges(m)}
+                            style={{
+                              fontWeight: 600,
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              textAlign: 'left',
+                              textDecoration: 'underline',
+                              textDecorationColor: 'var(--border-strong)',
+                              textUnderlineOffset: 3,
+                            }}
+                          >
+                            {m.name}
+                          </button>
                           {isMe && <span className="badge badge-accent">You</span>}
                         </div>
                         {(m.badges?.length ?? 0) > 0 && (
@@ -2241,6 +2272,11 @@ export default function MemberPortal() {
           <span>{streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'QR Exit' : 'QR Scan'}</span>
         </button>
       </nav>
+
+      <AthleteBadgesModal
+        athlete={selectedAthleteBadges}
+        onClose={() => setSelectedAthleteBadges(null)}
+      />
     </div>
   );
 }
