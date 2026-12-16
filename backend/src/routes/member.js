@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id } = require('../db');
 const { authenticate } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const { computeStreaks, getFeeStatus, toDateStr, addDays } = require('../utils/streaks');
 const { evaluateTrainerMetrics, enrichTrainerCards, parseShiftTiming } = require('../utils/trainerMetrics');
 const { computeMemberBadges, getTrainerAwardedBadges, BADGE_CATALOG } = require('../utils/badges');
@@ -733,7 +734,13 @@ router.patch('/profile', (req, res) => {
   return res.json({ user: safeUser });
 });
 
-router.post('/complaints', (req, res) => {
+const complaintRateLimit = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 10,
+  message: 'Too many complaint submissions. Please wait a few minutes and try again.',
+});
+
+router.post('/complaints', complaintRateLimit, (req, res) => {
   const db = loadDb();
   const { category = 'General', subject, message } = req.body || {};
   if (!subject || !message) {

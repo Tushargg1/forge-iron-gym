@@ -2,29 +2,16 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { loadDb, saveDb, id } = require('../db');
 const { signToken, authenticate } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const { toDateStr, addDays } = require('../utils/streaks');
 
 const router = express.Router();
 
-const authAttempts = new Map();
-function authRateLimit(req, res, next) {
-  const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
-  const now = Date.now();
-  const windowMs = 5 * 60 * 1000;
-  const entry = authAttempts.get(ip) || { count: 0, resetAt: now + windowMs };
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + windowMs;
-  }
-  entry.count += 1;
-  authAttempts.set(ip, entry);
-  if (entry.count > 40) {
-    return res.status(429).json({
-      error: 'Too many authentication attempts. Please wait a few minutes and try again.',
-    });
-  }
-  return next();
-}
+const authRateLimit = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 40,
+  message: 'Too many authentication attempts. Please wait a few minutes and try again.',
+});
 
 function sanitizeUser(u) {
   const { passwordHash, ...safe } = u;

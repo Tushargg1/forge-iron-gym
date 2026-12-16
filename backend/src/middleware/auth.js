@@ -3,6 +3,14 @@ const { loadDb } = require('../db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'forge-iron-gym-dev-secret-change-in-prod';
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.warn('[SECURITY] JWT_SECRET environment variable is not set; using fallback dev secret.');
+}
+
+function verifyToken(token) {
+  return jwt.verify(token, JWT_SECRET);
+}
+
 function signToken(user) {
   return jwt.sign(
     {
@@ -55,6 +63,7 @@ function requireAdmin(req, res, next) {
 
 module.exports = {
   signToken,
+  verifyToken,
   authenticate,
   requireAdmin,
 };

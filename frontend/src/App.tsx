@@ -7,7 +7,6 @@ import ClassesDirectoryPage from './pages/ClassesDirectoryPage';
 import AboutPage from './pages/AboutPage';
 import TeamPage from './pages/TeamPage';
 import GalleryPage from './pages/GalleryPage';
-import ReviewsPage from './pages/ReviewsPage';
 import BrandLoader from './components/BrandLoader';
 import { getStoredUser, getToken } from './api';
 
@@ -124,7 +123,7 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/team" element={<TeamPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
-            <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/reviews" element={<Navigate to="/#reviews" replace />} />
             <Route path="/checkin" element={<CheckInPage />} />
             <Route
               path="/portal"

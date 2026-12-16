@@ -1135,3 +1135,36 @@ button {
     gap: 22px 14px;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .printable-backdrop,
+  .printable-sheet,
+  .printable-sheet * {
+    visibility: visible !important;
+  }
+
+  .printable-backdrop {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+
+  .printable-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

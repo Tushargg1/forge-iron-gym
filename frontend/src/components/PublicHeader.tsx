@@ -13,7 +13,6 @@ import {
   LogOut,
   MapPin,
   Menu,
-  MessageSquareQuote,
   QrCode,
   Trophy,
   UserPlus,
@@ -48,7 +47,6 @@ export default function PublicHeader({
     { to: '/about', label: 'About Gym', Icon: Info },
     { to: '/team', label: 'Coaching Team', Icon: Award },
     { to: '/gallery', label: 'Gym Gallery', Icon: ImageIcon },
-    { to: '/reviews', label: 'Member Reviews', Icon: MessageSquareQuote },
     { to: '/classes', label: 'Classes & Events', Icon: Calendar },
     { to: '/#leaderboard', label: 'Leaderboard', Icon: Trophy },
     { to: '/checkin', label: 'QR Check-In', Icon: QrCode },
@@ -129,7 +127,6 @@ export default function PublicHeader({
             <Link to="/about">About</Link>
             <Link to="/team">Team</Link>
             <Link to="/gallery">Gallery</Link>
-            <Link to="/reviews">Reviews</Link>
             <Link to="/classes">Classes</Link>
           </nav>
 

@@ -1,13 +1,18 @@
 const express = require('express');
-const jwt = require('jsonwebtoken');
 const { loadDb, saveDb } = require('../db');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'forge-iron-gym-dev-secret-change-in-prod';
+const { verifyToken } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/rateLimit');
 const { computeStreaks, toDateStr } = require('../utils/streaks');
 const { enrichTrainerCards } = require('../utils/trainerMetrics');
 const { computeMemberBadges } = require('../utils/badges');
 
 const router = express.Router();
+
+const reviewRateLimit = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 10,
+  message: 'Too many review submissions. Please wait a few minutes before sending another.',
+});
 
 router.get('/overview', (req, res) => {
   const db = loadDb();
@@ -141,7 +146,7 @@ router.get('/overview', (req, res) => {
 });
 
 // Private review submission: active members only, visible only to admin
-router.post('/reviews', (req, res) => {
+router.post('/reviews', reviewRateLimit, (req, res) => {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const db = loadDb();
@@ -149,7 +154,7 @@ router.post('/reviews', (req, res) => {
   let currentUser = null;
   if (token) {
     try {
-      const payload = jwt.verify(token, JWT_SECRET);
+      const payload = verifyToken(token);
       currentUser = db.users.find((u) => u.id === payload.id) || null;
     } catch {
       currentUser = null;
@@ -175,7 +180,7 @@ router.post('/reviews', (req, res) => {
     userId: currentUser.id,
     authorName: currentUser.name,
     authorEmail: currentUser.email,
-    planName: currentUser.planName || 'Active Member',
+    planName: currentUser.membershipPlan || currentUser.planName || 'Active Member',
     rating: numericRating,
     comment: cleanComment,
     createdAt: new Date().toISOString(),

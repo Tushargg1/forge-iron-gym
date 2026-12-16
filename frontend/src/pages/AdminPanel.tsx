@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   HelpCircle,
   Download,
+  Printer,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
@@ -36,6 +37,8 @@ import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
 import BrandLoader from '../components/BrandLoader';
+import GstInvoiceModal, { type GstBillRecord } from '../components/GstInvoiceModal';
+import QrPosterModal from '../components/QrPosterModal';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { downloadCsv } from '../utils/csvExport';
@@ -120,6 +123,15 @@ export default function AdminPanel() {
 
   const [settingsForm, setSettingsForm] = useState<any>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [showQrPoster, setShowQrPoster] = useState(false);
+  const [invoiceBill, setInvoiceBill] = useState<GstBillRecord | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  } | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [viewingRecord, setViewingRecord] = useState<any>(null);
   const [loadingRecordMonth, setLoadingRecordMonth] = useState(false);
@@ -279,18 +291,24 @@ export default function AdminPanel() {
     }
   }
 
-  async function handleDeleteMember(id: string, name: string) {
-    if (!window.confirm(`Delete member ${name}? This removes their attendance and bookings.`)) return;
-    const prev = members;
-    setMembers((m) => m.filter((item) => item.id !== id));
-    try {
-      await apiFetch(`/admin/members/${id}`, { method: 'DELETE' });
-      notify('ok', `Removed ${name}.`);
-      loadAll().catch(() => {});
-    } catch (err: any) {
-      setMembers(prev);
-      notify('err', `${err.message || 'Could not remove member.'} Reverted — please try again.`);
-    }
+  function handleDeleteMember(id: string, name: string) {
+    setConfirmDialog({
+      title: `Delete ${name}?`,
+      message: `Remove ${name}'s member profile? This permanently deletes their attendance records and class bookings.`,
+      confirmLabel: 'Delete Member',
+      onConfirm: async () => {
+        const prev = members;
+        setMembers((m) => m.filter((item) => item.id !== id));
+        try {
+          await apiFetch(`/admin/members/${id}`, { method: 'DELETE' });
+          notify('ok', `Removed ${name}.`);
+          loadAll().catch(() => {});
+        } catch (err: any) {
+          setMembers(prev);
+          notify('err', `${err.message || 'Could not remove member.'} Reverted — please try again.`);
+        }
+      },
+    });
   }
 
   async function handleMarkAttendance(e: React.FormEvent) {
@@ -408,18 +426,24 @@ export default function AdminPanel() {
     }
   }
 
-  async function handleDeleteStaff(id: string, name: string) {
-    if (!window.confirm(`Remove staff account for ${name}?`)) return;
-    const prev = staff;
-    setStaff((s) => s.filter((item) => item.id !== id));
-    try {
-      await apiFetch(`/admin/staff/${id}`, { method: 'DELETE' });
-      notify('ok', `Removed staff account ${name}.`);
-      loadAll().catch(() => {});
-    } catch (err: any) {
-      setStaff(prev);
-      notify('err', err.message);
-    }
+  function handleDeleteStaff(id: string, name: string) {
+    setConfirmDialog({
+      title: `Remove ${name}?`,
+      message: `Remove the staff login account for ${name}? Any trainer badges issued by them will also be removed.`,
+      confirmLabel: 'Remove Staff',
+      onConfirm: async () => {
+        const prev = staff;
+        setStaff((s) => s.filter((item) => item.id !== id));
+        try {
+          await apiFetch(`/admin/staff/${id}`, { method: 'DELETE' });
+          notify('ok', `Removed staff account ${name}.`);
+          loadAll().catch(() => {});
+        } catch (err: any) {
+          setStaff(prev);
+          notify('err', err.message);
+        }
+      },
+    });
   }
 
   async function handleCreateClass(e: React.FormEvent) {
@@ -449,18 +473,24 @@ export default function AdminPanel() {
     }
   }
 
-  async function handleDeleteClass(id: string, title: string) {
-    if (!window.confirm(`Delete "${title}"?`)) return;
-    const prev = classes;
-    setClasses((list) => list.filter((c) => c.id !== id));
-    try {
-      await apiFetch(`/admin/classes/${id}`, { method: 'DELETE' });
-      notify('ok', 'Class/Event deleted.');
-      loadAll().catch(() => {});
-    } catch (err: any) {
-      setClasses(prev);
-      notify('err', `${err.message || 'Could not delete class.'} Reverted — please try again.`);
-    }
+  function handleDeleteClass(id: string, title: string) {
+    setConfirmDialog({
+      title: `Delete "${title}"?`,
+      message: `Remove this scheduled class/event? Enrolled members will lose their booking for this session.`,
+      confirmLabel: 'Delete Class',
+      onConfirm: async () => {
+        const prev = classes;
+        setClasses((list) => list.filter((c) => c.id !== id));
+        try {
+          await apiFetch(`/admin/classes/${id}`, { method: 'DELETE' });
+          notify('ok', 'Class/Event deleted.');
+          loadAll().catch(() => {});
+        } catch (err: any) {
+          setClasses(prev);
+          notify('err', `${err.message || 'Could not delete class.'} Reverted — please try again.`);
+        }
+      },
+    });
   }
 
   async function handleRecordPayment(member: any) {
@@ -1286,6 +1316,14 @@ export default function AdminPanel() {
                     <RefreshCw size={14} />
                     Rotate QR Code
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setShowQrPoster(true)}
+                  >
+                    <Printer size={14} />
+                    Print / Download QR Poster
+                  </button>
                 </div>
               </div>
 
@@ -1958,6 +1996,7 @@ export default function AdminPanel() {
                     <th>Amount</th>
                     <th>Next Due Date</th>
                     <th>Recorded By</th>
+                    <th>Invoice</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1969,6 +2008,16 @@ export default function AdminPanel() {
                       <td className="mono tabular">₹{Number(p.amount).toLocaleString('en-IN')}</td>
                       <td className="mono tabular">{p.nextDueDate}</td>
                       <td style={{ color: 'var(--text-secondary)' }}>{p.recordedBy}</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => setInvoiceBill(p)}
+                          className="btn btn-secondary btn-sm"
+                        >
+                          <Printer size={13} />
+                          GST Bill
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -2873,6 +2922,98 @@ export default function AdminPanel() {
         )}
       </main>
       </div>
+
+      {/* In-App Styled Delete Confirmation Modal */}
+      {confirmDialog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={confirmDialog.title}
+          onClick={() => !confirmBusy && setConfirmDialog(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 110,
+            backgroundColor: 'rgba(15, 17, 21, 0.72)',
+            backdropFilter: 'blur(4px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            className="panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <AlertTriangle size={18} color="var(--status-danger)" />
+                <h3 style={{ fontSize: '1.12rem', fontWeight: 700 }}>{confirmDialog.title}</h3>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={confirmBusy}
+                onClick={() => setConfirmDialog(null)}
+                aria-label="Cancel confirmation"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              {confirmDialog.message}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 4 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={confirmBusy}
+                onClick={() => setConfirmDialog(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={confirmBusy}
+                onClick={async () => {
+                  setConfirmBusy(true);
+                  try {
+                    await confirmDialog.onConfirm();
+                    setConfirmDialog(null);
+                  } finally {
+                    setConfirmBusy(false);
+                  }
+                }}
+              >
+                {confirmBusy ? 'Removing...' : confirmDialog.confirmLabel || 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <QrPosterModal
+        open={showQrPoster}
+        qrDataUrl={qrDataUrl}
+        checkInCode={settingsForm?.checkInCode || 'FORGE-IRON-CHECKIN'}
+        settings={settingsForm}
+        onClose={() => setShowQrPoster(false)}
+      />
+
+      <GstInvoiceModal
+        bill={invoiceBill}
+        settings={settingsForm}
+        onClose={() => setInvoiceBill(null)}
+      />
 
       {/* Member Full Details & Work Record Modal */}
       {viewingRecord && (

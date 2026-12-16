@@ -31,6 +31,7 @@ import {
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
+import GstInvoiceModal from '../components/GstInvoiceModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
@@ -2167,88 +2168,12 @@ export default function MemberPortal() {
         </div>
       )}
 
-      {receiptBill && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="GST Tax Invoice Receipt"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 80,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 20,
-          }}
-        >
-          <div
-            className="panel"
-            style={{
-              width: '100%',
-              maxWidth: 480,
-              padding: 26,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <div style={{ fontWeight: 800, fontSize: '1.15rem' }}>
-                  {dashboard.settings?.gymName || 'FORGE & IRON'}
-                </div>
-                <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                  TAX INVOICE (SAC 999729) · GSTIN: {dashboard.settings?.gstin || '29AABCF4829K1Z5'}
-                </div>
-              </div>
-              <button type="button" onClick={() => setReceiptBill(null)} className="btn btn-ghost btn-sm">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div style={{ padding: 14, borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.86rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Bill #</span>
-                <strong className="mono tabular">{receiptBill.billNumber || receiptBill.id}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Member</span>
-                <strong>{user.name}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Plan &amp; Validity</span>
-                <span>{receiptBill.plan} (until {receiptBill.nextDueDate})</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Payment Date &amp; Mode</span>
-                <span className="mono">{receiptBill.paidDate} · {receiptBill.method}</span>
-              </div>
-              <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Taxable Value</span>
-                <span className="mono tabular">₹{Math.round(Number(receiptBill.amount) / 1.18).toLocaleString('en-IN')}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>CGST (9%) + SGST (9%)</span>
-                <span className="mono tabular">₹{(Number(receiptBill.amount) - Math.round(Number(receiptBill.amount) / 1.18)).toLocaleString('en-IN')}</span>
-              </div>
-              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontSize: '1rem' }}>
-                <strong>Total Paid (INR)</strong>
-                <strong className="mono tabular" style={{ color: 'var(--accent)' }}>₹{Number(receiptBill.amount).toLocaleString('en-IN')}</strong>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" onClick={() => window.print()} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
-                Print / Save PDF
-              </button>
-              <button type="button" onClick={() => setReceiptBill(null)} className="btn btn-secondary btn-sm">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <GstInvoiceModal
+        bill={receiptBill}
+        memberName={user.name}
+        settings={dashboard.settings}
+        onClose={() => setReceiptBill(null)}
+      />
       {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-nav" aria-label="Mobile Quick Navigation">
         {(
