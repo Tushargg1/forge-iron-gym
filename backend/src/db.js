@@ -980,6 +980,7 @@ function createSeedData() {
     reminders,
     workoutLogs,
     complaints,
+    memberReviews: [],
     trainerRatings,
     trainerChats,
     adminQueries,
@@ -1038,6 +1039,7 @@ function loadDb() {
     dbCache = JSON.parse(raw);
     if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
     if (!dbCache.complaints) dbCache.complaints = [];
+    if (!dbCache.memberReviews) dbCache.memberReviews = [];
     if (!dbCache.trainerRatings) {
       dbCache.trainerRatings = createSeedData().trainerRatings;
     }

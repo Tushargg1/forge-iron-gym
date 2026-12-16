@@ -66,6 +66,7 @@ export default function AdminPanel() {
   const [queries, setQueries] = useState<any[]>([]);
   const [queryReplies, setQueryReplies] = useState<Record<string, string>>({});
   const [complaints, setComplaints] = useState<any[]>([]);
+  const [memberReviews, setMemberReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -149,7 +150,7 @@ export default function AdminPanel() {
 
   async function loadAll() {
     try {
-      const [ov, mem, stf, att, cls, pay, qry, cmp] = await Promise.all([
+      const [ov, mem, stf, att, cls, pay, qry, cmp, mrev] = await Promise.all([
         apiFetch('/admin/overview'),
         apiFetch('/admin/members'),
         apiFetch('/admin/staff'),
@@ -158,6 +159,7 @@ export default function AdminPanel() {
         apiFetch('/admin/payments'),
         apiFetch('/admin/queries'),
         apiFetch('/admin/complaints'),
+        apiFetch('/admin/member-reviews'),
       ]);
       setOverview(ov);
       setMembers(mem.members || []);
@@ -167,6 +169,7 @@ export default function AdminPanel() {
       setPayments(pay.payments || []);
       setQueries(qry.queries || []);
       setComplaints(cmp.complaints || []);
+      setMemberReviews(mrev.reviews || []);
       setSettingsForm(ov.settings);
       if (mem.members?.length && !attForm.userId) {
         setAttForm((prev) => ({ ...prev, userId: mem.members[0].id }));
@@ -659,7 +662,7 @@ export default function AdminPanel() {
                   ['classes', 'Classes & Events', Calendar],
                   ['fees', 'Fees & Reminders', CreditCard],
                   ['queries', 'In-App Queries', HelpCircle],
-                  ['complaints', 'Anonymous Complaints', MessageSquareWarning],
+                  ['complaints', 'Complaints & Reviews', MessageSquareWarning],
                   ['settings', 'Gym Settings', Settings],
                 ] as const
               ).map(([key, label, Icon]) => (
@@ -2099,16 +2102,73 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* ANONYMOUS COMPLAINTS */}
+        {/* ANONYMOUS COMPLAINTS & PRIVATE MEMBER REVIEWS */}
         {tab === 'complaints' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <div>
-                <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Anonymous Complaint &amp; Feedback Box</h2>
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Member identities are never recorded on these submissions.
-                </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Private Member Reviews (Admin Only)</h2>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Submitted via &ldquo;Give Us a Review&rdquo; by active members. Never displayed publicly.
+                  </p>
+                </div>
+                <span className="badge badge-accent mono tabular">
+                  {memberReviews.length} {memberReviews.length === 1 ? 'Review' : 'Reviews'}
+                </span>
               </div>
+
+              {memberReviews.length === 0 ? (
+                <div className="panel" style={{ padding: 20, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                  No private member reviews submitted yet.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {memberReviews.map((r) => (
+                    <div key={r.id} className="panel" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: '0.94rem' }}>{r.authorName}</strong>
+                          <span className="badge badge-neutral" style={{ fontSize: '0.72rem' }}>{r.planName}</span>
+                          <span className="badge badge-accent mono" style={{ fontSize: '0.72rem' }}>{r.rating}/5 ★</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {String(r.createdAt || '').slice(0, 10)}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            aria-label="Delete member review"
+                            onClick={async () => {
+                              setMemberReviews((prev) => prev.filter((item) => item.id !== r.id));
+                              try {
+                                await apiFetch(`/admin/member-reviews/${r.id}`, { method: 'DELETE' });
+                              } catch {
+                                loadAll();
+                              }
+                            }}
+                            style={{ padding: '0 8px' }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{r.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Anonymous Complaint &amp; Feedback Box</h2>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Member identities are never recorded on these submissions.
+                  </p>
+                </div>
               <span className="badge badge-neutral mono tabular">
                 {complaints.filter((c) => c.status !== 'resolved').length} Open / In Review
               </span>
@@ -2191,6 +2251,7 @@ export default function AdminPanel() {
                 ))}
               </div>
             )}
+            </div>
           </div>
         )}
 

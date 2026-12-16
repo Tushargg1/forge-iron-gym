@@ -7,6 +7,8 @@ import {
   Check,
   Users,
   Search,
+  Star,
+  X,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
 import PublicHeader from '../components/PublicHeader';
@@ -72,7 +74,39 @@ export default function LandingPage() {
   const [filter, setFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
   const [classSearch, setClassSearch] = useState('');
   const [error, setError] = useState('');
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewSuccess, setReviewSuccess] = useState('');
   const user = getStoredUser();
+
+  async function handleReviewSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setReviewError('');
+    setReviewSuccess('');
+    setReviewSubmitting(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; message: string }>('/public/reviews', {
+        method: 'POST',
+        body: JSON.stringify({
+          rating: reviewRating,
+          comment: reviewComment,
+        }),
+      });
+      setReviewSuccess(res.message || 'Thank you! Your review has been sent privately to the club admin.');
+      setReviewComment('');
+      setReviewRating(5);
+    } catch (err: any) {
+      setReviewError(
+        err?.message ||
+          'You must have an active membership for reviewing. Only active members can send reviews.'
+      );
+    } finally {
+      setReviewSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     apiFetch<PublicOverview>('/public/overview')
@@ -519,10 +553,19 @@ export default function LandingPage() {
                   Verified reviews from active athletes training at FORGE &amp; IRON.
                 </p>
               </div>
-              <Link to="/reviews" className="btn btn-secondary btn-sm" style={{ borderRadius: 999, padding: '0 16px' }}>
-                Read All Reviews
+              <button
+                type="button"
+                onClick={() => {
+                  setReviewError('');
+                  setReviewSuccess('');
+                  setReviewModalOpen(true);
+                }}
+                className="btn btn-secondary btn-sm"
+                style={{ borderRadius: 999, padding: '0 16px' }}
+              >
+                Give Us a Review
                 <ArrowRight size={14} />
-              </Link>
+              </button>
             </div>
 
             <ReviewsCarousel reviews={data?.reviews || []} />
@@ -950,6 +993,148 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {reviewModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Give Us a Review"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            backgroundColor: 'rgba(15, 17, 21, 0.7)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+          onClick={() => setReviewModalOpen(false)}
+        >
+          <div
+            className="panel"
+            style={{
+              width: '100%',
+              maxWidth: 460,
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Give Us a Review</h3>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                  Sent privately to club administration — never posted publicly.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-label="Close review modal"
+                onClick={() => setReviewModalOpen(false)}
+                style={{ padding: '0 10px' }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {reviewError && (
+              <div
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'var(--accent-soft)',
+                  border: '1px solid var(--accent)',
+                  color: 'var(--accent)',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                }}
+              >
+                {reviewError}
+                {!user && (
+                  <div style={{ marginTop: 8 }}>
+                    <Link to="/login" className="btn btn-primary btn-sm" onClick={() => setReviewModalOpen(false)}>
+                      Sign In as Active Member
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {reviewSuccess && (
+              <div
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  border: '1px solid rgba(16, 185, 129, 0.45)',
+                  color: '#047857',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                }}
+              >
+                {reviewSuccess}
+              </div>
+            )}
+
+            <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div>
+                <label className="field-label" style={{ marginBottom: 6 }}>
+                  Rating
+                </label>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {[1, 2, 3, 4, 5].map((starVal) => (
+                    <button
+                      key={starVal}
+                      type="button"
+                      onClick={() => setReviewRating(starVal)}
+                      aria-label={`Rate ${starVal} stars`}
+                      style={{
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-surface)',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: '6px 10px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Star
+                        size={18}
+                        color="#f59e0b"
+                        fill={starVal <= reviewRating ? '#f59e0b' : 'transparent'}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="field-label" htmlFor="public-review-comment">
+                  Your Review
+                </label>
+                <textarea
+                  id="public-review-comment"
+                  className="input"
+                  rows={4}
+                  placeholder="Share your training experience, facility feedback, or suggestions..."
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  required
+                  style={{ resize: 'vertical', padding: '10px 12px', minHeight: 96 }}
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary" disabled={reviewSubmitting}>
+                {reviewSubmitting ? 'Sending...' : 'Submit Review'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

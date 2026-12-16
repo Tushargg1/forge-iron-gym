@@ -1,5 +1,8 @@
 const express = require('express');
-const { loadDb } = require('../db');
+const jwt = require('jsonwebtoken');
+const { loadDb, saveDb } = require('../db');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'forge-iron-gym-dev-secret-change-in-prod';
 const { computeStreaks, toDateStr } = require('../utils/streaks');
 const { enrichTrainerCards } = require('../utils/trainerMetrics');
 const { computeMemberBadges } = require('../utils/badges');
@@ -134,6 +137,55 @@ router.get('/overview', (req, res) => {
       activeMembers: db.users.filter((u) => u.role === 'member' && u.status === 'active').length,
       weeklyClasses: db.classes.length,
     },
+  });
+});
+
+// Private review submission: active members only, visible only to admin
+router.post('/reviews', (req, res) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const db = loadDb();
+
+  let currentUser = null;
+  if (token) {
+    try {
+      const payload = jwt.verify(token, JWT_SECRET);
+      currentUser = db.users.find((u) => u.id === payload.id) || null;
+    } catch {
+      currentUser = null;
+    }
+  }
+
+  if (!currentUser || currentUser.role !== 'member' || currentUser.status !== 'active') {
+    return res.status(403).json({
+      error: 'You must have an active membership for reviewing. Only active members can send reviews.',
+    });
+  }
+
+  const { rating, comment } = req.body || {};
+  const numericRating = Math.min(5, Math.max(1, Number(rating) || 5));
+  const cleanComment = String(comment || '').trim();
+  if (!cleanComment) {
+    return res.status(400).json({ error: 'Please write your review before submitting.' });
+  }
+
+  if (!Array.isArray(db.memberReviews)) db.memberReviews = [];
+  const entry = {
+    id: `mrev_${Date.now()}`,
+    userId: currentUser.id,
+    authorName: currentUser.name,
+    authorEmail: currentUser.email,
+    planName: currentUser.planName || 'Active Member',
+    rating: numericRating,
+    comment: cleanComment,
+    createdAt: new Date().toISOString(),
+  };
+  db.memberReviews.unshift(entry);
+  saveDb(db);
+
+  return res.status(201).json({
+    ok: true,
+    message: 'Thank you! Your review has been sent privately to the club admin.',
   });
 });
 

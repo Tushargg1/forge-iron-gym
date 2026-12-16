@@ -1039,6 +1039,21 @@ router.delete('/complaints/:id', (req, res) => {
   return res.json({ deleted: req.params.id });
 });
 
+// PRIVATE MEMBER REVIEWS (ADMIN ONLY)
+router.get('/member-reviews', (req, res) => {
+  const db = loadDb();
+  return res.json({ reviews: db.memberReviews || [] });
+});
+
+router.delete('/member-reviews/:id', (req, res) => {
+  const db = loadDb();
+  const idx = (db.memberReviews || []).findIndex((r) => r.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Review not found' });
+  db.memberReviews.splice(idx, 1);
+  saveDb(db);
+  return res.json({ deleted: req.params.id });
+});
+
 // IN-APP ADMIN QUERIES (FROM MEMBERS, TRAINERS & WORKERS)
 router.get('/queries', (req, res) => {
   const db = loadDb();
