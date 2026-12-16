@@ -7,7 +7,6 @@ import {
   MapPin,
   ArrowRight,
   Check,
-  Shield,
   Users,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
