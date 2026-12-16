@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Dumbbell,
   Flame,
   Clock,
-  MapPin,
   ArrowRight,
   Check,
   Users,
   Search,
+  Star,
 } from 'lucide-react';
 import { apiFetch, getStoredUser } from '../api';
-import ThemeToggle from '../components/ThemeToggle';
+import PublicHeader from '../components/PublicHeader';
 import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
 
@@ -54,6 +53,13 @@ interface PublicOverview {
     longestStreak: number;
     totalCheckIns: number;
   }>;
+  reviews?: Array<{
+    id: string;
+    author: string;
+    badge: string;
+    rating: number;
+    quote: string;
+  }>;
   stats: {
     activeMembers: number;
     weeklyClasses: number;
@@ -88,93 +94,7 @@ export default function LandingPage() {
 
   return (
     <div>
-      {/* Top Crimson Utility Bar */}
-      <div className="utility-bar">
-        <div
-          className="container"
-          style={{
-            minHeight: 38,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            flexWrap: 'wrap',
-            paddingBlock: 6,
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <MapPin size={13} />
-              INDIRANAGAR, BENGALURU
-            </span>
-            <span className="utility-hours" style={{ opacity: 0.85 }}>{data?.settings.openHours || 'MON–SAT 5:30 AM – 10:30 PM'}</span>
-          </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Link to="/login" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
-              My Account
-            </Link>
-            <Link to="/login?mode=register" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
-              Join Today
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Editorial Header */}
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <Link to="/" className="brand-mark" style={{ fontSize: '1.25rem', letterSpacing: '0.06em' }}>
-            <span className="brand-icon">
-              <Dumbbell size={18} />
-            </span>
-            <span>{data?.settings.gymName || 'FORGE & IRON'}</span>
-          </Link>
-
-          <nav
-            className="nav-links"
-            aria-label="Primary"
-            style={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.78rem', fontWeight: 700 }}
-          >
-            <a href="#trainers">Trainers</a>
-            <a href="#schedule">Schedule</a>
-            <a href="#leaderboard">Leaderboard</a>
-            <a href="#memberships">Memberships</a>
-            <Link to="/legal">Policies</Link>
-          </nav>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle />
-            {user ? (
-              <Link
-                to={
-                  user.role === 'admin'
-                    ? '/admin'
-                    : user.role === 'trainer' || user.role === 'worker'
-                    ? '/staff'
-                    : '/portal'
-                }
-                className="btn btn-primary btn-sm"
-              >
-                {user.role === 'admin'
-                  ? 'Admin Panel'
-                  : user.role === 'trainer' || user.role === 'worker'
-                  ? 'Staff & Trainer Portal'
-                  : 'Member Portal'}
-                <ArrowRight size={15} />
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" className="btn btn-ghost btn-sm">
-                  Sign In
-                </Link>
-                <Link to="/login?mode=register" className="btn btn-primary btn-sm">
-                  Join Club
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <PublicHeader gymName={data?.settings.gymName} openHours={data?.settings.openHours} />
 
       {/* Live Announcement Bar */}
       {data?.settings.announcement && (
@@ -423,43 +343,69 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Editorial 3-Pillar Club Standards Strip */}
-      <section style={{ padding: '44px 0', borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-elevated)' }}>
+      {/* About Gym Preview Strip + Load More */}
+      <section id="about" style={{ padding: '44px 0', borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-elevated)' }}>
         <div
           className="container"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-            gap: 28,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24,
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>01</span>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>QR Attendance &amp; Streaks</h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Scan the front-desk QR code to log daily attendance, protect your streak, and climb the club leaderboard.
-            </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
+            <div>
+              <span className="mono" style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--accent)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                About Forge &amp; Iron
+              </span>
+              <h2 style={{ fontSize: 'clamp(1.45rem, 2.8vw, 2rem)', fontWeight: 700, marginTop: 4 }}>
+                Strength Foundry &amp; Athletic Club in Indiranagar
+              </h2>
+              <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', maxWidth: '64ch', marginTop: 4 }}>
+                Calibrated powerlifting platforms, Olympic barbell velocity coaching, Indian nutrition tracking, and QR-verified consistency.
+              </p>
+            </div>
+            <Link to="/about" className="btn btn-secondary btn-sm">
+              Read Our Story · Load More
+              <ArrowRight size={14} />
+            </Link>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>02</span>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Smart Workout &amp; Calorie Engine</h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              PPL, Upper/Lower, or Custom body-part splits tailored to your age, height, weight, and goal with live form guides.
-            </p>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>03</span>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Transparent Billing &amp; Classes</h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Reserve floor classes in 1 click, pay at the counter or via WhatsApp scanner, and track bills effortlessly.
-            </p>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+              gap: 24,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>01</span>
+              <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>QR Attendance &amp; Streaks</h3>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                Scan the front-desk QR code to log daily Entry &amp; Exit, protect your streak, and climb the club leaderboard.
+              </p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>02</span>
+              <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>Smart Workout &amp; Diet Engine</h3>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                PPL, Upper/Lower, or Custom body-part splits paired with Indian meal protein &amp; hydration targets.
+              </p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>03</span>
+              <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>Private Coach Chat &amp; GST Billing</h3>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                Book 1-on-1 PT slots, chat with coaches without sharing phone numbers, and download GST receipts.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Club Facilities Scrolling Carousel */}
-      <section style={{ padding: '56px 0', borderTop: '1px solid var(--border-subtle)' }}>
-        <div className="container">
+      <section id="gallery" style={{ padding: '56px 0', borderTop: '1px solid var(--border-subtle)' }}>
+        <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <GymGalleryCarousel
             images={
               (data?.settings as any)?.galleryImages || [
@@ -496,31 +442,96 @@ export default function LandingPage() {
               ]
             }
           />
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <Link to="/gallery" className="btn btn-secondary btn-sm">
+              Load More · View All Gym Photos
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Coaching Team & Trainers Section — Charcoal Contrast Band */}
+      {/* Coaching Team & Trainers Preview — Charcoal Contrast Band */}
       {((data?.settings as any)?.trainers?.length ?? 0) > 0 && (
-        <section id="trainers" className="band-charcoal" style={{ padding: '72px 0' }}>
+        <section id="trainers" className="band-charcoal" style={{ padding: '64px 0' }}>
           <div className="container">
-            <div style={{ marginBottom: 28 }}>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-slab)',
-                  fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
-                  fontWeight: 400,
-                  textTransform: 'uppercase',
-                  color: '#ffffff',
-                }}
-              >
-                Certified Coaches &amp; Trainers
-              </h2>
-              <div className="accent-rule" />
-              <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
-                Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
-              </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
+              <div>
+                <h2
+                  style={{
+                    fontFamily: 'var(--font-slab)',
+                    fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
+                    fontWeight: 400,
+                    textTransform: 'uppercase',
+                    color: '#ffffff',
+                  }}
+                >
+                  Certified Coaches &amp; Trainers
+                </h2>
+                <div className="accent-rule" />
+                <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
+                  Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
+                </p>
+              </div>
+              <Link to="/team" className="btn btn-primary btn-sm">
+                Meet Full Team ({(data?.settings as any)?.trainers?.length}) · Load More
+                <ArrowRight size={14} />
+              </Link>
             </div>
-            <TrainerShowcase trainers={(data?.settings as any)?.trainers || []} />
+            <TrainerShowcase trainers={((data?.settings as any)?.trainers || []).slice(0, 2)} />
+          </div>
+        </section>
+      )}
+
+      {/* People Reviews Preview Section */}
+      {(data?.reviews?.length ?? 0) > 0 && (
+        <section id="reviews" style={{ padding: '60px 0', borderTop: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+          <div className="container">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
+              <div>
+                <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 700 }}>
+                  What Our Members Say
+                </h2>
+                <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>
+                  Verified reviews from active athletes training at FORGE &amp; IRON.
+                </p>
+              </div>
+              <Link to="/reviews" className="btn btn-secondary btn-sm">
+                Read All Reviews · Load More
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                gap: 16,
+              }}
+            >
+              {(data?.reviews || []).slice(0, 3).map((rev) => (
+                <article
+                  key={rev.id}
+                  className="panel"
+                  style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 3, color: '#f59e0b' }}>
+                      {Array.from({ length: rev.rating || 5 }).map((_, i) => (
+                        <Star key={i} size={14} fill="#f59e0b" />
+                      ))}
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.55 }}>
+                      &ldquo;{rev.quote}&rdquo;
+                    </p>
+                  </div>
+                  <div style={{ paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{rev.author}</div>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{rev.badge}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       )}

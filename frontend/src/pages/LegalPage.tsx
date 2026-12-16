@@ -1,27 +1,10 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Dumbbell, FileText, HeartPulse, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
-import ThemeToggle from '../components/ThemeToggle';
+import { FileText, HeartPulse, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
+import PublicHeader from '../components/PublicHeader';
 
 export default function LegalPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={18} />
-            </span>
-            <span>FORGE &amp; IRON</span>
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle />
-            <Link to="/" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={15} />
-              Back to Club
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="container" style={{ padding: '40px 24px', maxWidth: 920, display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div>

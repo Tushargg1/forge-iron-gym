@@ -1,0 +1,288 @@
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  Award,
+  Calendar,
+  Dumbbell,
+  FileText,
+  Home,
+  Image as ImageIcon,
+  Info,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  MessageSquareQuote,
+  Trophy,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { clearAuth, getStoredUser } from '../api';
+import ThemeToggle from './ThemeToggle';
+
+interface PublicHeaderProps {
+  gymName?: string;
+  openHours?: string;
+}
+
+export default function PublicHeader({
+  gymName = 'FORGE & IRON',
+  openHours = 'MON–SAT 5:30 AM – 10:30 PM',
+}: PublicHeaderProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const user = getStoredUser();
+
+  const portalPath =
+    user?.role === 'admin'
+      ? '/admin'
+      : user?.role === 'trainer' || user?.role === 'worker'
+      ? '/staff'
+      : '/portal';
+
+  const navItems = [
+    { to: '/', label: 'Home', Icon: Home },
+    { to: '/about', label: 'About Gym', Icon: Info },
+    { to: '/team', label: 'Coaching Team', Icon: Award },
+    { to: '/gallery', label: 'Gym Gallery', Icon: ImageIcon },
+    { to: '/reviews', label: 'Member Reviews', Icon: MessageSquareQuote },
+    { to: '/classes', label: 'Classes & Events', Icon: Calendar },
+    { to: '/#leaderboard', label: 'Leaderboard', Icon: Trophy },
+    { to: '/legal', label: 'Legal & Safety', Icon: FileText },
+  ];
+
+  return (
+    <>
+      {/* Top Crimson Utility Bar */}
+      <div className="utility-bar">
+        <div
+          className="container"
+          style={{
+            minHeight: 38,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+            paddingBlock: 6,
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <MapPin size={13} />
+              INDIRANAGAR, BENGALURU
+            </span>
+            <span className="utility-hours" style={{ opacity: 0.85 }}>
+              {openHours}
+            </span>
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Link to="/login" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              My Account
+            </Link>
+            <Link to="/login?mode=register" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              Join Today
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Header */}
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="btn btn-secondary btn-sm"
+              aria-label="Open side navigation"
+              style={{ padding: '0 10px' }}
+            >
+              <Menu size={17} />
+            </button>
+            <Link to="/" className="brand-mark" style={{ fontSize: '1.18rem', letterSpacing: '0.05em' }}>
+              <span className="brand-icon">
+                <Dumbbell size={18} />
+              </span>
+              <span>{gymName}</span>
+            </Link>
+          </div>
+
+          <nav
+            className="nav-links"
+            aria-label="Primary"
+            style={{ textTransform: 'uppercase', letterSpacing: '0.07em', fontSize: '0.76rem', fontWeight: 700 }}
+          >
+            <Link to="/about">About</Link>
+            <Link to="/team">Team</Link>
+            <Link to="/gallery">Gallery</Link>
+            <Link to="/reviews">Reviews</Link>
+            <Link to="/classes">Classes</Link>
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ThemeToggle />
+            {user ? (
+              <Link to={portalPath} className="btn btn-primary btn-sm">
+                {user.role === 'admin'
+                  ? 'Admin Panel'
+                  : user.role === 'trainer' || user.role === 'worker'
+                  ? 'Staff Desk'
+                  : 'Member Portal'}
+                <ArrowRight size={14} />
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost btn-sm">
+                  Sign In
+                </Link>
+                <Link to="/login?mode=register" className="btn btn-primary btn-sm">
+                  Join Club
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-out Side Navbar Drawer */}
+      {drawerOpen && (
+        <div
+          onClick={() => setDrawerOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.52)',
+            zIndex: 85,
+          }}
+        />
+      )}
+
+      <aside
+        aria-label="Site Side Navigation"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          width: 290,
+          maxWidth: '86vw',
+          zIndex: 90,
+          backgroundColor: 'var(--bg-elevated)',
+          borderRight: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--shadow-elevated)',
+          padding: '20px 18px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 18,
+          overflowY: 'auto',
+          transform: drawerOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 220ms var(--ease-out)',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Link to="/" onClick={() => setDrawerOpen(false)} className="brand-mark">
+              <span className="brand-icon">
+                <Dumbbell size={17} />
+              </span>
+              <span>{gymName}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="btn btn-ghost btn-sm"
+              aria-label="Close side navigation"
+            >
+              <X size={17} />
+            </button>
+          </div>
+
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {navItems.map(({ to, label, Icon }) => {
+              const active = location.pathname === to;
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`btn sidebar-nav-btn ${active ? 'btn-primary' : 'btn-ghost'}`}
+                >
+                  <Icon size={16} />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Theme Toggle + Login & Sign Up inside Side Navbar */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            paddingTop: 14,
+            borderTop: '1px solid var(--border-subtle)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+              Theme
+            </span>
+            <ThemeToggle />
+          </div>
+
+          {user ? (
+            <>
+              <Link
+                to={portalPath}
+                onClick={() => setDrawerOpen(false)}
+                className="btn btn-primary btn-sm"
+                style={{ width: '100%' }}
+              >
+                Open Dashboard
+                <ArrowRight size={14} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  clearAuth();
+                  setDrawerOpen(false);
+                  navigate('/login');
+                }}
+                className="btn btn-secondary btn-sm"
+                style={{ width: '100%' }}
+              >
+                <LogOut size={14} />
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <Link
+                to="/login"
+                onClick={() => setDrawerOpen(false)}
+                className="btn btn-secondary btn-sm"
+              >
+                <LogIn size={14} />
+                Login
+              </Link>
+              <Link
+                to="/login?mode=register"
+                onClick={() => setDrawerOpen(false)}
+                className="btn btn-primary btn-sm"
+              >
+                <UserPlus size={14} />
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}

@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
-  ArrowRight,
   Calendar,
   Clock,
-  Dumbbell,
   MapPin,
   Search,
   Sparkles,
   Users,
 } from 'lucide-react';
-import { apiFetch, getStoredUser } from '../api';
-import ThemeToggle from '../components/ThemeToggle';
+import { apiFetch } from '../api';
+import PublicHeader from '../components/PublicHeader';
 import BrandLoader from '../components/BrandLoader';
 
 const WEEKDAYS = [
@@ -47,7 +43,6 @@ export default function ClassesDirectoryPage() {
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Class' | 'Event' | 'Workshop'>('All');
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDayFilter>('all');
   const [search, setSearch] = useState('');
-  const user = getStoredUser();
 
   useEffect(() => {
     apiFetch<{ classes: any[]; settings?: { gymName?: string } }>('/public/overview')
@@ -85,38 +80,7 @@ export default function ClassesDirectoryPage() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={18} />
-            </span>
-            <span>{gymName}</span>
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle />
-            <Link to="/" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={15} />
-              Back to Home
-            </Link>
-            <Link
-              to={
-                user
-                  ? user.role === 'admin'
-                    ? '/admin?tab=classes'
-                    : user.role === 'trainer' || user.role === 'worker'
-                    ? '/staff?tab=classes'
-                    : '/portal?tab=classes'
-                  : '/login'
-              }
-              className="btn btn-primary btn-sm"
-            >
-              {user ? 'Reserve in Portal' : 'Sign In to Book'}
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader gymName={gymName} />
 
       <main className="container" style={{ padding: '36px 24px 72px', display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div>

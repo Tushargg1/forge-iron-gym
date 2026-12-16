@@ -47,6 +47,63 @@ router.get('/overview', (req, res) => {
   const enrichedTrainers = enrichTrainerCards(db, today);
   const { checkInCode, ...publicSettings } = db.settings;
 
+  const clubReviews = [
+    {
+      id: 'rev_1',
+      author: 'Aarav Mehta',
+      badge: 'Quarterly Performance · 11d Streak',
+      rating: 5,
+      quote:
+        'Scanning the reception QR and seeing my Push/Pull/Legs split update with calorie burn keeps me consistent even on busy workdays in Indiranagar.',
+      verified: true,
+    },
+    {
+      id: 'rev_2',
+      author: 'Ananya Sharma',
+      badge: 'Annual Elite · 19d Streak',
+      rating: 5,
+      quote:
+        'Calibrated plates, Olympic platforms, and real coaching. The Sunday snatch clinics added 12 kg to my overhead squat in two months.',
+      verified: true,
+    },
+    {
+      id: 'rev_3',
+      author: 'Meera Iyer',
+      badge: 'Personal Coaching · 14d Streak',
+      rating: 5,
+      quote:
+        'Zero crowded commercial gym chaos. Coaches track our form, and having in-app trainer chat without sharing phone numbers feels super professional.',
+      verified: true,
+    },
+    {
+      id: 'rev_4',
+      author: 'Zara Kapoor',
+      badge: 'Quarterly Performance · 9d Streak',
+      rating: 5,
+      quote:
+        'The Indian diet & protein tracker paired with 1-on-1 PT slots made hitting 110g protein daily effortless.',
+      verified: true,
+    },
+    {
+      id: 'rev_5',
+      author: 'Priya Nair',
+      badge: 'Annual Elite · 8d Streak',
+      rating: 5,
+      quote:
+        'Cleanest locker rooms, great ventilation, and transparent GST billing right inside the portal.',
+      verified: true,
+    },
+    {
+      id: 'rev_6',
+      author: 'Rohan Kulkarni',
+      badge: 'Monthly Iron · Combat Studio',
+      rating: 5,
+      quote:
+        'Thursday evening boxing conditioning and turf sleds with Coach Arjun are easily the best workout hour in Bengaluru.',
+      verified: true,
+    },
+  ];
+
   return res.json({
     settings: {
       ...publicSettings,
@@ -54,6 +111,7 @@ router.get('/overview', (req, res) => {
     },
     classes: classesPreview,
     leaderboardPreview,
+    reviews: clubReviews,
     stats: {
       activeMembers: db.users.filter((u) => u.role === 'member' && u.status === 'active').length,
       weeklyClasses: db.classes.length,

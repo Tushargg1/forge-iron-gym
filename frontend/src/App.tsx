@@ -11,6 +11,10 @@ const StaffPortal = lazy(() => import('./pages/StaffPortal'));
 const CheckInPage = lazy(() => import('./pages/CheckInPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 const ClassesDirectoryPage = lazy(() => import('./pages/ClassesDirectoryPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const TeamPage = lazy(() => import('./pages/TeamPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 
 function RouteLoader() {
   return <BrandLoader fullScreen label="Forge & Iron" sublabel="Opening module..." />;
@@ -47,6 +51,10 @@ export default function App() {
           <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
           <Route path="/legal" element={<LegalPage />} />
           <Route path="/classes" element={<ClassesDirectoryPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/checkin" element={<CheckInPage />} />
           <Route
             path="/portal"
