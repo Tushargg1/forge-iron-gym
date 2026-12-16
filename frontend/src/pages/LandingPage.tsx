@@ -78,21 +78,58 @@ export default function LandingPage() {
 
   return (
     <div>
-      {/* Topbar */}
+      {/* Top Crimson Utility Bar */}
+      <div className="utility-bar">
+        <div
+          className="container"
+          style={{
+            minHeight: 38,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+            paddingBlock: 6,
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <MapPin size={13} />
+              INDIRANAGAR, BENGALURU
+            </span>
+            <span style={{ opacity: 0.85 }}>{data?.settings.openHours || 'MON–SAT 5:30 AM – 10:30 PM'}</span>
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Link to="/login" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              My Account
+            </Link>
+            <Link to="/login?mode=register" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              Join Today
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Editorial Header */}
       <header className="topbar">
         <div className="container topbar-inner">
-          <Link to="/" className="brand-mark">
+          <Link to="/" className="brand-mark" style={{ fontSize: '1.25rem', letterSpacing: '0.06em' }}>
             <span className="brand-icon">
               <Dumbbell size={18} />
             </span>
             <span>{data?.settings.gymName || 'FORGE & IRON'}</span>
           </Link>
 
-          <nav className="nav-links" aria-label="Primary">
+          <nav
+            className="nav-links"
+            aria-label="Primary"
+            style={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.78rem', fontWeight: 700 }}
+          >
             <a href="#trainers">Trainers</a>
-            <a href="#schedule">Schedule &amp; Events</a>
+            <a href="#schedule">Schedule</a>
             <a href="#leaderboard">Leaderboard</a>
             <a href="#memberships">Memberships</a>
+            <Link to="/legal">Policies</Link>
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -162,17 +199,8 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Full-Bleed Dark Editorial Hero Section */}
-      <section
-        style={{
-          padding: '72px 0 68px',
-          backgroundImage:
-            'linear-gradient(105deg, rgba(11,11,14,0.92) 0%, rgba(11,11,14,0.78) 52%, rgba(11,11,14,0.68) 100%), url(/images/gym-floor.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          color: 'var(--text-on-obsidian)',
-        }}
-      >
+      {/* Full-Bleed Washed Editorial Hero Section */}
+      <section className="hero-editorial" style={{ padding: '72px 0 68px', borderBottom: '1px solid var(--border-subtle)' }}>
         <div
           className="container"
           style={{
@@ -182,79 +210,83 @@ export default function LandingPage() {
             alignItems: 'center',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <h1
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <span
+              className="mono"
               style={{
-                fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
+                fontSize: '0.76rem',
                 fontWeight: 700,
-                letterSpacing: '-0.03em',
-                color: 'var(--text-on-obsidian)',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'var(--accent)',
               }}
             >
-              Train daily. Build{' '}
-              <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, color: 'var(--accent)' }}>
-                unbroken
-              </span>{' '}
-              streaks.
+              Est. 2024 · Strength &amp; Athletic Club
+            </span>
+            <h1
+              style={{
+                fontFamily: 'var(--font-slab)',
+                fontSize: 'clamp(2.4rem, 5vw, 3.85rem)',
+                fontWeight: 400,
+                lineHeight: 1.04,
+                letterSpacing: '0.01em',
+                textTransform: 'uppercase',
+                color: 'var(--text-primary)',
+              }}
+            >
+              Forged Against{' '}
+              <span style={{ color: 'var(--accent)' }}>Excuses.</span>
             </h1>
+            <div className="accent-rule" />
             <p
               style={{
-                fontSize: '1.1rem',
-                color: 'rgba(245, 242, 235, 0.8)',
+                fontSize: '1.05rem',
+                color: 'var(--text-secondary)',
                 maxWidth: '46ch',
+                lineHeight: 1.65,
               }}
             >
               Scan the reception QR every session, follow body-tailored workout splits with live
-              calorie burn, reserve coach-led classes, and manage dues in one athletic club portal.
+              calorie burn, chat privately with certified coaches, and manage dues in one athletic club portal.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 8 }}>
               <Link
-                to={user ? (user.role === 'admin' ? '/admin' : '/portal') : '/login'}
+                to={
+                  user
+                    ? user.role === 'admin'
+                      ? '/admin'
+                      : user.role === 'trainer' || user.role === 'worker'
+                      ? '/staff'
+                      : '/portal'
+                    : '/login'
+                }
                 className="btn btn-primary"
               >
-                {user ? 'Open Dashboard' : 'Member & Admin Login'}
+                {user ? 'Open Dashboard' : 'Member & Staff Login'}
                 <ArrowRight size={17} />
               </Link>
-              <a
-                href="#schedule"
-                className="btn btn-secondary"
-                style={{
-                  backgroundColor: 'rgba(245, 242, 235, 0.08)',
-                  borderColor: 'rgba(245, 242, 235, 0.24)',
-                  color: 'var(--text-on-obsidian)',
-                }}
-              >
+              <a href="#schedule" className="btn btn-secondary">
                 Explore Classes &amp; Timings
               </a>
             </div>
-
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 24,
-                paddingTop: 14,
-                borderTop: '1px solid rgba(245, 242, 235, 0.14)',
-                color: 'rgba(245, 242, 235, 0.75)',
-                fontSize: '0.875rem',
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Clock size={16} color="var(--accent)" />
-                {data?.settings.openHours || 'Mon–Sat 5:30 AM – 10:30 PM'}
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <MapPin size={16} color="var(--accent)" />
-                {data?.settings.address || 'Indiranagar, Bengaluru'}
-              </span>
-            </div>
           </div>
 
-          {/* Frosted Glass Live Club Pulse Card */}
-          <div className="glass-card" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* High-Contrast Charcoal Live Club Pulse Card */}
+          <div
+            className="band-charcoal"
+            style={{
+              padding: 26,
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-elevated)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+            }}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-on-obsidian)' }}>
+                <h2 style={{ fontSize: '1.25rem', letterSpacing: '0.04em', textTransform: 'uppercase', color: '#ffffff' }}>
                   Live Streak Leaders
                 </h2>
                 <p style={{ fontSize: '0.84rem', color: 'var(--text-muted-on-obsidian)', marginTop: 2 }}>
@@ -459,15 +491,24 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Coaching Team & Trainers Section */}
+      {/* Coaching Team & Trainers Section — Charcoal Contrast Band */}
       {((data?.settings as any)?.trainers?.length ?? 0) > 0 && (
-        <section id="trainers" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
+        <section id="trainers" className="band-charcoal" style={{ padding: '72px 0' }}>
           <div className="container">
             <div style={{ marginBottom: 28 }}>
-              <h2 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.25rem)', fontWeight: 700 }}>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-slab)',
+                  fontSize: 'clamp(1.75rem, 3.2vw, 2.4rem)',
+                  fontWeight: 400,
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                }}
+              >
                 Certified Coaches &amp; Trainers
               </h2>
-              <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
+              <div className="accent-rule" />
+              <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
                 Train under specialized strength, Olympic lifting, metabolic conditioning, and recovery coaches.
               </p>
             </div>
@@ -768,45 +809,111 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--border-subtle)',
-          padding: '40px 0',
-          backgroundColor: 'var(--bg-elevated)',
-        }}
-      >
+      {/* Asymmetric Split Editorial Footer */}
+      <footer>
         <div
-          className="container"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 20,
-            fontSize: '0.875rem',
-            color: 'var(--text-secondary)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
-              {data?.settings.gymName || 'FORGE & IRON'}
-            </strong>
-            <span>{data?.settings.address} · {data?.settings.openHours}</span>
-            <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              GSTIN: {(data?.settings as any)?.gstin || '29AABCF4829K1Z5'} · Emergency Desk: {data?.settings.contactPhone || '+91 80 4120 8800'}
-            </span>
+          {/* Left Dark Photo CTA */}
+          <div
+            style={{
+              padding: '56px 36px',
+              backgroundImage:
+                'linear-gradient(120deg, rgba(17,17,20,0.88), rgba(17,17,20,0.78)), url(/images/training-zone.jpg)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              color: '#ffffff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              gap: 14,
+            }}
+          >
+            <h2
+              style={{
+                fontFamily: 'var(--font-slab)',
+                fontSize: 'clamp(1.7rem, 3vw, 2.3rem)',
+                fontWeight: 400,
+                textTransform: 'uppercase',
+                color: '#ffffff',
+              }}
+            >
+              Ready to Train With Discipline?
+            </h2>
+            <div className="accent-rule" />
+            <p style={{ color: 'rgba(247,245,242,0.82)', maxWidth: '42ch', fontSize: '0.95rem' }}>
+              Step onto the Indiranagar floor, scan your daily QR, and train under India&apos;s strongest coaching roster.
+            </p>
+            <div style={{ paddingTop: 6 }}>
+              <Link to="/login?mode=register" className="btn btn-primary">
+                Claim Your Membership
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Link to="/legal#terms">Terms</Link>
-            <Link to="/legal#privacy">Privacy (DPDP)</Link>
-            <Link to="/legal#waiver">Liability Waiver</Link>
-            <Link to="/legal#refunds">Refunds</Link>
-            <Link to="/legal#safety">Safety Rules</Link>
-            <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Shield size={14} color="var(--accent)" />
-              Portal Login
-            </Link>
+
+          {/* Right Paper Info & Links */}
+          <div
+            style={{
+              padding: '56px 36px',
+              backgroundColor: 'var(--bg-surface)',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 28,
+            }}
+          >
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                gap: 24,
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                  Club &amp; Training
+                </span>
+                <a href="#trainers" style={{ fontSize: '0.9rem' }}>Coaches &amp; Scores</a>
+                <a href="#schedule" style={{ fontSize: '0.9rem' }}>Classes &amp; Timings</a>
+                <a href="#leaderboard" style={{ fontSize: '0.9rem' }}>Streak Leaderboard</a>
+                <a href="#memberships" style={{ fontSize: '0.9rem' }}>Membership Plans</a>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                  Legal &amp; Safety
+                </span>
+                <Link to="/legal#terms" style={{ fontSize: '0.9rem' }}>Terms &amp; Conditions</Link>
+                <Link to="/legal#privacy" style={{ fontSize: '0.9rem' }}>DPDP Privacy Policy</Link>
+                <Link to="/legal#waiver" style={{ fontSize: '0.9rem' }}>Liability Waiver</Link>
+                <Link to="/legal#refunds" style={{ fontSize: '0.9rem' }}>Refund Policy</Link>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--accent)', textTransform: 'uppercase' }}>
+                  Portals
+                </span>
+                <Link to="/login" style={{ fontSize: '0.9rem' }}>Member Portal</Link>
+                <Link to="/login" style={{ fontSize: '0.9rem' }}>Trainer &amp; Staff Desk</Link>
+                <Link to="/login" style={{ fontSize: '0.9rem' }}>Admin Center</Link>
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              <strong>{data?.settings.gymName || 'FORGE & IRON'}</strong> · {data?.settings.address} ·{' '}
+              {data?.settings.contactPhone || '+91 80 4120 8800'}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Black Compliance Bar */}
+        <div className="band-black" style={{ padding: '14px 0', fontSize: '0.78rem', color: '#a8a398' }}>
+          <div className="container" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+            <span>© 2026 {data?.settings.gymName || 'FORGE & IRON'} Athletic Club. All rights reserved.</span>
+            <span className="mono">GSTIN: {(data?.settings as any)?.gstin || '29AABCF4829K1Z5'} · Bengaluru, India</span>
           </div>
         </div>
       </footer>

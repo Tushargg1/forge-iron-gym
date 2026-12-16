@@ -112,14 +112,18 @@ button {
 
 .btn-primary {
   background-color: var(--accent);
+  border-color: var(--accent);
   color: var(--accent-contrast);
-  box-shadow: 0 4px 14px rgba(217, 78, 31, 0.25);
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(234, 0, 41, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-hover);
+  background-color: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(217, 78, 31, 0.34);
+  box-shadow: 0 6px 20px rgba(234, 0, 41, 0.24);
 }
 
 .btn-secondary {
@@ -262,6 +266,47 @@ button {
     var(--accent-soft),
     transparent 70%
   );
+}
+
+.utility-bar {
+  background-color: var(--accent-utility);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.accent-rule {
+  width: 72px;
+  height: 3px;
+  background-color: var(--accent);
+  margin: 14px 0;
+}
+
+.band-charcoal {
+  background-color: #26262b;
+  color: #f7f5f2;
+}
+
+.band-black {
+  background-color: #09090b;
+  color: #f7f5f2;
+}
+
+.hero-editorial {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(255, 255, 255, 0.65) 100%),
+    url('/images/gym-floor.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+:root[data-theme='dark'] .hero-editorial {
+  background-image:
+    linear-gradient(105deg, rgba(11, 11, 14, 0.93) 0%, rgba(11, 11, 14, 0.8) 55%, rgba(11, 11, 14, 0.68) 100%),
+    url('/images/gym-floor.jpg');
 }
 
 .capacity-track {

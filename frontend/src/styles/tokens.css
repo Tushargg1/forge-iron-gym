@@ -1,25 +1,26 @@
 :root {
-  --bg-canvas: #f5f2eb;
+  --bg-canvas: #f7f5f2;
   --bg-elevated: #ffffff;
-  --bg-surface: #ece8df;
-  --bg-surface-hover: #e2ddd2;
-  --bg-topbar: rgba(245, 242, 235, 0.88);
-  --bg-row-hover: rgba(17, 17, 20, 0.03);
-  --bg-obsidian: #111114;
-  --bg-obsidian-card: #1a1a20;
-  --text-on-obsidian: #f5f2eb;
-  --text-muted-on-obsidian: #a8a398;
+  --bg-surface: #f1efeb;
+  --bg-surface-hover: #e6e2dc;
+  --bg-topbar: rgba(255, 255, 255, 0.96);
+  --bg-row-hover: rgba(31, 22, 24, 0.03);
+  --bg-obsidian: #18181b;
+  --bg-obsidian-card: #222227;
+  --text-on-obsidian: #f7f5f2;
+  --text-muted-on-obsidian: #b8b3aa;
 
-  --border-subtle: rgba(17, 17, 20, 0.09);
-  --border-strong: rgba(17, 17, 20, 0.22);
+  --border-subtle: rgba(31, 22, 24, 0.1);
+  --border-strong: rgba(31, 22, 24, 0.24);
 
-  --text-primary: #111114;
-  --text-secondary: #4e4c46;
-  --text-muted: #78746c;
+  --text-primary: #1f1618;
+  --text-secondary: #453e3e;
+  --text-muted: #76706d;
 
-  --accent: #d94e1f;
-  --accent-hover: #bf4117;
-  --accent-soft: rgba(217, 78, 31, 0.11);
+  --accent: #ea0029;
+  --accent-hover: #c90022;
+  --accent-utility: #bf1e2e;
+  --accent-soft: rgba(234, 0, 41, 0.1);
   --accent-contrast: #ffffff;
 
   --status-ok: #1d7a4f;
@@ -29,53 +30,55 @@
   --status-danger: #c53030;
   --status-danger-soft: rgba(197, 48, 48, 0.11);
 
-  --shadow-card: 0 1px 2px rgba(17, 17, 20, 0.04), 0 12px 32px rgba(17, 17, 20, 0.05);
-  --shadow-elevated: 0 20px 50px rgba(17, 17, 20, 0.14);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(0, 0, 0, 0.06);
+  --shadow-elevated: 0 18px 46px rgba(0, 0, 0, 0.14);
 
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-slab: 'Alfa Slab One', Georgia, serif;
+  --font-display: 'Fjalla One', 'Work Sans', system-ui, sans-serif;
+  --font-serif: 'Alfa Slab One', Georgia, serif;
+  --font-body: 'Work Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
   --radius-pill: 999px;
 
-  --container-max: 1220px;
+  --container-max: 1200px;
   --dur-fast: 160ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root[data-theme='dark'] {
-  --bg-canvas: #09090b;
-  --bg-elevated: #121216;
-  --bg-surface: #19191f;
-  --bg-surface-hover: #23232b;
-  --bg-topbar: rgba(9, 9, 11, 0.86);
-  --bg-row-hover: rgba(255, 255, 255, 0.03);
-  --bg-obsidian: #0e0e12;
-  --bg-obsidian-card: #16161c;
+  --bg-canvas: #0b0b0e;
+  --bg-elevated: #141418;
+  --bg-surface: #1b1b21;
+  --bg-surface-hover: #25252d;
+  --bg-topbar: rgba(14, 14, 18, 0.94);
+  --bg-row-hover: rgba(255, 255, 255, 0.035);
+  --bg-obsidian: #070709;
+  --bg-obsidian-card: #121216;
 
-  --border-subtle: rgba(245, 242, 235, 0.09);
-  --border-strong: rgba(245, 242, 235, 0.22);
+  --border-subtle: rgba(247, 245, 242, 0.1);
+  --border-strong: rgba(247, 245, 242, 0.24);
 
-  --text-primary: #f5f2eb;
-  --text-secondary: #a8a398;
-  --text-muted: #706c63;
+  --text-primary: #f7f5f2;
+  --text-secondary: #b5b0a8;
+  --text-muted: #7b766e;
 
-  --accent: #e85d26;
-  --accent-hover: #f26d38;
-  --accent-soft: rgba(232, 93, 38, 0.15);
-  --accent-contrast: #09090b;
+  --accent: #ea0029;
+  --accent-hover: #ff1e42;
+  --accent-utility: #bf1e2e;
+  --accent-soft: rgba(234, 0, 41, 0.18);
+  --accent-contrast: #ffffff;
 
   --status-ok: #2e9e6b;
-  --status-ok-soft: rgba(46, 158, 107, 0.15);
+  --status-ok-soft: rgba(46, 158, 107, 0.16);
   --status-warn: #e5a00d;
-  --status-warn-soft: rgba(229, 160, 13, 0.15);
+  --status-warn-soft: rgba(229, 160, 13, 0.16);
   --status-danger: #e14b4b;
-  --status-danger-soft: rgba(225, 75, 75, 0.15);
+  --status-danger-soft: rgba(225, 75, 75, 0.16);
 
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
