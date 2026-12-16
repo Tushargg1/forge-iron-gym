@@ -79,37 +79,52 @@ export default function GalleryPage() {
             position: 'fixed',
             inset: 0,
             zIndex: 95,
-            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            backgroundColor: 'rgba(10, 12, 16, 0.9)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
             display: 'grid',
             placeItems: 'center',
-            padding: 20,
+            padding: 16,
           }}
         >
-          <div
-            className="panel"
-            onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: 860, width: '100%', overflow: 'hidden' }}
+          <button
+            type="button"
+            aria-label="Close expanded photo"
+            onClick={() => setSelected(null)}
+            style={{
+              position: 'fixed',
+              top: 16,
+              right: 16,
+              zIndex: 96,
+              width: 38,
+              height: 38,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(15, 17, 21, 0.78)',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.28)',
+              display: 'grid',
+              placeItems: 'center',
+              padding: 0,
+            }}
           >
-            <img
-              src={selected.url}
-              alt={selected.title}
-              style={{ width: '100%', maxHeight: '70vh', objectFit: 'cover', display: 'block' }}
-            />
-            <div style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <div>
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{selected.title}</h3>
-                {selected.caption && (
-                  <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                    {selected.caption}
-                  </p>
-                )}
-              </div>
-              <button type="button" onClick={() => setSelected(null)} className="btn btn-secondary btn-sm">
-                <X size={16} />
-                Close
-              </button>
-            </div>
-          </div>
+            <X size={18} />
+          </button>
+
+          <img
+            src={selected.url}
+            alt={selected.title}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '94vw',
+              maxHeight: '88vh',
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: '0 24px 64px rgba(0, 0, 0, 0.55)',
+              display: 'block',
+            }}
+          />
         </div>
       )}
     </div>
