@@ -1,6 +1,13 @@
 import { Component, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import LegalPage from './pages/LegalPage';
+import ClassesDirectoryPage from './pages/ClassesDirectoryPage';
+import AboutPage from './pages/AboutPage';
+import TeamPage from './pages/TeamPage';
+import GalleryPage from './pages/GalleryPage';
+import ReviewsPage from './pages/ReviewsPage';
 import BrandLoader from './components/BrandLoader';
 import { getStoredUser, getToken } from './api';
 
@@ -24,17 +31,10 @@ function lazyWithRetry<T extends ComponentType<any>>(
   });
 }
 
-const LoginPage = lazyWithRetry(() => import('./pages/LoginPage'));
 const MemberPortal = lazyWithRetry(() => import('./pages/MemberPortal'));
 const AdminPanel = lazyWithRetry(() => import('./pages/AdminPanel'));
 const StaffPortal = lazyWithRetry(() => import('./pages/StaffPortal'));
 const CheckInPage = lazyWithRetry(() => import('./pages/CheckInPage'));
-const LegalPage = lazyWithRetry(() => import('./pages/LegalPage'));
-const ClassesDirectoryPage = lazyWithRetry(() => import('./pages/ClassesDirectoryPage'));
-const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
-const TeamPage = lazyWithRetry(() => import('./pages/TeamPage'));
-const GalleryPage = lazyWithRetry(() => import('./pages/GalleryPage'));
-const ReviewsPage = lazyWithRetry(() => import('./pages/ReviewsPage'));
 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
