@@ -861,6 +861,37 @@ export default function StaffPortal() {
           />
         </Suspense>
       )}
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav" aria-label="Staff Mobile Navigation">
+        {(
+          [
+            ['attendance', 'QR', QrCode],
+            ['floor', 'Floor', Users],
+            ['classes', 'Classes', Calendar],
+            ...(isTrainer
+              ? ([['chats', 'Chats', MessageSquare]] as const)
+              : ([['queries', 'Query', HelpCircle]] as const)),
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="mobile-bottom-btn"
+        >
+          <Menu size={18} />
+          <span>Menu</span>
+        </button>
+      </nav>
     </div>
   );
 }

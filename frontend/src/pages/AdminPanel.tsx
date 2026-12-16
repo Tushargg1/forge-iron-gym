@@ -3213,6 +3213,28 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav" aria-label="Admin Mobile Navigation">
+        {(
+          [
+            ['overview', 'Home', LayoutDashboard],
+            ['members', 'Members', Users],
+            ['staff', 'Staff', Award],
+            ['attendance', 'QR/Att', CheckSquare],
+            ['fees', 'Fees', CreditCard],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

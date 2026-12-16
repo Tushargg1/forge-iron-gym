@@ -2188,6 +2188,39 @@ export default function MemberPortal() {
           </div>
         </div>
       )}
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile Quick Navigation">
+        {(
+          [
+            ['overview', 'Home', Flame],
+            ['workouts', 'Workout', Activity],
+            ['nutrition', 'Diet', Utensils],
+            ['chat', 'Coach', MessageSquare],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => {
+            setQrScanMode(streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'checkout' : 'checkin');
+            setShowQrScanner(true);
+          }}
+          className="mobile-bottom-btn"
+          style={{ color: 'var(--accent)' }}
+        >
+          <QrCode size={18} />
+          <span>{streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'QR Exit' : 'QR Scan'}</span>
+        </button>
+      </nav>
     </div>
   );
 }
