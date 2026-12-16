@@ -594,8 +594,17 @@ export default function LandingPage() {
                 Reserve your spot inside the Member Portal. Capacity updates in real time.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ position: 'relative', minWidth: 220, flex: '1 1 220px' }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 10,
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                width: '100%',
+                maxWidth: 620,
+              }}
+            >
+              <div style={{ position: 'relative', minWidth: 220, flex: '1 1 240px' }}>
                 <Search size={15} style={{ position: 'absolute', left: 11, top: 13, color: 'var(--text-muted)' }} />
                 <input
                   className="input"
@@ -606,13 +615,21 @@ export default function LandingPage() {
                   aria-label="Search classes and events"
                 />
               </div>
-              <div className="pill-group">
+              <div
+                className="pill-group"
+                style={{
+                  flex: '1 1 260px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                }}
+              >
                 {(['All', 'Class', 'Event', 'Workshop'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setFilter(tab)}
                     className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ width: '100%', padding: '0 8px' }}
                   >
                     {tab}
                   </button>
