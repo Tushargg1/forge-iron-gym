@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 export interface ReviewCardItem {
   id: string;
@@ -14,127 +13,20 @@ interface ReviewsCarouselProps {
 }
 
 export default function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    if (reviews.length <= 1 || paused) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % reviews.length;
-        const el = trackRef.current;
-        if (el) {
-          const child = el.children[next] as HTMLElement | undefined;
-          if (child) {
-            el.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
-          }
-        }
-        return next;
-      });
-    }, 3800);
-    return () => clearInterval(timer);
-  }, [reviews.length, paused]);
-
   if (!reviews || reviews.length === 0) return null;
 
-  function scrollToIndex(idx: number) {
-    const wrapped = (idx + reviews.length) % reviews.length;
-    setActiveIndex(wrapped);
-    const el = trackRef.current;
-    if (el) {
-      const child = el.children[wrapped] as HTMLElement | undefined;
-      if (child) {
-        el.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
-      }
-    }
-  }
+  const looped = reviews.length > 1 ? [...reviews, ...reviews] : reviews;
 
   return (
-    <div
-      style={{ position: 'relative' }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setPaused(false)}
-    >
-      {reviews.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => scrollToIndex(activeIndex - 1)}
-            aria-label="Previous review"
-            style={{
-              position: 'absolute',
-              left: 8,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 4,
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(15, 17, 21, 0.68)',
-              backdropFilter: 'blur(6px)',
-              WebkitBackdropFilter: 'blur(6px)',
-              color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.28)',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
-              display: 'grid',
-              placeItems: 'center',
-              padding: 0,
-            }}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToIndex(activeIndex + 1)}
-            aria-label="Next review"
-            style={{
-              position: 'absolute',
-              right: 8,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              zIndex: 4,
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(15, 17, 21, 0.68)',
-              backdropFilter: 'blur(6px)',
-              WebkitBackdropFilter: 'blur(6px)',
-              color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.28)',
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
-              display: 'grid',
-              placeItems: 'center',
-              padding: 0,
-            }}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </>
-      )}
-
-      <div
-        ref={trackRef}
-        className="gallery-scroll-track"
-        style={{
-          display: 'flex',
-          gap: 16,
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollBehavior: 'smooth',
-          paddingBottom: 4,
-          WebkitOverflowScrolling: 'touch',
-        }}
-      >
-        {reviews.map((rev) => (
+    <div className="reviews-marquee-viewport">
+      <div className="reviews-marquee-track">
+        {looped.map((rev, idx) => (
           <article
-            key={rev.id}
+            key={`${rev.id}-${idx}`}
             className="panel"
             style={{
-              flex: '0 0 min(84vw, 340px)',
-              scrollSnapAlign: 'start',
+              width: 'min(82vw, 330px)',
+              flexShrink: 0,
               padding: 20,
               display: 'flex',
               flexDirection: 'column',

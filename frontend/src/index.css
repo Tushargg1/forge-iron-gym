@@ -1043,3 +1043,32 @@ button {
     flex: initial;
   }
 }
+
+/* Continuous Self-Moving Reviews Marquee */
+@keyframes reviews-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.reviews-marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.reviews-marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: reviews-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.reviews-marquee-viewport:hover .reviews-marquee-track,
+.reviews-marquee-viewport:active .reviews-marquee-track {
+  animation-play-state: paused;
+}
