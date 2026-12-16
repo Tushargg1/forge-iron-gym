@@ -1031,6 +1031,12 @@ button {
   scroll-snap-align: start;
 }
 
+.plans-nav-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (min-width: 1024px) {
   .plans-row {
     display: grid;
@@ -1041,6 +1047,10 @@ button {
 
   .plans-row-card {
     flex: initial;
+  }
+
+  .plans-nav-arrows {
+    display: none;
   }
 }
 

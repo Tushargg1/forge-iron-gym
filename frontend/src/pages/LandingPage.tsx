@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Flame,
   Clock,
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Users,
   Search,
   Star,
@@ -80,7 +82,24 @@ export default function LandingPage() {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState('');
+  const plansRef = useRef<HTMLDivElement | null>(null);
+  const [planScroll, setPlanScroll] = useState({ left: false, right: true });
   const user = getStoredUser();
+
+  function updatePlanScroll() {
+    const el = plansRef.current;
+    if (!el) return;
+    setPlanScroll({
+      left: el.scrollLeft > 8,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8,
+    });
+  }
+
+  useEffect(() => {
+    updatePlanScroll();
+    window.addEventListener('resize', updatePlanScroll);
+    return () => window.removeEventListener('resize', updatePlanScroll);
+  }, [loading, data?.settings?.plans?.length]);
 
   async function handleReviewSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -804,16 +823,66 @@ export default function LandingPage() {
       {/* Membership Plans — Obsidian Dark Contrast Band */}
       <section id="memberships" className="obsidian-band" style={{ padding: '72px 0' }}>
         <div className="container">
-          <div style={{ marginBottom: 32 }}>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
-              Membership Tiers
-            </h2>
-            <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
-              Automated fee due reminders, transparent INR renewals, and full member portal access.
-            </p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 32 }}>
+            <div>
+              <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
+                Membership Tiers
+              </h2>
+              <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
+                Automated fee due reminders, transparent INR renewals, and full member portal access.
+              </p>
+            </div>
+            {(planScroll.left || planScroll.right) && (
+              <div className="plans-nav-arrows">
+                <button
+                  type="button"
+                  aria-label="Scroll membership plans left"
+                  disabled={!planScroll.left}
+                  onClick={() => plansRef.current?.scrollBy({ left: -280, behavior: 'smooth' })}
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    padding: 0,
+                    backgroundColor: planScroll.left ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
+                    border: `1px solid ${planScroll.left ? 'var(--accent)' : 'rgba(255, 255, 255, 0.14)'}`,
+                    color: planScroll.left ? '#ffffff' : 'rgba(255, 255, 255, 0.3)',
+                    boxShadow: planScroll.left ? '0 4px 14px rgba(234, 0, 41, 0.38)' : 'none',
+                    opacity: planScroll.left ? 1 : 0.55,
+                    transition: 'all 180ms ease',
+                  }}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Scroll membership plans right"
+                  disabled={!planScroll.right}
+                  onClick={() => plansRef.current?.scrollBy({ left: 280, behavior: 'smooth' })}
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: '50%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    padding: 0,
+                    backgroundColor: planScroll.right ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
+                    border: `1px solid ${planScroll.right ? 'var(--accent)' : 'rgba(255, 255, 255, 0.14)'}`,
+                    color: planScroll.right ? '#ffffff' : 'rgba(255, 255, 255, 0.3)',
+                    boxShadow: planScroll.right ? '0 4px 14px rgba(234, 0, 41, 0.38)' : 'none',
+                    opacity: planScroll.right ? 1 : 0.55,
+                    transition: 'all 180ms ease',
+                  }}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="plans-row">
+          <div ref={plansRef} onScroll={updatePlanScroll} className="plans-row">
             {loading &&
               [1, 2, 3, 4].map((n) => (
                 <div key={n} className="obsidian-card plans-row-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
