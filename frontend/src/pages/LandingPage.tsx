@@ -96,7 +96,7 @@ export default function LandingPage() {
               <MapPin size={13} />
               INDIRANAGAR, BENGALURU
             </span>
-            <span style={{ opacity: 0.85 }}>{data?.settings.openHours || 'MON–SAT 5:30 AM – 10:30 PM'}</span>
+            <span className="utility-hours" style={{ opacity: 0.85 }}>{data?.settings.openHours || 'MON–SAT 5:30 AM – 10:30 PM'}</span>
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <Link to="/login" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>
@@ -168,10 +168,11 @@ export default function LandingPage() {
       {/* Live Announcement Bar */}
       {data?.settings.announcement && (
         <div
+          className="announcement-bar"
           style={{
-            backgroundColor: 'var(--accent-soft)',
-            borderBottom: '1px solid rgba(232, 93, 38, 0.28)',
-            padding: '10px 0',
+            backgroundColor: 'var(--bg-surface)',
+            borderBottom: '1px solid var(--border-subtle)',
+            padding: '9px 0',
           }}
         >
           <div
@@ -248,7 +249,7 @@ export default function LandingPage() {
               Scan the reception QR every session, follow body-tailored workout splits with live
               calorie burn, chat privately with certified coaches, and manage dues in one athletic club portal.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 8 }}>
+            <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, paddingTop: 8 }}>
               <Link
                 to={
                   user
@@ -339,8 +340,8 @@ export default function LandingPage() {
                     <span
                       className={`rank-chip ${idx === 0 ? 'is-top' : ''}`}
                       style={{
-                        backgroundColor: idx === 0 ? 'rgba(232, 93, 38, 0.25)' : 'rgba(255,255,255,0.1)',
-                        color: idx === 0 ? '#ff8a5b' : '#f5f2eb',
+                        backgroundColor: idx === 0 ? 'rgba(234, 0, 41, 0.28)' : 'rgba(255,255,255,0.1)',
+                        color: idx === 0 ? '#ff6b85' : '#f5f2eb',
                       }}
                     >
                       #{idx + 1}
@@ -376,7 +377,7 @@ export default function LandingPage() {
                   <div style={{ textAlign: 'right' }}>
                     <div
                       className="mono tabular"
-                      style={{ fontWeight: 700, color: '#ff7f4d', fontSize: '0.95rem' }}
+                      style={{ fontWeight: 700, color: '#ff6b85', fontSize: '0.95rem' }}
                     >
                       {member.currentStreak}d streak
                     </div>
@@ -403,7 +404,7 @@ export default function LandingPage() {
               }}
             >
               <span>Scan reception QR on arrival</span>
-              <Link to="/login" style={{ color: '#ff7f4d', fontWeight: 600 }}>
+              <Link to="/login" style={{ color: '#ff6b85', fontWeight: 600 }}>
                 Log Today&apos;s Session
               </Link>
             </div>

@@ -727,8 +727,26 @@ button {
     font-size: 0.72rem;
   }
 
+  .utility-hours {
+    display: none;
+  }
+
+  .announcement-bar {
+    padding: 7px 0 !important;
+    font-size: 0.78rem !important;
+  }
+
   .hero-editorial {
-    padding: 44px 0 40px !important;
+    padding: 36px 0 36px !important;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-cta-row .btn {
+    width: 100%;
   }
 
   .topbar-inner {
