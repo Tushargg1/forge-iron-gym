@@ -159,40 +159,6 @@ export default function LandingPage() {
     <div>
       <PublicHeader gymName={data?.settings.gymName} openHours={data?.settings.openHours} />
 
-      {/* Live Announcement Bar */}
-      {data?.settings.announcement && (
-        <div
-          className="announcement-bar"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderBottom: '1px solid var(--border-subtle)',
-            padding: '9px 0',
-          }}
-        >
-          <div
-            className="container"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap',
-              fontSize: '0.875rem',
-            }}
-          >
-            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-              {data.settings.announcement}
-            </span>
-            <a
-              href="#schedule"
-              style={{ color: 'var(--accent)', fontWeight: 600, whiteSpace: 'nowrap' }}
-            >
-              View Events
-            </a>
-          </div>
-        </div>
-      )}
-
       {/* Full-Bleed Official 3D Barbell Loader Hero */}
       <BarbellLoaderHero lines={['Add', 'weight']} brand="FORGE" defaultLoad={[25, 20]} autoPlay />
 
