@@ -61,7 +61,7 @@ export default function WorkoutPlanner({
   streaks?: any;
 }) {
   const [data, setData] = useState<any>(initialData || null);
-  const [selectedDay, setSelectedDay] = useState<string>(getTodayWeekday());
+  const selectedDay = getTodayWeekday();
   const [loading, setLoading] = useState(!initialData);
   const [savingBio, setSavingBio] = useState(false);
   const [previewEx, setPreviewEx] = useState<any>(null);
@@ -632,34 +632,26 @@ export default function WorkoutPlanner({
               Tailored for {biometrics.age} yrs · {biometrics.heightCm} cm · {biometrics.weightKg} kg · {biometrics.goal}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {PLAN_OPTIONS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                disabled={!activeMembership}
-                onClick={() => handleSelectPlan(p)}
-                className={`btn btn-sm ${planType === p ? 'btn-primary' : 'btn-secondary'}`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Day Selector */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {weeklySchedule.map((d: any) => (
-            <button
-              key={d.day}
-              type="button"
-              onClick={() => setSelectedDay(d.day)}
-              className={`btn btn-sm ${selectedDay === d.day ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ border: '1px solid var(--border-subtle)' }}
+          <label className="field" style={{ minWidth: 190, flex: '1 1 190px', maxWidth: 260 }}>
+            <span className="field-label" style={{ fontSize: '0.75rem' }}>Selected Split</span>
+            <select
+              className="select"
+              disabled={!activeMembership}
+              value={planType}
+              onChange={(e) => handleSelectPlan(e.target.value)}
+              aria-label="Select workout split"
+              style={{
+                borderColor: 'var(--accent)',
+                fontWeight: 700,
+              }}
             >
-              {d.day.slice(0, 3)}
-            </button>
-          ))}
+              {PLAN_OPTIONS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {dayObj && (
