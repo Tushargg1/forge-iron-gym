@@ -32,6 +32,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Lock background page scrolling whenever any modal or slide-out drawer is open */
+html:has([role='dialog']),
+body:has([role='dialog']),
+html:has(.portal-sidebar.is-open),
+body:has(.portal-sidebar.is-open),
+html:has(.public-drawer.is-open),
+body:has(.public-drawer.is-open) {
+  overflow: hidden !important;
+}
+
+[role='dialog'],
+.portal-sidebar,
+.public-drawer {
+  overscroll-behavior: contain;
+}
+
 h1,
 h2,
 h3,

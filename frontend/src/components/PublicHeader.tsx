@@ -172,6 +172,7 @@ export default function PublicHeader({
 
       <aside
         aria-label="Site Side Navigation"
+        className={`public-drawer ${drawerOpen ? 'is-open' : ''}`}
         style={{
           position: 'fixed',
           top: 0,
