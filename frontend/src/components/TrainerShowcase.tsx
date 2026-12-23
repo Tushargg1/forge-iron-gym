@@ -80,12 +80,11 @@ function TrainerLanyardItem({
     >
       {/* Compact Name / Role Caption + Actions (details live on the back of the 3D badge) */}
       <div
-        className="panel"
         style={{
-          padding: '10px 12px',
+          padding: '12px 14px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 8,
+          gap: 10,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

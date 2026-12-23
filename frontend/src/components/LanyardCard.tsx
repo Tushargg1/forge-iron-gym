@@ -25,12 +25,13 @@ export default function LanyardCard({
 }: LanyardCardProps) {
   return (
     <article
-      className={className}
+      className={`panel ${className}`.trim()}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        gap: 10,
+        alignItems: 'stretch',
+        padding: 0,
+        overflow: 'hidden',
         ...style,
       }}
     >
@@ -39,10 +40,9 @@ export default function LanyardCard({
           position: 'relative',
           width: '100%',
           height: 410,
-          borderRadius: 'var(--radius-lg)',
           background:
             'radial-gradient(ellipse 80% 70% at 50% 45%, rgba(234, 0, 41, 0.12), rgba(14, 14, 18, 0.06) 75%)',
-          border: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--border-subtle)',
           overflow: 'hidden',
         }}
       >
@@ -81,7 +81,7 @@ export default function LanyardCard({
         </span>
       </div>
 
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
         {children}
       </div>
     </article>
