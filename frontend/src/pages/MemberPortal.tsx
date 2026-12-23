@@ -1645,12 +1645,13 @@ export default function MemberPortal() {
                       placeholder="e.g. UPI Ref 435612890123 or Paid cash to Coach"
                     />
                   </label>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10 }}>
                     <button
                       type="button"
                       disabled={requestingPay}
                       onClick={() => handleRequestPayment('Paid at Counter')}
-                      className="btn btn-secondary btn-sm"
+                      className="btn btn-secondary"
+                      style={{ width: '100%' }}
                     >
                       <CheckCircle2 size={15} />
                       Paid at the Counter
@@ -1662,8 +1663,8 @@ export default function MemberPortal() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn btn-secondary btn-sm"
-                      style={{ color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
+                      className="btn btn-secondary"
+                      style={{ width: '100%', color: 'var(--status-ok)', borderColor: 'rgba(29, 122, 79, 0.35)' }}
                     >
                       <MessageCircle size={15} />
                       Pay Online (Ask Scanner on WhatsApp)
@@ -1672,7 +1673,8 @@ export default function MemberPortal() {
                       type="button"
                       disabled={requestingPay}
                       onClick={() => handleRequestPayment('Online / UPI Scanner')}
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-primary"
+                      style={{ width: '100%' }}
                     >
                       Mark Online Payment as Paid
                     </button>
