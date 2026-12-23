@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api';
 import PublicHeader from '../components/PublicHeader';
-import MembershipPlansFolder, { type GymPlan } from '../components/MembershipPlansFolder';
+import PixelCard from '../components/PixelCard';
+import type { GymPlan } from '../components/MembershipPlansFolder';
 
 export default function PlansPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -42,12 +43,122 @@ export default function PlansPage() {
                 Fees &amp; Membership Plans
               </h1>
               <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 10, fontSize: '1rem', lineHeight: 1.6 }}>
-                Open the plans folder below to explore every tier. Zero hidden joining fees, automated due reminders,
-                and instant GST tax invoices inside the member portal.
+                Zero hidden joining fees, automated due reminders, and instant GST tax invoices inside the member
+                portal.
               </p>
             </div>
 
-            <MembershipPlansFolder plans={plans} loading={loading} darkSurface />
+            {loading ? (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                  gap: 18,
+                }}
+              >
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="obsidian-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div className="skeleton" style={{ height: 22, width: '60%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                    <div className="skeleton" style={{ height: 34, width: '45%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                    <div className="skeleton" style={{ height: 70, width: '100%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                  gap: 18,
+                }}
+              >
+                {plans.map((plan, i) => {
+                  const isPopular = i === 1;
+                  return (
+                    <PixelCard
+                      key={plan.name}
+                      variant={isPopular ? 'crimson' : 'default'}
+                      active={isPopular}
+                      className="obsidian-card panel-interactive"
+                      style={{
+                        padding: 24,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: 18,
+                        borderColor: isPopular ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
+                        boxShadow: isPopular
+                          ? '0 0 0 1px var(--accent), 0 0 28px rgba(234, 0, 41, 0.25), var(--shadow-elevated)'
+                          : undefined,
+                      }}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
+                            {plan.name}
+                          </h3>
+                          {isPopular && <span className="badge badge-accent">Popular</span>}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                          <span className="mono tabular" style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--text-on-obsidian)' }}>
+                            ₹{plan.price.toLocaleString('en-IN')}
+                          </span>
+                          <span style={{ color: 'var(--text-muted-on-obsidian)', fontSize: '0.86rem' }}>
+                            / {plan.durationDays} days
+                          </span>
+                        </div>
+
+                        <ul
+                          style={{
+                            listStyle: 'none',
+                            padding: 0,
+                            margin: '4px 0 0',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 8,
+                          }}
+                        >
+                          {plan.perks.map((perk) => (
+                            <li
+                              key={perk}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                fontSize: '0.88rem',
+                                color: 'var(--text-muted-on-obsidian)',
+                              }}
+                            >
+                              <Check size={15} color="#34d399" style={{ flexShrink: 0 }} />
+                              <span>{perk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <Link
+                        to={`/login?mode=register&plan=${encodeURIComponent(plan.name)}`}
+                        className={`btn ${isPopular ? 'btn-primary' : 'btn-secondary'}`}
+                        style={{
+                          width: '100%',
+                          ...(!isPopular
+                            ? {
+                                backgroundColor: 'rgba(255,255,255,0.07)',
+                                borderColor: 'rgba(255,255,255,0.18)',
+                                color: 'var(--text-on-obsidian)',
+                              }
+                            : {}),
+                        }}
+                      >
+                        Start {plan.name}
+                        <ArrowRight size={15} />
+                      </Link>
+                    </PixelCard>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
