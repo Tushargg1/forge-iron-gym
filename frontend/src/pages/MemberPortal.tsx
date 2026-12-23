@@ -451,23 +451,51 @@ export default function MemberPortal() {
     <div>
       {/* Mobile Header */}
       <header className="portal-mobile-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
+            style={{ padding: '0 10px', flexShrink: 0 }}
           >
             <Menu size={17} />
           </button>
-          <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={16} />
+          <Link to="/" className="brand-mark" style={{ fontSize: '1rem', whiteSpace: 'nowrap' }}>
+            <span className="brand-icon" style={{ width: 28, height: 28, flexShrink: 0 }}>
+              <Dumbbell size={15} />
             </span>
             <span>FORGE &amp; IRON</span>
           </Link>
         </div>
-        <ThemeToggle />
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => setTab('profile')}
+          aria-label="Open profile"
+          style={{ padding: '0 10px', gap: 6, flexShrink: 0 }}
+        >
+          <span
+            style={{
+              width: 20,
+              height: 20,
+              borderRadius: '50%',
+              backgroundColor: user.avatarColor || 'var(--accent)',
+              color: '#fff',
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: '0.62rem',
+              fontWeight: 700,
+            }}
+          >
+            {user.name
+              .split(' ')
+              .map((n: string) => n[0])
+              .join('')
+              .slice(0, 2)}
+          </span>
+          <span style={{ fontSize: '0.78rem' }}>Profile</span>
+        </button>
       </header>
 
       {sidebarOpen && (
@@ -476,7 +504,8 @@ export default function MemberPortal() {
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.45)',
+            backgroundColor: 'rgba(0,0,0,0.48)',
+            backdropFilter: 'blur(2px)',
             zIndex: 65,
           }}
         />
@@ -485,11 +514,11 @@ export default function MemberPortal() {
       <div className="portal-shell">
         {/* Left Sidebar */}
         <aside className={`portal-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Link to="/" className="brand-mark">
-                <span className="brand-icon">
-                  <Dumbbell size={18} />
+              <Link to="/" className="brand-mark" style={{ fontSize: '1.05rem' }}>
+                <span className="brand-icon" style={{ width: 30, height: 30 }}>
+                  <Dumbbell size={16} />
                 </span>
                 <span>FORGE &amp; IRON</span>
               </Link>
@@ -498,34 +527,35 @@ export default function MemberPortal() {
                 className="btn btn-ghost btn-sm mobile-only-btn"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close menu"
+                style={{ padding: '0 8px' }}
               >
-                <X size={16} />
+                <X size={17} />
               </button>
             </div>
 
             {/* Member Summary Card in Sidebar */}
             <div
               style={{
-                padding: 14,
+                padding: 12,
                 borderRadius: 'var(--radius-md)',
                 backgroundColor: 'var(--bg-surface)',
                 border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
+                gap: 8,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div
                   style={{
-                    width: 38,
-                    height: 38,
+                    width: 36,
+                    height: 36,
                     borderRadius: 'var(--radius-pill)',
                     backgroundColor: user.avatarColor || 'var(--accent)',
                     display: 'grid',
                     placeItems: 'center',
                     fontWeight: 700,
-                    fontSize: '0.9rem',
+                    fontSize: '0.85rem',
                     color: '#fff',
                     flexShrink: 0,
                   }}
@@ -537,28 +567,28 @@ export default function MemberPortal() {
                     .slice(0, 2)}
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {user.name}
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {user.membershipPlan}
                   </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
-                <span className="badge badge-accent mono tabular">
-                  <Flame size={12} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontSize: '0.72rem', paddingTop: 7, borderTop: '1px solid var(--border-subtle)' }}>
+                <span className="badge badge-accent mono tabular" style={{ fontSize: '0.7rem', padding: '2px 7px' }}>
+                  <Flame size={11} />
                   {streaks.currentStreak}d streak
                 </span>
-                <span className="mono tabular" style={{ color: 'var(--text-muted)' }}>
+                <span className="mono tabular" style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                   Due {user.feeDueDate}
                 </span>
               </div>
             </div>
 
             {/* Sidebar Navigation */}
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label="Member Portal">
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }} aria-label="Member Portal">
               {(
                 [
                   ['overview', 'Attendance & Streaks', Flame],
@@ -584,7 +614,7 @@ export default function MemberPortal() {
                   }}
                   className={`btn sidebar-nav-btn ${tab === key ? 'btn-primary' : 'btn-ghost'}`}
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                   <span>{label}</span>
                 </button>
               ))}
@@ -592,26 +622,47 @@ export default function MemberPortal() {
           </div>
 
           {/* Sidebar Footer */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              Indiranagar, Bengaluru · 5:30 AM – 10:30 PM ·{' '}
-              <Link to="/legal" style={{ color: 'var(--accent)', fontWeight: 600 }}>
-                Terms, DPDP &amp; Waiver
-              </Link>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              padding: 12,
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <span
+                className="mono"
+                style={{
+                  fontSize: '0.66rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.09em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Appearance
+              </span>
+              <ThemeToggle variant="segmented" />
             </div>
             <InstallAppButton />
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <ThemeToggle />
-              <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm">
-                <LogOut size={15} />
-                Sign Out
-              </button>
-            </div>
+            <button type="button" onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
+              <LogOut size={15} />
+              Sign Out
+            </button>
             {user.role === 'admin' && (
               <Link to="/admin" className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
                 Switch to Admin Panel
               </Link>
             )}
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.35 }}>
+              <Link to="/legal" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                Terms, DPDP &amp; Waiver
+              </Link>
+            </div>
           </div>
         </aside>
 
