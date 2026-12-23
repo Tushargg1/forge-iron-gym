@@ -3,6 +3,7 @@ import OfficialPixelCard from './official/PixelCard';
 
 interface PixelCardProps {
   variant?: 'default' | 'crimson';
+  active?: boolean;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -14,6 +15,7 @@ interface PixelCardProps {
  */
 export default function PixelCard({
   variant = 'default',
+  active = false,
   className = '',
   style,
   children,
@@ -23,6 +25,7 @@ export default function PixelCard({
   return (
     <OfficialPixelCard
       variant={isCrimson ? 'pink' : 'default'}
+      trigger={active ? 'always' : 'hover'}
       colors={
         isCrimson
           ? ['#fecdd3', '#ff6b85', '#ea0029']

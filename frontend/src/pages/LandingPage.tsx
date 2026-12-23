@@ -98,6 +98,10 @@ export default function LandingPage() {
   const [reviewSuccess, setReviewSuccess] = useState('');
   const plansRef = useRef<HTMLDivElement | null>(null);
   const [planScroll, setPlanScroll] = useState({ left: false, right: true });
+  const [activePlanIdx, setActivePlanIdx] = useState(0);
+  const [isMobilePlans, setIsMobilePlans] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
   const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
   const location = useLocation();
   const user = getStoredUser();
@@ -117,11 +121,26 @@ export default function LandingPage() {
 
   function updatePlanScroll() {
     const el = plansRef.current;
+    const mobile = window.innerWidth < 1024;
+    setIsMobilePlans(mobile);
     if (!el) return;
     setPlanScroll({
       left: el.scrollLeft > 8,
       right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8,
     });
+    if (mobile && el.children.length > 0) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      Array.from(el.children).forEach((child, idx) => {
+        const htmlChild = child as HTMLElement;
+        const dist = Math.abs(htmlChild.offsetLeft - el.scrollLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      setActivePlanIdx(bestIdx);
+    }
   }
 
   useEffect(() => {
@@ -974,17 +993,24 @@ export default function LandingPage() {
                 </div>
               ))}
             {!loading &&
-              (data?.settings.plans || []).map((plan, i) => (
+              (data?.settings.plans || []).map((plan, i) => {
+              const isHighlighted = isMobilePlans ? i === activePlanIdx : i === 1;
+              return (
               <PixelCard
                 key={plan.name}
-                variant={i === 1 ? 'crimson' : 'default'}
+                variant={isHighlighted ? 'crimson' : 'default'}
+                active={isHighlighted}
                 className="obsidian-card panel-interactive plans-row-card"
                 style={{
                   padding: 26,
                   display: 'flex',
                   flexDirection: 'column',
-                  borderColor: i === 1 ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
-                  boxShadow: i === 1 ? '0 0 0 1px var(--accent), var(--shadow-elevated)' : undefined,
+                  borderColor: isHighlighted ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
+                  boxShadow: isHighlighted
+                    ? '0 0 0 1px var(--accent), 0 0 28px rgba(234, 0, 41, 0.25), var(--shadow-elevated)'
+                    : undefined,
+                  opacity: isMobilePlans && !isHighlighted ? 0.72 : 1,
+                  transition: 'border-color 220ms ease, box-shadow 220ms ease, opacity 220ms ease',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -1045,7 +1071,8 @@ export default function LandingPage() {
                   Start {plan.name}
                 </Link>
               </PixelCard>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
