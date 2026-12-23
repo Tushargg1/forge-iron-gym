@@ -52,6 +52,22 @@ export async function apiFetch<T = any>(
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (
+        res.status === 401 &&
+        token &&
+        !path.startsWith('/auth/login') &&
+        !path.startsWith('/auth/register') &&
+        !path.startsWith('/public/')
+      ) {
+        clearAuth();
+        if (
+          typeof window !== 'undefined' &&
+          !window.location.pathname.startsWith('/login')
+        ) {
+          const target = `${window.location.pathname}${window.location.search}`;
+          window.location.replace(`/login?redirect=${encodeURIComponent(target)}`);
+        }
+      }
       throw new Error(data.error || `Request failed (${res.status})`);
     }
     return data as T;
