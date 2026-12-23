@@ -17,7 +17,7 @@ export default function AboutPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicHeader gymName={settings?.gymName} openHours={settings?.openHours} />
 
-      <main className="container" style={{ padding: '40px 24px 72px', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <main className="container page-main" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div
           style={{
             display: 'grid',

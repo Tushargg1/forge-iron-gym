@@ -6,7 +6,7 @@ export default function LegalPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicHeader />
 
-      <main className="container" style={{ padding: '40px 24px', maxWidth: 920, display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <main className="container page-main" style={{ maxWidth: 920, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div>
           <span className="badge badge-accent">Legal, Safety &amp; Compliance</span>
           <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.4rem)', fontWeight: 700, marginTop: 10 }}>

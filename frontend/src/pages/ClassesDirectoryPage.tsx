@@ -82,7 +82,7 @@ export default function ClassesDirectoryPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicHeader gymName={gymName} />
 
-      <main className="container" style={{ padding: '36px 24px 72px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <main className="container page-main" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div>
           <span className="badge badge-accent">Full Schedule Directory</span>
           <h1 style={{ fontFamily: 'var(--font-slab)', fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 400, textTransform: 'uppercase', marginTop: 8 }}>
@@ -122,7 +122,7 @@ export default function ClassesDirectoryPage() {
           >
             {(
               [
-                ['day', 'Day View'],
+                ['day', 'Day'],
                 ['week', 'Weekly'],
                 ['month', 'Monthly'],
               ] as const
@@ -132,9 +132,9 @@ export default function ClassesDirectoryPage() {
                 type="button"
                 onClick={() => setTimeframe(key)}
                 className={`btn btn-sm ${timeframe === key ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ width: '100%', padding: '0 8px', whiteSpace: 'nowrap' }}
+                style={{ width: '100%', padding: '0 4px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
               >
-                <Calendar size={13} />
+                <Calendar size={13} className="hide-xs" />
                 {label}
               </button>
             ))}
@@ -148,7 +148,7 @@ export default function ClassesDirectoryPage() {
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-                gap: 4,
+                gap: 3,
               }}
             >
               {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => {
@@ -163,9 +163,9 @@ export default function ClassesDirectoryPage() {
                     className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
                     style={{
                       width: '100%',
-                      padding: '0 4px',
+                      padding: '0 2px',
                       minHeight: 34,
-                      fontSize: '0.78rem',
+                      fontSize: '0.72rem',
                       borderColor: !active && isToday ? 'var(--accent)' : undefined,
                       color: !active && isToday ? 'var(--accent)' : undefined,
                     }}
@@ -201,7 +201,7 @@ export default function ClassesDirectoryPage() {
               aria-label="Filter by category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as 'All' | 'Class' | 'Event' | 'Workshop')}
-              style={{ minHeight: 38, fontSize: '0.85rem' }}
+              style={{ minHeight: 38 }}
             >
               <option value="All">All Types</option>
               <option value="Class">Classes Only</option>
@@ -214,7 +214,7 @@ export default function ClassesDirectoryPage() {
               aria-label="Filter by time of day"
               value={timeOfDay}
               onChange={(e) => setTimeOfDay(e.target.value as TimeOfDayFilter)}
-              style={{ minHeight: 38, fontSize: '0.85rem' }}
+              style={{ minHeight: 38 }}
             >
               <option value="all">Any Time</option>
               <option value="morning">Morning (&lt;12 PM)</option>

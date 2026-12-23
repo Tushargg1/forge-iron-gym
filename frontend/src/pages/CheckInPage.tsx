@@ -103,7 +103,7 @@ export default function CheckInPage() {
         </div>
       </header>
 
-      <main className="container hero-backdrop" style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '40px 24px' }}>
+      <main className="container hero-backdrop page-main" style={{ flex: 1, display: 'grid', placeItems: 'center' }}>
         <div className="panel" style={{ width: '100%', maxWidth: 450, padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="stat-icon-chip">

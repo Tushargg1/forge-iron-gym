@@ -20,7 +20,7 @@ export default function TeamPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicHeader gymName={settings?.gymName} openHours={settings?.openHours} />
 
-      <main className="container" style={{ padding: '40px 24px 72px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <main className="container page-main" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
           <div>
             <span className="badge badge-accent">Coaching Roster</span>

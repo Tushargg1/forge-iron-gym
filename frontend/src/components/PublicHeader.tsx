@@ -92,7 +92,7 @@ export default function PublicHeader({
       {/* Main Header */}
       <header className="topbar">
         <div className="container topbar-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -106,16 +106,16 @@ export default function PublicHeader({
               to="/"
               className="brand-mark"
               style={{
-                fontSize: 'clamp(0.95rem, 3.6vw, 1.18rem)',
-                letterSpacing: '0.05em',
+                fontSize: 'clamp(0.9rem, 3.6vw, 1.18rem)',
+                letterSpacing: '0.04em',
                 whiteSpace: 'nowrap',
-                flexShrink: 0,
+                minWidth: 0,
               }}
             >
-              <span className="brand-icon">
+              <span className="brand-icon" style={{ flexShrink: 0 }}>
                 <Dumbbell size={18} />
               </span>
-              <span>{gymName}</span>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{gymName}</span>
             </Link>
           </div>
 

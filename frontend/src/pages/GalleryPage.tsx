@@ -21,7 +21,7 @@ export default function GalleryPage() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicHeader gymName={settings?.gymName} openHours={settings?.openHours} />
 
-      <main className="container" style={{ padding: '40px 24px 72px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <main className="container page-main" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div>
           <span className="badge badge-accent">Facility Tour</span>
           <h1 style={{ fontFamily: 'var(--font-slab)', fontSize: 'clamp(1.8rem, 3.5vw, 2.6rem)', fontWeight: 400, textTransform: 'uppercase', marginTop: 8 }}>

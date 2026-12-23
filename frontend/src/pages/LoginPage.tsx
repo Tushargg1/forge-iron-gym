@@ -119,7 +119,7 @@ export default function LoginPage() {
           style={{
             display: 'grid',
             placeItems: 'center',
-            padding: '24px 16px 48px',
+            padding: '20px 14px 48px',
           }}
         >
         <div
@@ -127,7 +127,7 @@ export default function LoginPage() {
           style={{
             width: '100%',
             maxWidth: 480,
-            padding: '24px 22px',
+            padding: '22px 18px',
             display: 'flex',
             flexDirection: 'column',
             gap: 18,
@@ -400,7 +400,7 @@ export default function LoginPage() {
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
               Quick Demo Login (1-Click)
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 126px), 1fr))', gap: 8 }}>
               <button
                 type="button"
                 className="btn btn-secondary"

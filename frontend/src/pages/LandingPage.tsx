@@ -284,15 +284,14 @@ export default function LandingPage() {
 
           {/* High-Contrast Charcoal Live Club Pulse Card */}
           <div
-            className="band-charcoal"
+            className="band-charcoal hero-pulse-card"
             style={{
-              padding: 26,
               borderRadius: 'var(--radius-lg)',
               boxShadow: 'var(--shadow-elevated)',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 18,
+              gap: 16,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -347,7 +346,7 @@ export default function LandingPage() {
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 auto' }}>
                     <span
                       className={`rank-chip ${idx === 0 ? 'is-top' : ''}`}
                       style={{
@@ -361,6 +360,7 @@ export default function LandingPage() {
                       style={{
                         width: 34,
                         height: 34,
+                        flexShrink: 0,
                         borderRadius: 'var(--radius-pill)',
                         backgroundColor: member.avatarColor,
                         display: 'grid',
@@ -376,13 +376,13 @@ export default function LandingPage() {
                         .join('')
                         .slice(0, 2)}
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <button
                         type="button"
                         onClick={() => setSelectedAthleteBadges(member)}
                         style={{
                           fontWeight: 600,
-                          fontSize: '0.9375rem',
+                          fontSize: '0.9rem',
                           color: 'var(--text-on-obsidian)',
                           background: 'none',
                           border: 'none',
@@ -391,16 +391,21 @@ export default function LandingPage() {
                           textDecoration: 'underline',
                           textDecorationColor: 'rgba(255, 255, 255, 0.35)',
                           textUnderlineOffset: 3,
+                          maxWidth: '100%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          display: 'block',
                         }}
                       >
                         {member.name}
                       </button>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted-on-obsidian)' }}>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted-on-obsidian)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {member.goal}
                       </div>
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 8 }}>
                     <div
                       className="mono tabular"
                       style={{ fontWeight: 700, color: '#ff6b85', fontSize: '0.95rem' }}
@@ -690,7 +695,7 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => setFilter(tab)}
                     className={`btn btn-sm ${filter === tab ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ width: '100%', padding: '0 8px' }}
+                    style={{ width: '100%', padding: '0 4px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
                   >
                     {tab}
                   </button>
