@@ -20,6 +20,7 @@ import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import ReviewsCarousel from '../components/ReviewsCarousel';
 import FlickeringGrid from '../components/FlickeringGrid';
 import MembershipPlansFolder from '../components/MembershipPlansFolder';
+import BarbellLoaderHero from '../components/BarbellLoaderHero';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 
 interface PublicOverview {
@@ -206,6 +207,16 @@ export default function LandingPage() {
             WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
           }}
         />
+        <div
+          className="container"
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            marginBottom: 28,
+          }}
+        >
+          <BarbellLoaderHero />
+        </div>
         <div
           className="container"
           style={{
