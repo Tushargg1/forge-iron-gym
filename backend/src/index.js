@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const { loadDb, pingDatabase } = require('./db');
+const { initDb, pingDatabase } = require('./db');
 
 const authRoutes = require('./routes/auth');
 const publicRoutes = require('./routes/public');
@@ -27,8 +27,7 @@ app.use(
 );
 app.use(express.json({ limit: '10mb' }));
 
-// Ensure DB initializes & seeds on boot
-loadDb();
+// DB initializes inside startServer() before listening
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -61,6 +60,17 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Forge & Iron API listening on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    const info = await initDb();
+    console.log(`Database ready (mode=${info.mode}, collections=${info.collections})`);
+  } catch (err) {
+    console.error('Database initialization failed:', err);
+    process.exit(1);
+  }
+  app.listen(PORT, () => {
+    console.log(`Forge & Iron API listening on port ${PORT}`);
+  });
+}
+
+startServer();

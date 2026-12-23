@@ -1122,83 +1122,174 @@ function purgeExpiredInactiveData(db) {
 }
 
 let dbCache = null;
+let pgSyncChain = Promise.resolve();
+let pgInitialized = false;
 
-function loadDb() {
-  if (dbCache) return dbCache;
+function ensureSchemaDefaults(data) {
+  if (!data.workoutLogs) data.workoutLogs = [];
+  if (!data.complaints) data.complaints = [];
+  if (!data.memberReviews) data.memberReviews = [];
+  if (!data.memberBadges) {
+    data.memberBadges = createSeedData().memberBadges;
+  }
+  if (!data.trainerRatings) {
+    data.trainerRatings = createSeedData().trainerRatings;
+  }
+  if (!data.trainerChats) {
+    data.trainerChats = createSeedData().trainerChats;
+  }
+  if (!data.adminQueries) {
+    data.adminQueries = createSeedData().adminQueries;
+  }
+  if (!data.ptBookings) {
+    data.ptBookings = createSeedData().ptBookings;
+  }
+  if (!data.nutritionLogs) {
+    data.nutritionLogs = createSeedData().nutritionLogs;
+  }
+  if (data.settings && !data.settings.calendarOverrides) {
+    data.settings.calendarOverrides = {};
+  }
+  if (data.settings && data.settings.lateThresholdMinutes === undefined) {
+    data.settings.lateThresholdMinutes = 15;
+  }
+  if (data.settings && data.settings.earlyExitThresholdMinutes === undefined) {
+    data.settings.earlyExitThresholdMinutes = 15;
+  }
+  if (data.settings && (!data.settings.galleryImages || data.settings.galleryImages.length <= 2)) {
+    data.settings.galleryImages = createSeedData().settings.galleryImages;
+  }
+  if (data.settings && !data.settings.trainers) {
+    data.settings.trainers = createSeedData().settings.trainers;
+  }
+  const hasStaffUsers = (data.users || []).some(
+    (u) => u.role === 'trainer' || u.role === 'worker'
+  );
+  if (!hasStaffUsers) {
+    const seeded = createSeedData();
+    const staffUsers = seeded.users.filter((u) => u.role === 'trainer' || u.role === 'worker');
+    data.users.push(...staffUsers);
+    const staffIds = new Set(staffUsers.map((u) => u.id));
+    data.attendance.push(...seeded.attendance.filter((a) => staffIds.has(a.userId)));
+  }
+  return data;
+}
+
+function loadLocalJsonDb() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(DB_FILE)) {
-    dbCache = createSeedData();
-    saveDb(dbCache);
-    return dbCache;
+    const seeded = createSeedData();
+    writeLocalJsonDb(seeded);
+    return seeded;
   }
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
-    dbCache = JSON.parse(raw);
-    if (!dbCache.workoutLogs) dbCache.workoutLogs = [];
-    if (!dbCache.complaints) dbCache.complaints = [];
-    if (!dbCache.memberReviews) dbCache.memberReviews = [];
-    if (!dbCache.memberBadges) {
-      dbCache.memberBadges = createSeedData().memberBadges;
-    }
-    if (!dbCache.trainerRatings) {
-      dbCache.trainerRatings = createSeedData().trainerRatings;
-    }
-    if (!dbCache.trainerChats) {
-      dbCache.trainerChats = createSeedData().trainerChats;
-    }
-    if (!dbCache.adminQueries) {
-      dbCache.adminQueries = createSeedData().adminQueries;
-    }
-    if (!dbCache.ptBookings) {
-      dbCache.ptBookings = createSeedData().ptBookings;
-    }
-    if (!dbCache.nutritionLogs) {
-      dbCache.nutritionLogs = createSeedData().nutritionLogs;
-    }
-    if (dbCache.settings && !dbCache.settings.calendarOverrides) {
-      dbCache.settings.calendarOverrides = {};
-    }
-    if (dbCache.settings && dbCache.settings.lateThresholdMinutes === undefined) {
-      dbCache.settings.lateThresholdMinutes = 15;
-    }
-    if (dbCache.settings && dbCache.settings.earlyExitThresholdMinutes === undefined) {
-      dbCache.settings.earlyExitThresholdMinutes = 15;
-    }
-    if (dbCache.settings && (!dbCache.settings.galleryImages || dbCache.settings.galleryImages.length <= 2)) {
-      dbCache.settings.galleryImages = createSeedData().settings.galleryImages;
-    }
-    if (dbCache.settings && !dbCache.settings.trainers) {
-      dbCache.settings.trainers = createSeedData().settings.trainers;
-    }
-    const hasStaffUsers = (dbCache.users || []).some(
-      (u) => u.role === 'trainer' || u.role === 'worker'
-    );
-    if (!hasStaffUsers) {
-      const seeded = createSeedData();
-      const staffUsers = seeded.users.filter((u) => u.role === 'trainer' || u.role === 'worker');
-      dbCache.users.push(...staffUsers);
-      const staffIds = new Set(staffUsers.map((u) => u.id));
-      dbCache.attendance.push(...seeded.attendance.filter((a) => staffIds.has(a.userId)));
-    }
-    purgeExpiredInactiveData(dbCache);
-    return dbCache;
+    return ensureSchemaDefaults(JSON.parse(raw));
   } catch (err) {
-    dbCache = createSeedData();
-    saveDb(dbCache);
-    return dbCache;
+    const seeded = createSeedData();
+    writeLocalJsonDb(seeded);
+    return seeded;
   }
 }
 
-function saveDb(data = dbCache) {
+function writeLocalJsonDb(data) {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   const tmpFile = `${DB_FILE}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tmpFile, DB_FILE);
+}
+
+async function ensurePgTable(pool) {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS gym_collections (
+      key TEXT PRIMARY KEY,
+      data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
+function queuePgSync(dataSnapshot) {
+  const pool = getPgPool();
+  if (!pool) return;
+  const entries = Object.entries(dataSnapshot).map(([key, value]) => [key, JSON.stringify(value)]);
+  pgSyncChain = pgSyncChain
+    .then(async () => {
+      await ensurePgTable(pool);
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        for (const [key, json] of entries) {
+          await client.query(
+            `INSERT INTO gym_collections (key, data, updated_at)
+             VALUES ($1, $2::jsonb, NOW())
+             ON CONFLICT (key)
+             DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+            [key, json]
+          );
+        }
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    })
+    .catch((err) => {
+      console.error('Neon Postgres background sync failed:', err.message);
+    });
+}
+
+async function initDb() {
+  const pool = getPgPool();
+  if (!pool) {
+    dbCache = loadLocalJsonDb();
+    purgeExpiredInactiveData(dbCache);
+    return { mode: 'json', collections: Object.keys(dbCache).length };
+  }
+
+  await ensurePgTable(pool);
+  const { rows } = await pool.query('SELECT key, data FROM gym_collections');
+  if (rows.length > 0) {
+    const assembled = {};
+    for (const row of rows) {
+      assembled[row.key] = row.data;
+    }
+    dbCache = ensureSchemaDefaults(assembled);
+    writeLocalJsonDb(dbCache);
+    pgInitialized = true;
+    purgeExpiredInactiveData(dbCache);
+    return { mode: 'neon-postgres', collections: rows.length };
+  }
+
+  // First boot with an empty Neon database: seed from local JSON (or defaults) and push to Neon
+  const initial = loadLocalJsonDb();
+  dbCache = initial;
+  pgInitialized = true;
+  queuePgSync(initial);
+  await pgSyncChain;
+  purgeExpiredInactiveData(dbCache);
+  return { mode: 'neon-postgres-seeded', collections: Object.keys(initial).length };
+}
+
+function loadDb() {
+  if (dbCache) return dbCache;
+  dbCache = loadLocalJsonDb();
+  purgeExpiredInactiveData(dbCache);
+  return dbCache;
+}
+
+function saveDb(data = dbCache) {
+  writeLocalJsonDb(data);
   dbCache = data;
+  if (getPgPool() && pgInitialized) {
+    queuePgSync(data);
+  }
 }
 
 function resetDb() {
@@ -1209,24 +1300,27 @@ function resetDb() {
 
 async function pingDatabase() {
   const db = loadDb();
+  const pool = getPgPool();
   const result = {
-    mode: process.env.DATABASE_URL ? 'postgres+json' : 'json',
+    mode: pool ? 'neon-postgres' : 'json',
     users: Array.isArray(db.users) ? db.users.length : 0,
     pgOk: null,
   };
-  const pool = getPgPool();
   if (pool) {
-    await pool.query('SELECT 1');
+    const { rows } = await pool.query('SELECT count(*)::int AS count FROM gym_collections');
     result.pgOk = true;
+    result.collections = rows[0]?.count ?? 0;
   }
   return result;
 }
 
 module.exports = {
   id,
+  initDb,
   loadDb,
   saveDb,
   resetDb,
   purgeExpiredInactiveData,
   pingDatabase,
+  flushPgSync: () => pgSyncChain,
 };
