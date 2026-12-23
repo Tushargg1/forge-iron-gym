@@ -245,12 +245,7 @@ export default function PublicHeader({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <ThemeToggle />
-              <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                Theme
-              </span>
-            </div>
+            <ThemeToggle />
             {user && (
               <button
                 type="button"
