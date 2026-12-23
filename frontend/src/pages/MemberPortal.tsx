@@ -897,34 +897,6 @@ export default function MemberPortal() {
               </div>
             </div>
 
-            {/* Challenge & Milestone Badges */}
-            {(dashboard.badges?.length ?? 0) > 0 && (
-              <div className="panel" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Award size={17} color="var(--accent)" />
-                  <strong style={{ fontSize: '0.95rem' }}>Earned Club Badges</strong>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {dashboard.badges.map((b: any) => (
-                    <span
-                      key={b.id}
-                      className="badge badge-accent"
-                      title={b.trainerName ? `Verified by ${b.trainerName}${b.awardedDate ? ` on ${b.awardedDate}` : ''}` : undefined}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
-                    >
-                      <Award size={12} />
-                      <span>{b.label}</span>
-                      {b.trainerName && (
-                        <span style={{ fontWeight: 500, opacity: 0.85, fontSize: '0.72rem' }}>
-                          · by {b.trainerName}
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div
               style={{
                 display: 'grid',
@@ -1124,6 +1096,34 @@ export default function MemberPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Challenge & Milestone Badges */}
+            {(dashboard.badges?.length ?? 0) > 0 && (
+              <div className="panel" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Award size={17} color="var(--accent)" />
+                  <strong style={{ fontSize: '0.95rem' }}>Earned Club Badges</strong>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {dashboard.badges.map((b: any) => (
+                    <span
+                      key={b.id}
+                      className="badge badge-accent"
+                      title={b.trainerName ? `Verified by ${b.trainerName}${b.awardedDate ? ` on ${b.awardedDate}` : ''}` : undefined}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+                    >
+                      <Award size={12} />
+                      <span>{b.label}</span>
+                      {b.trainerName && (
+                        <span style={{ fontWeight: 500, opacity: 0.85, fontSize: '0.72rem' }}>
+                          · by {b.trainerName}
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Club Training Zones Scrolling Carousel */}
             <GymGalleryCarousel
