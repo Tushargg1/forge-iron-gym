@@ -11,7 +11,8 @@
     "dev": "node --watch src/index.js",
     "keep-alive": "node scripts/keepAliveBot.js",
     "keep-alive:once": "node scripts/keepAliveBot.js --once",
-    "migrate:neon": "node scripts/migrateToNeon.js"
+    "migrate:neon": "node scripts/migrateToNeon.js",
+    "normalize:neon": "node scripts/normalizeToRelational.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

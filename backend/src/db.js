@@ -5,6 +5,14 @@ const bcrypt = require('bcryptjs');
 const { Pool } = require('pg');
 const { toDateStr, addDays } = require('./utils/streaks');
 const { computeBmi } = require('./utils/workoutEngine');
+const {
+  TABLE_SPECS,
+  ensureRelationalSchema,
+  recordBaselineFingerprints,
+  loadFromRelational,
+  loadLegacyJsonbCollections,
+  syncRelationalDiff,
+} = require('./pgSchema');
 
 let pgPool = null;
 function getPgPool() {
@@ -1203,45 +1211,18 @@ function writeLocalJsonDb(data) {
   fs.renameSync(tmpFile, DB_FILE);
 }
 
-async function ensurePgTable(pool) {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS gym_collections (
-      key TEXT PRIMARY KEY,
-      data JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `);
-}
-
 function queuePgSync(dataSnapshot) {
   const pool = getPgPool();
   if (!pool) return;
-  const entries = Object.entries(dataSnapshot).map(([key, value]) => [key, JSON.stringify(value)]);
+  // Clone snapshot synchronously so concurrent mutations don't skew diffing mid-flight
+  const cloned = JSON.parse(JSON.stringify(dataSnapshot));
   pgSyncChain = pgSyncChain
     .then(async () => {
-      await ensurePgTable(pool);
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        for (const [key, json] of entries) {
-          await client.query(
-            `INSERT INTO gym_collections (key, data, updated_at)
-             VALUES ($1, $2::jsonb, NOW())
-             ON CONFLICT (key)
-             DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
-            [key, json]
-          );
-        }
-        await client.query('COMMIT');
-      } catch (err) {
-        await client.query('ROLLBACK');
-        throw err;
-      } finally {
-        client.release();
-      }
+      await ensureRelationalSchema(pool);
+      await syncRelationalDiff(pool, cloned);
     })
     .catch((err) => {
-      console.error('Neon Postgres background sync failed:', err.message);
+      console.error('Neon Postgres relational diff sync failed:', err.message);
     });
 }
 
@@ -1250,31 +1231,39 @@ async function initDb() {
   if (!pool) {
     dbCache = loadLocalJsonDb();
     purgeExpiredInactiveData(dbCache);
-    return { mode: 'json', collections: Object.keys(dbCache).length };
+    return { mode: 'json', tables: TABLE_SPECS.length + 1 };
   }
 
-  await ensurePgTable(pool);
-  const { rows } = await pool.query('SELECT key, data FROM gym_collections');
-  if (rows.length > 0) {
-    const assembled = {};
-    for (const row of rows) {
-      assembled[row.key] = row.data;
-    }
-    dbCache = ensureSchemaDefaults(assembled);
+  await ensureRelationalSchema(pool);
+  const rel = await loadFromRelational(pool);
+  if (rel.data && rel.hasSettings) {
+    dbCache = ensureSchemaDefaults(rel.data);
+    recordBaselineFingerprints(dbCache);
     writeLocalJsonDb(dbCache);
     pgInitialized = true;
     purgeExpiredInactiveData(dbCache);
-    return { mode: 'neon-postgres', collections: rows.length };
+    return { mode: 'neon-postgres-relational', tables: TABLE_SPECS.length + 1, rows: rel.totalRows };
   }
 
-  // First boot with an empty Neon database: seed from local JSON (or defaults) and push to Neon
+  // One-time migration from legacy gym_collections JSONB blobs if present
+  const legacy = await loadLegacyJsonbCollections(pool);
+  if (legacy) {
+    const assembled = ensureSchemaDefaults(legacy);
+    await syncRelationalDiff(pool, assembled, { forceAll: true });
+    dbCache = assembled;
+    writeLocalJsonDb(dbCache);
+    pgInitialized = true;
+    purgeExpiredInactiveData(dbCache);
+    return { mode: 'neon-postgres-migrated', tables: TABLE_SPECS.length + 1 };
+  }
+
+  // First boot with an empty Neon database: seed from local JSON (or defaults) and push relationally
   const initial = loadLocalJsonDb();
+  await syncRelationalDiff(pool, initial, { forceAll: true });
   dbCache = initial;
   pgInitialized = true;
-  queuePgSync(initial);
-  await pgSyncChain;
   purgeExpiredInactiveData(dbCache);
-  return { mode: 'neon-postgres-seeded', collections: Object.keys(initial).length };
+  return { mode: 'neon-postgres-seeded', tables: TABLE_SPECS.length + 1 };
 }
 
 function loadDb() {
@@ -1302,14 +1291,15 @@ async function pingDatabase() {
   const db = loadDb();
   const pool = getPgPool();
   const result = {
-    mode: pool ? 'neon-postgres' : 'json',
+    mode: pool ? 'neon-postgres-relational' : 'json',
     users: Array.isArray(db.users) ? db.users.length : 0,
     pgOk: null,
   };
   if (pool) {
-    const { rows } = await pool.query('SELECT count(*)::int AS count FROM gym_collections');
+    const { rows } = await pool.query('SELECT count(*)::int AS count FROM users');
     result.pgOk = true;
-    result.collections = rows[0]?.count ?? 0;
+    result.tables = TABLE_SPECS.length + 1;
+    result.dbUsers = rows[0]?.count ?? 0;
   }
   return result;
 }

@@ -63,7 +63,7 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     const info = await initDb();
-    console.log(`Database ready (mode=${info.mode}, collections=${info.collections})`);
+    console.log(`Database ready (mode=${info.mode}, tables=${info.tables})`);
   } catch (err) {
     console.error('Database initialization failed:', err);
     process.exit(1);

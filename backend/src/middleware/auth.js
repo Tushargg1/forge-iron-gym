@@ -1,10 +1,20 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { loadDb } = require('../db');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'forge-iron-gym-dev-secret-change-in-prod';
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32)) {
+  throw new Error(
+    '[SECURITY] JWT_SECRET environment variable must be set (min 32 chars) in production.'
+  );
+}
 
-if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-  console.warn('[SECURITY] JWT_SECRET environment variable is not set; using fallback dev secret.');
+const JWT_SECRET = process.env.JWT_SECRET
+  ? process.env.JWT_SECRET.trim()
+  : crypto.randomBytes(48).toString('hex');
+
+if (!process.env.JWT_SECRET && !isProduction) {
+  console.warn('[DEV] JWT_SECRET not set; using random ephemeral secret for this local process.');
 }
 
 function verifyToken(token) {
