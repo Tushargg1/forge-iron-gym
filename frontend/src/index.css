@@ -800,6 +800,19 @@ button {
   gap: 14px;
 }
 
+.fee-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 720px) {
+  .fee-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+}
+
 .streak-grid-30 {
   display: grid;
   grid-template-columns: repeat(10, 1fr);

@@ -674,8 +674,8 @@ export default function MemberPortal() {
           </div>
         )}
 
-        {/* Fee Due / Overdue Alert Banner */}
-        {(feeInfo.status === 'overdue' || feeInfo.status === 'due_soon') && (
+        {/* Fee Due / Overdue Alert Banner (hidden when already on Fees tab) */}
+        {tab !== 'fees' && (feeInfo.status === 'overdue' || feeInfo.status === 'due_soon') && (
           <div
             role="status"
             style={{
@@ -1564,12 +1564,9 @@ export default function MemberPortal() {
         {tab === 'fees' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div
-              className="panel"
+              className="panel fee-summary-grid"
               style={{
-                padding: 24,
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-                gap: 18,
+                padding: '18px 20px',
               }}
             >
               <div>
