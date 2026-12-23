@@ -65,6 +65,7 @@ export default function WorkoutPlanner({
   const [loading, setLoading] = useState(!initialData);
   const [savingBio, setSavingBio] = useState(false);
   const [previewEx, setPreviewEx] = useState<any>(null);
+  const [chartRange, setChartRange] = useState<'weekly' | 'monthly' | 'overall'>('weekly');
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [bioForm, setBioForm] = useState({
@@ -328,7 +329,6 @@ export default function WorkoutPlanner({
 
   const dayObj = weeklySchedule.find((d: any) => d.day === selectedDay) || weeklySchedule[0];
   const completedSet = new Set<string>(todayCompletedIds || []);
-  const maxCal = Math.max(100, ...(progress.last7Days || []).map((d: any) => d.calories));
   const todayLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -567,53 +567,146 @@ export default function WorkoutPlanner({
             </div>
           </div>
 
-        {/* 7-Day Calorie Burn + Weight History */}
-        <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
-          <div>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>7-Day Calorie Burn</h2>
-            <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              Calories burned from completed exercises
-            </p>
-          </div>
+        {/* Calorie Burn (Weekly / Monthly / Overall) + Weight History */}
+        {(() => {
+          const chartItems =
+            chartRange === 'weekly'
+              ? (progress.last7Days || []).map((d: any) => ({
+                  key: d.date,
+                  label: d.date.slice(5),
+                  calories: Number(d.calories || 0),
+                  count: Number(d.count || 0),
+                }))
+              : chartRange === 'monthly'
+              ? (progress.monthlyWeeks || []).map((w: any, idx: number) => ({
+                  key: `${w.label}-${idx}`,
+                  label: w.label,
+                  calories: Number(w.calories || 0),
+                  count: Number(w.count || 0),
+                }))
+              : (progress.overallMonths || []).map((m: any) => ({
+                  key: m.label,
+                  label: m.label,
+                  calories: Number(m.calories || 0),
+                  count: Number(m.count || 0),
+                }));
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gap: 10,
-              alignItems: 'end',
-              height: 120,
-            }}
-          >
-            {(progress.last7Days || []).map((d: any) => (
-              <div key={d.date} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, height: '100%', justifyContent: 'flex-end' }}>
-                <span className="mono tabular" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                  {d.calories}
-                </span>
+          const rangeMax = Math.max(100, ...chartItems.map((x: any) => x.calories));
+          const rangeTotal =
+            chartRange === 'weekly'
+              ? Number(progress.weeklyCalories ?? 0)
+              : chartRange === 'monthly'
+              ? Number(progress.monthlyCalories ?? 0)
+              : Number(progress.overallCalories ?? progress.monthlyCalories ?? 0);
+          const rangeCount =
+            chartRange === 'weekly'
+              ? (progress.last7Days || []).reduce((s: number, d: any) => s + Number(d.count || 0), 0)
+              : chartRange === 'monthly'
+              ? Number(progress.monthlyExercisesDone ?? 0)
+              : Number(progress.overallExercisesDone ?? progress.monthlyExercisesDone ?? 0);
+          const titleLabel =
+            chartRange === 'weekly'
+              ? 'Weekly Calorie Burn'
+              : chartRange === 'monthly'
+              ? 'Monthly Calorie Burn'
+              : 'Overall Calorie Burn';
+
+          return (
+            <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>{titleLabel}</h2>
+                  <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                    <span className="mono tabular" style={{ fontWeight: 700, color: 'var(--accent)' }}>
+                      {rangeTotal.toLocaleString('en-IN')} kcal
+                    </span>{' '}
+                    · {rangeCount} exercises completed
+                  </p>
+                </div>
+
+                <div
+                  className="pill-group"
+                  role="group"
+                  aria-label="Calorie burn timeframe"
+                  style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
+                >
+                  {(
+                    [
+                      ['weekly', 'Weekly'],
+                      ['monthly', 'Monthly'],
+                      ['overall', 'Overall'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setChartRange(key)}
+                      className={`btn btn-sm ${chartRange === key ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ padding: '0 10px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {chartItems.length === 0 ? (
+                <div style={{ padding: '24px 0', textAlign: 'center', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                  No workout logs recorded for this period yet.
+                </div>
+              ) : (
                 <div
                   style={{
-                    width: '100%',
-                    maxWidth: 34,
-                    height: `${Math.max(8, (d.calories / maxCal) * 100)}%`,
-                    backgroundColor: 'var(--accent)',
-                    borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${Math.max(1, chartItems.length)}, minmax(0, 1fr))`,
+                    gap: 8,
+                    alignItems: 'end',
+                    height: 130,
                   }}
-                />
-                <span className="mono tabular" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  {d.date.slice(5)}
-                </span>
-              </div>
-            ))}
-          </div>
+                >
+                  {chartItems.map((d: any) => (
+                    <div
+                      key={d.key}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 4,
+                        height: '100%',
+                        justifyContent: 'flex-end',
+                      }}
+                    >
+                      <span className="mono tabular" style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+                        {d.calories}
+                      </span>
+                      <div
+                        style={{
+                          width: '100%',
+                          maxWidth: 38,
+                          height: `${Math.max(8, (d.calories / rangeMax) * 100)}%`,
+                          backgroundColor: 'var(--accent)',
+                          borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+                          transition: 'height 220ms ease',
+                        }}
+                      />
+                      <span className="mono tabular" style={{ fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                        {d.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
-          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 10, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            <strong>Saved Weight History:</strong>{' '}
-            {(biometrics.weightHistory || [])
-              .slice(-4)
-              .map((w: any) => `${w.date}: ${w.weightKg}kg`)
-              .join(' → ')}
-          </div>
-        </div>
+              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 10, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <strong>Saved Weight History:</strong>{' '}
+                {(biometrics.weightHistory || [])
+                  .slice(-4)
+                  .map((w: any) => `${w.date}: ${w.weightKg}kg`)
+                  .join(' → ')}
+              </div>
+            </div>
+          );
+        })()}
         </>
       )}
 

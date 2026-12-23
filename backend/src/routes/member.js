@@ -537,6 +537,39 @@ router.get('/workout', (req, res) => {
     });
   }
 
+  // Monthly: 4 weekly buckets covering the last 28 days
+  const monthlyWeeks = [];
+  for (let w = 3; w >= 0; w--) {
+    const endD = addDays(today, -w * 7);
+    const startD = addDays(endD, -6);
+    const bucketLogs = logs.filter((l) => l.date >= startD && l.date <= endD);
+    monthlyWeeks.push({
+      label: w === 0 ? 'This Wk' : `${startD.slice(5)}`,
+      calories: bucketLogs.reduce((s, l) => s + Number(l.calories || 0), 0),
+      count: bucketLogs.length,
+    });
+  }
+
+  // Overall: grouped by YYYY-MM (up to last 6 months)
+  const monthMap = new Map();
+  for (const l of logs) {
+    const mKey = String(l.date || '').slice(0, 7);
+    if (!mKey) continue;
+    const prev = monthMap.get(mKey) || { label: mKey, calories: 0, count: 0 };
+    prev.calories += Number(l.calories || 0);
+    prev.count += 1;
+    monthMap.set(mKey, prev);
+  }
+  const overallMonths = Array.from(monthMap.values())
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .slice(-6)
+    .map((m) => ({
+      ...m,
+      label: m.label.slice(2), // e.g. "26-12"
+    }));
+  const overallCalories = logs.reduce((s, l) => s + Number(l.calories || 0), 0);
+  const overallExercisesDone = logs.length;
+
   return res.json({
     activeMembership: user.status === 'active',
     membershipStatus: user.status,
@@ -551,7 +584,11 @@ router.get('/workout', (req, res) => {
       todayCompletedCount: todayLogs.length,
       weeklyCalories,
       monthlyCalories,
+      overallCalories,
+      overallExercisesDone,
       last7Days,
+      monthlyWeeks,
+      overallMonths,
       monthlyExercisesDone: logs.filter((l) => l.date >= thirtyDaysAgo && l.date <= today).length,
     },
   });
