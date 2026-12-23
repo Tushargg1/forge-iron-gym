@@ -712,6 +712,7 @@ router.patch('/profile', (req, res) => {
     heightFixed,
     weightKg,
     daysPerWeek,
+    monthlyGoalSessions,
     password,
     emergencyContactName,
     emergencyContactPhone,
@@ -729,6 +730,12 @@ router.patch('/profile', (req, res) => {
     user.lastHeightUpdatedAt = today;
   }
   if (daysPerWeek !== undefined) user.daysPerWeek = Math.min(6, Math.max(3, Number(daysPerWeek)));
+  if (monthlyGoalSessions !== undefined) {
+    const parsed = Math.round(Number(monthlyGoalSessions));
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 31) {
+      user.monthlyGoalSessions = parsed;
+    }
+  }
   if (emergencyContactName !== undefined) {
     user.emergencyContactName = String(emergencyContactName).trim();
   }

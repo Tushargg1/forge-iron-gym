@@ -43,6 +43,7 @@ import PtBookingPanel from '../components/PtBookingPanel';
 import NutritionTrackerPanel from '../components/NutritionTrackerPanel';
 import InstallAppButton from '../components/InstallAppButton';
 import BrandLoader from '../components/BrandLoader';
+import MonthlyGoalMeter from '../components/MonthlyGoalMeter';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
@@ -961,6 +962,17 @@ export default function MemberPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Monthly Goal Context Meter */}
+            <MonthlyGoalMeter
+              completedSessions={streaks.last30Days || 0}
+              initialTarget={Number(user.monthlyGoalSessions || 20)}
+              onTargetSaved={(nextTarget) => {
+                setDashboard((prev: any) =>
+                  prev ? { ...prev, user: { ...prev.user, monthlyGoalSessions: nextTarget } } : prev
+                );
+              }}
+            />
 
             <div
               style={{
