@@ -1449,30 +1449,38 @@ export default function MemberPortal() {
 
         {/* CLASSES & EVENTS TAB */}
         {tab === 'classes' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {(['All', 'Class', 'Event', 'Workshop'] as const).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setClassFilter(cat)}
-                    className={`btn btn-sm ${classFilter === cat ? 'btn-primary' : 'btn-secondary'}`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-              <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320 }}>
-                <Search size={15} style={{ position: 'absolute', left: 11, top: 13, color: 'var(--text-muted)' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ position: 'relative', width: '100%' }}>
+                <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   className="input"
-                  style={{ paddingLeft: 34 }}
+                  style={{ paddingLeft: 36 }}
                   value={classSearch}
                   onChange={(e) => setClassSearch(e.target.value)}
                   placeholder="Search class, coach, or day..."
                   aria-label="Search classes and events"
                 />
+              </div>
+              <div
+                className="pill-group"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  width: '100%',
+                }}
+              >
+                {(['All', 'Class', 'Event', 'Workshop'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setClassFilter(cat)}
+                    className={`btn btn-sm ${classFilter === cat ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ width: '100%', padding: '0 4px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
             </div>
 
