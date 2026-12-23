@@ -27,6 +27,7 @@ import {
   UserCheck,
   Award,
   Search,
+  ArrowRight,
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
@@ -104,6 +105,7 @@ export default function MemberPortal() {
   const [qrScanMode, setQrScanMode] = useState<'auto' | 'checkin' | 'checkout'>('auto');
   const [ratingTrainer, setRatingTrainer] = useState<any>(null);
   const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
+  const [showAllCoaches, setShowAllCoaches] = useState(false);
   const [ratingStars, setRatingStars] = useState(5);
   const [ratingComment, setRatingComment] = useState('');
   const [savingRating, setSavingRating] = useState(false);
@@ -1256,9 +1258,45 @@ export default function MemberPortal() {
                   </p>
                 </div>
                 <TrainerShowcase
-                  trainers={dashboard.settings.trainers}
+                  trainers={
+                    showAllCoaches
+                      ? dashboard.settings.trainers
+                      : dashboard.settings.trainers.slice(0, 3)
+                  }
                   compact
+                  horizontal
                   myRatings={dashboard.myTrainerRatings}
+                  endAction={
+                    dashboard.settings.trainers.length > 3 ? (
+                      <div
+                        style={{
+                          flex: '0 0 auto',
+                          scrollSnapAlign: 'start',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '0 6px',
+                        }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setShowAllCoaches((v) => !v)}
+                          className="btn btn-primary"
+                          style={{
+                            borderRadius: 999,
+                            padding: '0 22px',
+                            whiteSpace: 'nowrap',
+                            minHeight: 46,
+                          }}
+                        >
+                          {showAllCoaches
+                            ? 'Show Top 3'
+                            : `Show More (+${dashboard.settings.trainers.length - 3})`}
+                          {!showAllCoaches && <ArrowRight size={16} />}
+                        </button>
+                      </div>
+                    ) : undefined
+                  }
                   onChatTrainer={(tr) => {
                     setChatPeerId(tr.id);
                     setTab('chat');
