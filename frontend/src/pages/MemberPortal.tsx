@@ -634,20 +634,11 @@ export default function MemberPortal() {
               border: '1px solid var(--border-subtle)',
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <span
-                className="mono"
-                style={{
-                  fontSize: '0.66rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.09em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                Appearance
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Theme
               </span>
-              <ThemeToggle variant="segmented" />
+              <ThemeToggle />
             </div>
             <InstallAppButton />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>

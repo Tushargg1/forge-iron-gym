@@ -16,8 +16,8 @@ export function applyTheme(theme: Theme) {
 }
 
 /**
- * Magic UI-style Animated Theme Toggler using the View Transitions API.
- * Expands a smooth circular clip-path reveal from the clicked button's center.
+ * Magic UI Animated Theme Toggler (https://magicui.design/docs/components/animated-theme-toggler)
+ * Single circular icon button that switches Light/Dark with a View Transitions API circular reveal.
  */
 function runAnimatedThemeTransition(
   nextTheme: Theme,
@@ -60,18 +60,18 @@ function runAnimatedThemeTransition(
           ],
         },
         {
-          duration: 420,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          duration: 400,
+          easing: 'ease-in-out',
           pseudoElement: '::view-transition-new(root)',
         }
       );
     })
     .catch(() => {
-      // Fallback already applied inside callback
+      // Theme already applied synchronously inside callback
     });
 }
 
-export default function ThemeToggle({ variant = 'button' }: { variant?: 'button' | 'segmented' }) {
+export default function ThemeToggle({ variant: _variant }: { variant?: 'button' | 'segmented' }) {
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme());
 
   useEffect(() => {
@@ -80,74 +80,19 @@ export default function ThemeToggle({ variant = 'button' }: { variant?: 'button'
 
   const nextTheme: Theme = theme === 'light' ? 'dark' : 'light';
 
-  const handleToggle = (target: Theme, e: React.MouseEvent<HTMLButtonElement>) => {
-    if (target === theme) return;
-    runAnimatedThemeTransition(target, e.currentTarget, setTheme);
+  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    runAnimatedThemeTransition(nextTheme, e.currentTarget, setTheme);
   };
-
-  if (variant === 'segmented') {
-    return (
-      <div
-        role="group"
-        aria-label="Color theme"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 4,
-          padding: 4,
-          borderRadius: 'var(--radius-sm)',
-          backgroundColor: 'var(--bg-canvas)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      >
-        {(
-          [
-            ['light', 'Light', Sun],
-            ['dark', 'Dark', Moon],
-          ] as const
-        ).map(([mode, label, Icon]) => {
-          const active = theme === mode;
-          return (
-            <button
-              key={mode}
-              type="button"
-              onClick={(e) => handleToggle(mode, e)}
-              aria-pressed={active}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                minHeight: 32,
-                borderRadius: 'var(--radius-sm)',
-                border: active ? '1px solid var(--border-strong)' : '1px solid transparent',
-                backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
-                color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                fontWeight: active ? 700 : 500,
-                fontSize: '0.8rem',
-                boxShadow: active ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                transition: 'all 160ms var(--ease-out)',
-              }}
-            >
-              <Icon size={14} color={active ? 'var(--accent)' : undefined} />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
 
   return (
     <button
       type="button"
-      onClick={(e) => handleToggle(nextTheme, e)}
-      className="btn btn-secondary btn-sm"
+      onClick={handleToggle}
       aria-label={`Switch to ${nextTheme} theme`}
       title={`Switch to ${nextTheme} theme`}
+      className="animated-theme-toggler"
     >
-      {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-      <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
 }
