@@ -1341,15 +1341,27 @@ export default function MemberPortal() {
         {/* LEADERBOARD TAB */}
         {tab === 'leaderboard' && (
           <div className="panel table-wrap">
-            <table className="data-table leaderboard-table">
+            <table className="data-table portal-leaderboard-table">
               <thead>
                 <tr>
-                  <th>Rank</th>
+                  <th>
+                    <span className="lb-label-full">Rank</span>
+                    <span className="lb-label-short">#</span>
+                  </th>
                   <th>Member</th>
                   <th>Plan</th>
-                  <th>Current Streak</th>
-                  <th>Longest Streak</th>
-                  <th>Last 30 Days</th>
+                  <th>
+                    <span className="lb-label-full">Current Streak</span>
+                    <span className="lb-label-short">Streak</span>
+                  </th>
+                  <th>
+                    <span className="lb-label-full">Longest Streak</span>
+                    <span className="lb-label-short">Best</span>
+                  </th>
+                  <th>
+                    <span className="lb-label-full">Last 30 Days</span>
+                    <span className="lb-label-short">30d</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1362,11 +1374,11 @@ export default function MemberPortal() {
                         backgroundColor: isMe ? 'var(--accent-soft)' : undefined,
                       }}
                     >
-                      <td className="mono tabular" style={{ fontWeight: 700 }}>
+                      <td className="mono tabular" style={{ fontWeight: 700, color: idx === 0 ? 'var(--accent)' : undefined }}>
                         #{idx + 1}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => setSelectedAthleteBadges(m)}
@@ -1383,10 +1395,32 @@ export default function MemberPortal() {
                           >
                             {m.name}
                           </button>
-                          {isMe && <span className="badge badge-accent">You</span>}
+                          {isMe && (
+                            <span className="badge badge-accent" style={{ fontSize: '0.64rem', padding: '1px 6px' }}>
+                              You
+                            </span>
+                          )}
+                          {(m.badges?.length ?? 0) > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedAthleteBadges(m)}
+                              className="badge badge-neutral lb-compact-badge"
+                              style={{
+                                border: '1px solid var(--border-subtle)',
+                                cursor: 'pointer',
+                                fontSize: '0.64rem',
+                                padding: '1px 5px',
+                                gap: 2,
+                              }}
+                              title="Tap to view all badges"
+                            >
+                              <Award size={10} color="var(--accent)" />
+                              {m.badges.length}
+                            </button>
+                          )}
                         </div>
                         {(m.badges?.length ?? 0) > 0 && (
-                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+                          <div className="lb-full-badges" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
                             {m.badges.slice(0, 3).map((b: any) => (
                               <span key={b.id} className="badge badge-neutral" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
                                 {b.label}
@@ -1395,10 +1429,10 @@ export default function MemberPortal() {
                           </div>
                         )}
                       </td>
-                      <td style={{ color: 'var(--text-secondary)' }}>{m.membershipPlan}</td>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{m.membershipPlan}</td>
                       <td>
                         <span className="badge badge-accent mono tabular">
-                          <Flame size={13} />
+                          <Flame size={12} />
                           {m.currentStreak}d
                         </span>
                       </td>
