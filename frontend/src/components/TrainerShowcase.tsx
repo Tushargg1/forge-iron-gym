@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Award, Clock, MessageSquare, ShieldCheck, Star, UserCheck } from 'lucide-react';
+import LanyardCard from './LanyardCard';
 
 export interface TrainerMemberRatingSummary {
   averageRating: number | null;
@@ -89,20 +90,17 @@ export default function TrainerShowcase({
       }
     >
       {trainers.map((trainer) => (
-        <article
+        <LanyardCard
           key={trainer.id}
-          className="panel panel-interactive"
-          style={{
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            ...(horizontal
+          label="FORGE & IRON"
+          style={
+            horizontal
               ? {
                   flex: '0 0 min(84vw, 350px)',
                   scrollSnapAlign: 'start',
                 }
-              : {}),
-          }}
+              : undefined
+          }
         >
           {/* ID Card Top Strip */}
           <div
@@ -363,7 +361,7 @@ export default function TrainerShowcase({
               )}
             </div>
           )}
-        </article>
+        </LanyardCard>
       ))}
       {endAction}
     </div>
