@@ -1,5 +1,5 @@
 ﻿'use client';
-import { useId, useState, useRef, type CSSProperties } from 'react';
+import { useId, useState, useRef, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
@@ -24,6 +24,10 @@ export interface ContextMeterProps {
   duration?: number;
   color?: string;
   surfaceColor?: string;
+  unit?: string;
+  compactVerb?: string;
+  remainingLabel?: string;
+  footer?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
@@ -52,6 +56,10 @@ export default function ContextMeter({
   duration = 360,
   surfaceColor = 'light-dark(#f5f5f6, #19191b)',
   color = 'light-dark(#18181b, #fafafa)',
+  unit = 'tokens',
+  compactVerb = 'used',
+  remainingLabel = 'Available',
+  footer,
   className = '',
   style
 }: ContextMeterProps = {}) {
@@ -97,7 +105,7 @@ export default function ContextMeter({
     onOpenChange?.(!open);
   };
   const headline = chosen?.label ?? title;
-  const caption = chosen ? `${format(chosen.tokens)} tokens` : `${format(total)} / ${format(max)} tokens`;
+  const caption = chosen ? `${format(chosen.tokens)} ${unit}` : `${format(total)} / ${format(max)} ${unit}`;
   return (
     <div
       className={`context-meter ${className}`}
@@ -114,7 +122,7 @@ export default function ContextMeter({
     >
       <motion.div
         initial={false}
-        animate={{ width: open ? 'calc(100% + 0px)' : 'calc(0% + 168px)' }}
+        animate={{ width: open ? 'calc(100% + 0px)' : 'calc(0% + 206px)' }}
         transition={spring}
         className="context-meter__panel"
       >
@@ -184,7 +192,7 @@ export default function ContextMeter({
               animate={{ opacity: open ? 0 : 1 }}
               transition={{ duration: time * 0.24, delay: open ? 0 : time * 0.32 }}
             >
-              {percentage(total)} used
+              {percentage(total)} {compactVerb}
             </motion.span>
           </span>
           <motion.span
@@ -250,10 +258,11 @@ export default function ContextMeter({
                   onPointerEnter={() => setHover(-1)}
                   style={{ color: over ? 'var(--cm-alert)' : undefined }}
                 >
-                  <span>{over ? 'Over limit' : 'Available'}</span>
-                  <span>{format(Math.abs(max - total))} tokens</span>
+                  <span>{over ? 'Over target' : remainingLabel}</span>
+                  <span>{format(Math.abs(max - total))} {unit}</span>
                 </div>
               )}
+              {footer}
             </div>
           </div>
         </motion.div>
