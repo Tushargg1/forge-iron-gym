@@ -15,14 +15,15 @@ import {
 import { apiFetch } from '../api';
 import ExerciseVisual, { getExerciseGuide } from './ExerciseVisual';
 import BrandLoader from './BrandLoader';
+import AnimatedSelect from './official/AnimatedSelect';
 
 const PLAN_OPTIONS = [
-  'Push Pull Legs',
-  'Upper / Lower',
-  'Full Body',
-  'Bro Split (5-Day)',
-  'Custom',
-] as const;
+  { value: 'Push Pull Legs', label: 'Push Pull Legs', subtitle: '6-day hypertrophy split' },
+  { value: 'Upper / Lower', label: 'Upper / Lower', subtitle: '4-day balanced strength' },
+  { value: 'Full Body', label: 'Full Body', subtitle: '3-day compound focus' },
+  { value: 'Bro Split (5-Day)', label: 'Bro Split (5-Day)', subtitle: '1 muscle group per day' },
+  { value: 'Custom', label: 'Custom', subtitle: 'Build your own routine' },
+];
 
 const BODY_PART_OPTIONS = [
   { label: 'Chest', muscles: ['Chest'] },
@@ -720,26 +721,16 @@ export default function WorkoutPlanner({
               Tailored for {biometrics.age} yrs · {biometrics.heightCm} cm · {biometrics.weightKg} kg · {biometrics.goal}
             </p>
           </div>
-          <label className="field" style={{ minWidth: 190, flex: '1 1 190px', maxWidth: 260 }}>
+          <div className="field" style={{ minWidth: 210, flex: '1 1 210px', maxWidth: 280 }}>
             <span className="field-label" style={{ fontSize: '0.75rem' }}>Selected Split</span>
-            <select
-              className="select"
-              disabled={!activeMembership}
+            <AnimatedSelect
               value={planType}
-              onChange={(e) => handleSelectPlan(e.target.value)}
-              aria-label="Select workout split"
-              style={{
-                borderColor: 'var(--accent)',
-                fontWeight: 700,
-              }}
-            >
-              {PLAN_OPTIONS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={PLAN_OPTIONS}
+              disabled={!activeMembership}
+              onChange={(val) => handleSelectPlan(val)}
+              ariaLabel="Select workout split"
+            />
+          </div>
         </div>
 
         {dayObj && (
