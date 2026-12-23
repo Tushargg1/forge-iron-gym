@@ -2004,6 +2004,13 @@ export default function MemberPortal() {
               </div>
             </div>
 
+            {/* Body Metrics & Smart Goal */}
+            <WorkoutPlanner
+              mode="biometrics"
+              initialData={workoutData}
+              onDataUpdate={setWorkoutData}
+            />
+
             <div className="panel table-wrap">
               <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border-subtle)' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Recent Workout Check-In Logs</h3>
@@ -2035,13 +2042,6 @@ export default function MemberPortal() {
                 </tbody>
               </table>
             </div>
-
-            {/* Body Metrics & Smart Goal (moved from History to Profile) */}
-            <WorkoutPlanner
-              mode="biometrics"
-              initialData={workoutData}
-              onDataUpdate={setWorkoutData}
-            />
           </div>
         )}
 
