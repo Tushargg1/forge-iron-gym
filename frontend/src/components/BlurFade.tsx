@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  type UseInViewOptions,
+  type Variants,
+} from 'motion/react';
+
+type MarginType = UseInViewOptions['margin'];
 
 interface BlurFadeProps {
   children: ReactNode;
@@ -7,69 +16,65 @@ interface BlurFadeProps {
   delay?: number;
   duration?: number;
   offset?: number;
-  blur?: string;
+  direction?: 'up' | 'down' | 'left' | 'right';
   inView?: boolean;
+  inViewMargin?: MarginType;
+  blur?: string;
 }
 
 /**
- * Magic UI-style BlurFade reveal component.
- * Animates opacity, blur, and vertical offset smoothly when scrolled into view.
+ * Official Magic UI BlurFade component powered by motion/react.
+ * (https://magicui.design/docs/components/blur-fade)
  */
 export default function BlurFade({
   children,
-  className = '',
+  className,
   style,
+  duration = 0.4,
   delay = 0,
-  duration = 0.55,
-  offset = 14,
-  blur = '8px',
+  offset = 6,
+  direction = 'down',
   inView = true,
+  inViewMargin = '-50px',
+  blur = '6px',
 }: BlurFadeProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(() => {
-    if (!inView) return true;
-    return typeof IntersectionObserver === 'undefined';
-  });
+  const ref = useRef<HTMLDivElement>(null);
+  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
+  const isInView = !inView || inViewResult;
 
-  useEffect(() => {
-    if (!inView || visible) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [inView, visible]);
+  const variants: Variants = {
+    hidden: {
+      [direction === 'left' || direction === 'right' ? 'x' : 'y']:
+        direction === 'right' || direction === 'down' ? -offset : offset,
+      opacity: 0,
+      filter: `blur(${blur})`,
+    },
+    visible: {
+      [direction === 'left' || direction === 'right' ? 'x' : 'y']: 0,
+      opacity: 1,
+      filter: 'blur(0px)',
+    },
+  };
 
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        ...style,
-        opacity: visible ? 1 : 0,
-        filter: visible ? 'blur(0px)' : `blur(${blur})`,
-        transform: visible ? 'translateY(0px)' : `translateY(${offset}px)`,
-        transitionProperty: 'opacity, filter, transform',
-        transitionDuration: `${duration}s`,
-        transitionDelay: `${delay}s`,
-        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        willChange: visible ? 'auto' : 'opacity, filter, transform',
-      }}
-    >
-      {children}
-    </div>
+    <AnimatePresence>
+      <motion.div
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? 'visible' : 'hidden'}
+        exit="hidden"
+        variants={variants}
+        transition={{
+          delay: 0.04 + delay,
+          duration,
+          ease: 'easeOut',
+          filter: { duration },
+        }}
+        className={className}
+        style={style}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
 }

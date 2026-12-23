@@ -92,6 +92,7 @@ export default function TrainerShowcase({
       {trainers.map((trainer) => (
         <LanyardCard
           key={trainer.id}
+          frontImage={trainer.photoUrl}
           label="FORGE & IRON"
           style={
             horizontal

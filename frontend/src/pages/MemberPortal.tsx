@@ -44,6 +44,7 @@ import NutritionTrackerPanel from '../components/NutritionTrackerPanel';
 import InstallAppButton from '../components/InstallAppButton';
 import BrandLoader from '../components/BrandLoader';
 import MonthlyGoalMeter from '../components/MonthlyGoalMeter';
+import GlassSurface from '../components/official/GlassSurface';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
@@ -2295,36 +2296,50 @@ export default function MemberPortal() {
       />
       {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-nav" aria-label="Mobile Quick Navigation">
-        {(
-          [
-            ['overview', 'Home', Flame],
-            ['workouts', 'Workout', Activity],
-            ['nutrition', 'Diet', Utensils],
-            ['chat', 'Coach', MessageSquare],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => {
-            setQrScanMode(streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'checkout' : 'checkin');
-            setShowQrScanner(true);
-          }}
-          className="mobile-bottom-btn"
-          style={{ color: 'var(--accent)' }}
+        <GlassSurface
+          width="100%"
+          height="100%"
+          borderRadius={22}
+          frost={18}
+          refraction={0.75}
+          dispersion={0.35}
+          saturation={1.4}
+          shadow={0.45}
+          style={{ width: '100%' }}
         >
-          <QrCode size={18} />
-          <span>{streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'QR Exit' : 'QR Scan'}</span>
-        </button>
+          <div className="mobile-bottom-nav__inner">
+            {(
+              [
+                ['overview', 'Home', Flame],
+                ['workouts', 'Workout', Activity],
+                ['nutrition', 'Diet', Utensils],
+                ['chat', 'Coach', MessageSquare],
+              ] as const
+            ).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setQrScanMode(streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'checkout' : 'checkin');
+                setShowQrScanner(true);
+              }}
+              className="mobile-bottom-btn"
+              style={{ color: 'var(--accent)' }}
+            >
+              <QrCode size={18} />
+              <span>{streaks.checkedInToday && !todayAttendance?.checkOutTime ? 'QR Exit' : 'QR Scan'}</span>
+            </button>
+          </div>
+        </GlassSurface>
       </nav>
 
       <AthleteBadgesModal

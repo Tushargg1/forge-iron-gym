@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import OfficialDriftWall, { type DriftWallItem } from './official/DriftWall';
 
 export interface DriftWallImage {
   id: string;
@@ -15,70 +16,82 @@ interface DriftWallProps {
 }
 
 /**
- * React Bits-style Drift Wall component.
- * Renders a multi-column vertical photo wall where alternating columns drift smoothly up/down.
- * Pauses on hover; clicking any tile invokes onSelect.
+ * Wrapper around the official React Bits 3D tilted DriftWall component
+ * (https://www.reactbits.dev/c/components/drift-wall?columns=6).
  */
 export default function DriftWall({
   images,
   columns = 6,
-  speedSeconds = 34,
+  speedSeconds = 42,
   onSelect,
 }: DriftWallProps) {
   if (!images || images.length === 0) return null;
 
-  // Build N columns by rotating through the available images so every column feels varied
-  const colBuckets: DriftWallImage[][] = Array.from({ length: columns }, (_, colIdx) => {
-    const bucket: DriftWallImage[] = [];
-    const targetPerCol = Math.max(4, images.length);
-    for (let i = 0; i < targetPerCol; i++) {
-      bucket.push(images[(colIdx * 2 + i) % images.length]);
-    }
-    return bucket;
-  });
+  const items: DriftWallItem[] = images.map((img) => ({
+    image: img.url,
+    title: img.title,
+  }));
+
+  const containerStyle: CSSProperties = {
+    position: 'relative',
+    width: '100%',
+    height: 'clamp(480px, 72vh, 720px)',
+    borderRadius: 'var(--radius-lg)',
+    overflow: 'hidden',
+    border: '1px solid var(--border-subtle)',
+    backgroundColor: '#0b0b12',
+  };
 
   return (
-    <div
-      className="drift-wall"
-      style={{ '--drift-cols': columns } as CSSProperties}
-    >
-      <div className="drift-wall__grid">
-        {colBuckets.map((colImages, colIdx) => {
-          const isReverse = colIdx % 2 === 1;
-          const duration = speedSeconds + (colIdx % 3) * 7;
-          return (
-            <div
-              key={colIdx}
-              className={`drift-wall__col ${isReverse ? 'drift-wall__col--reverse' : ''}`}
-              style={{ '--drift-duration': `${duration}s` } as CSSProperties}
+    <div style={containerStyle}>
+      <OfficialDriftWall
+        items={items}
+        columns={columns}
+        tileWidth={210}
+        tileHeight={145}
+        gap={16}
+        radius={14}
+        tilt={16}
+        turn={-14}
+        speed={speedSeconds}
+        pauseOnHover
+        lift={70}
+        dim={0.72}
+        overlayColor="#09090b"
+      />
+      {onSelect && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 12,
+            right: 12,
+            zIndex: 5,
+            display: 'flex',
+            gap: 6,
+            flexWrap: 'wrap',
+            justifyContent: 'flex-end',
+          }}
+        >
+          {images.slice(0, 5).map((img) => (
+            <button
+              key={img.id}
+              type="button"
+              onClick={() => onSelect(img)}
+              className="btn btn-secondary btn-sm"
+              style={{
+                backgroundColor: 'rgba(15, 15, 20, 0.72)',
+                borderColor: 'rgba(255, 255, 255, 0.18)',
+                color: '#ffffff',
+                fontSize: '0.7rem',
+                padding: '0 9px',
+                minHeight: 28,
+              }}
             >
-              <div className="drift-wall__track">
-                {[...colImages, ...colImages].map((img, i) => {
-                  const isTall = (colIdx + i) % 3 === 0;
-                  return (
-                    <button
-                      key={`${colIdx}-${img.id}-${i}`}
-                      type="button"
-                      onClick={() => onSelect?.(img)}
-                      aria-label={`Expand ${img.title}`}
-                      className="drift-wall__tile"
-                      style={{ aspectRatio: isTall ? '3 / 4' : '4 / 3' }}
-                    >
-                      <img
-                        src={img.url}
-                        alt={img.title}
-                        loading="lazy"
-                        className="drift-wall__img"
-                      />
-                      <span className="drift-wall__label">{img.title}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              {img.title}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
