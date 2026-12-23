@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, ShieldCheck, UserCheck, Wrench, Award } from 'lucide-react';
 import { apiFetch, setAuth } from '../api';
 import PublicHeader from '../components/PublicHeader';
+import CookieConsentCard from '../components/CookieConsentCard';
 
 function getHomePathForRole(role?: string) {
   if (role === 'admin') return '/admin';
@@ -29,6 +30,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [postSignupTarget, setPostSignupTarget] = useState<string | null>(null);
+  const [postSignupName, setPostSignupName] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -64,7 +67,13 @@ export default function LoginPage() {
         body: JSON.stringify(payload),
       });
       setAuth(res.token, res.user);
-      navigate(redirectPath || getHomePathForRole(res.user.role));
+      const target = redirectPath || getHomePathForRole(res.user.role);
+      if (mode === 'register') {
+        setPostSignupName(res.user.name || name);
+        setPostSignupTarget(target);
+      } else {
+        navigate(target);
+      }
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
     } finally {
@@ -490,6 +499,13 @@ export default function LoginPage() {
         </div>
         </div>
       </main>
+
+      {postSignupTarget && (
+        <CookieConsentCard
+          userName={postSignupName}
+          onAccept={() => navigate(postSignupTarget)}
+        />
+      )}
     </div>
   );
 }

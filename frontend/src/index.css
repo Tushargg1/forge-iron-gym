@@ -1918,6 +1918,140 @@ button {
   }
 }
 
+/* Exact Uiverse "Card cookies" by ilkhoeri (thin-bobcat-83) */
+.uiverse-cookie-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background-color: rgba(15, 17, 21, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.uiverse-cookie-card {
+  width: 85%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #3f3f46;
+  box-shadow: rgba(60, 64, 67, 0.3) 0 1px 2px 0, rgba(60, 64, 67, 0.15) 0 2px 6px 2px;
+}
+
+.uiverse-cookie-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px 24px 24px;
+}
+
+.uiverse-cookie-icon {
+  position: relative;
+  margin: -64px auto 28px;
+  display: inline-flex;
+}
+
+.uiverse-cookie-title {
+  margin: 0 auto 8px 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  color: #3f3f46;
+}
+
+.uiverse-cookie-text {
+  width: 100%;
+  margin: 0 0 16px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: justify;
+  color: #52525b;
+}
+
+.uiverse-cookie-link {
+  cursor: pointer;
+  font-weight: 600;
+  color: #3f3f46;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 160ms ease;
+}
+
+.uiverse-cookie-link:hover {
+  color: #634647;
+}
+
+.uiverse-cookie-options {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #faf7f4;
+  border: 1px solid #eadfd6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #52525b;
+}
+
+.uiverse-cookie-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.uiverse-cookie-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.uiverse-cookie-more {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #52525b;
+  cursor: pointer;
+  text-underline-offset: 2px;
+  transition: color 160ms ease;
+}
+
+.uiverse-cookie-more:hover {
+  color: #634647;
+  text-decoration: underline;
+}
+
+.uiverse-cookie-accept {
+  border: none;
+  cursor: pointer;
+  padding: 8px 28px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background-color: #ddad81;
+  color: #634647;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.uiverse-cookie-accept:hover {
+  background-color: #634647;
+  color: #ddad81;
+}
+
 @media print {
   body * {
     visibility: hidden !important;
