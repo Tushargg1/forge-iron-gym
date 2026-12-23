@@ -1311,33 +1311,88 @@ button {
   }
 }
 
-/* Continuous Self-Moving Reviews Marquee */
-@keyframes reviews-marquee {
-  0% {
+/* Magic UI Infinite Marquee */
+@keyframes magic-marquee-x {
+  from {
     transform: translateX(0);
   }
-  100% {
-    transform: translateX(-50%);
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap, 16px)));
   }
 }
 
-.reviews-marquee-viewport {
-  overflow: hidden;
+@keyframes magic-marquee-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--marquee-gap, 16px)));
+  }
+}
+
+.magic-marquee-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+
+.magic-marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--marquee-gap, 16px);
   padding: 4px 0;
 }
 
-.reviews-marquee-track {
+.magic-marquee--horizontal {
+  flex-direction: row;
+}
+
+.magic-marquee--vertical {
+  flex-direction: column;
+}
+
+.magic-marquee__track {
   display: flex;
-  gap: 16px;
-  width: max-content;
-  animation: reviews-marquee 42s linear infinite;
+  flex-shrink: 0;
+  justify-content: space-around;
+  gap: var(--marquee-gap, 16px);
+  animation: magic-marquee-x var(--marquee-duration, 36s) linear infinite;
   will-change: transform;
 }
 
-.reviews-marquee-viewport:hover .reviews-marquee-track,
-.reviews-marquee-viewport:active .reviews-marquee-track {
+.magic-marquee--vertical .magic-marquee__track {
+  flex-direction: column;
+  animation-name: magic-marquee-y;
+}
+
+.magic-marquee__track--reverse {
+  animation-direction: reverse;
+}
+
+.magic-marquee--pause-on-hover:hover .magic-marquee__track,
+.magic-marquee--pause-on-hover:active .magic-marquee__track {
   animation-play-state: paused;
+}
+
+.magic-review-card:hover {
+  border-color: var(--accent);
 }
 
 /* Responsive Footer & Landing Section Padding */
