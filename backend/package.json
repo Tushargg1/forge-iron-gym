@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "keep-alive": "node scripts/keepAliveBot.js",
+    "keep-alive:once": "node scripts/keepAliveBot.js --once"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

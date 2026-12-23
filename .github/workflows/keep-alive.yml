@@ -1,0 +1,27 @@
+name: Keep Render Backend & DB Awake
+
+on:
+  schedule:
+    # Ping every 5 minutes (well under Render's 15-minute idle spin-down limit)
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-alive-bot
+  cancel-in-progress: true
+
+jobs:
+  ping-backend-and-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Keep-Alive Bot (--once)
+        run: node backend/scripts/keepAliveBot.js --once

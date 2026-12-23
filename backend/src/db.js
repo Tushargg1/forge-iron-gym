@@ -2,8 +2,25 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { Pool } = require('pg');
 const { toDateStr, addDays } = require('./utils/streaks');
 const { computeBmi } = require('./utils/workoutEngine');
+
+let pgPool = null;
+function getPgPool() {
+  if (!process.env.DATABASE_URL) return null;
+  if (!pgPool) {
+    pgPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_URL.includes('localhost')
+        ? false
+        : { rejectUnauthorized: false },
+      max: 3,
+      idleTimeoutMillis: 30000,
+    });
+  }
+  return pgPool;
+}
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'gym-db.json');
@@ -1190,10 +1207,26 @@ function resetDb() {
   return dbCache;
 }
 
+async function pingDatabase() {
+  const db = loadDb();
+  const result = {
+    mode: process.env.DATABASE_URL ? 'postgres+json' : 'json',
+    users: Array.isArray(db.users) ? db.users.length : 0,
+    pgOk: null,
+  };
+  const pool = getPgPool();
+  if (pool) {
+    await pool.query('SELECT 1');
+    result.pgOk = true;
+  }
+  return result;
+}
+
 module.exports = {
   id,
   loadDb,
   saveDb,
   resetDb,
   purgeExpiredInactiveData,
+  pingDatabase,
 };
