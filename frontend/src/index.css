@@ -1969,6 +1969,171 @@ button {
   fill: transparent;
 }
 
+/* Official 21st.dev 3D Barbell Loader Hero (plain CSS port) */
+.bbl-root {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  max-height: 760px;
+  min-height: 540px;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  container-type: size;
+  transition: color 0.25s 0.08s;
+}
+
+.bbl-wave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bbl-headline {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 7%;
+  margin: 0;
+  padding: 0 3.4cqw;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  z-index: 2;
+}
+
+.bbl-headline-line {
+  display: block;
+  transition: font-variation-settings 0.6s cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+.bbl-canvas-host {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  z-index: 1;
+}
+
+.bbl-canvas-host:active {
+  cursor: grabbing;
+}
+
+.bbl-canvas-host > canvas {
+  display: block;
+}
+
+.bbl-controls {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: max(1.25rem, 3.4cqw);
+}
+
+.bbl-weight {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.bbl-weight-kg {
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'wdth' 120, 'wght' 850;
+}
+
+.bbl-weight-lb {
+  font-size: 1.125rem;
+  font-variation-settings: 'wdth' 95, 'wght' 550;
+}
+
+.bbl-buttons {
+  pointer-events: auto;
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bbl-round {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.bbl-plate-btn {
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.bbl-remove-btn {
+  background: transparent;
+  color: inherit;
+  border: 2px solid currentColor;
+}
+
+.bbl-round:hover:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+.bbl-round:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.bbl-round:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.bbl-round:focus-visible,
+.bbl-lift-btn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.bbl-lift-btn {
+  margin-left: 4px;
+  height: 44px;
+  touch-action: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 24px;
+  font-size: 0.96rem;
+  background: #17191d;
+  color: #ffffff;
+  font-variation-settings: 'wdth' 105, 'wght' 750;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.bbl-lift-btn.is-lifting {
+  transform: scale(0.95);
+}
+
+@media (min-width: 640px) {
+  .bbl-round {
+    width: 48px;
+    height: 48px;
+    font-size: 1.05rem;
+  }
+  .bbl-lift-btn {
+    height: 48px;
+  }
+}
+
 /* 21st.dev Great UI Animated Select (adapted to theme tokens) */
 .aselect-root {
   position: relative;

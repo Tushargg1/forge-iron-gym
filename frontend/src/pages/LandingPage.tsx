@@ -193,6 +193,9 @@ export default function LandingPage() {
         </div>
       )}
 
+      {/* Full-Bleed Official 3D Barbell Loader Hero */}
+      <BarbellLoaderHero lines={['Add', 'weight']} brand="FORGE" defaultLoad={[25, 20]} autoPlay />
+
       {/* Full-Bleed Washed Editorial Hero Section */}
       <section className="hero-editorial" style={{ position: 'relative', overflow: 'hidden', padding: '72px 0 68px', borderBottom: '1px solid var(--border-subtle)' }}>
         <FlickeringGrid
@@ -207,16 +210,6 @@ export default function LandingPage() {
             WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
           }}
         />
-        <div
-          className="container"
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            marginBottom: 28,
-          }}
-        >
-          <BarbellLoaderHero />
-        </div>
         <div
           className="container"
           style={{
