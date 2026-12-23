@@ -22,6 +22,7 @@ import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import ReviewsCarousel from '../components/ReviewsCarousel';
 import FlickeringGrid from '../components/FlickeringGrid';
+import PixelCard from '../components/PixelCard';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 
 interface PublicOverview {
@@ -974,15 +975,14 @@ export default function LandingPage() {
               ))}
             {!loading &&
               (data?.settings.plans || []).map((plan, i) => (
-              <div
+              <PixelCard
                 key={plan.name}
+                variant={i === 1 ? 'crimson' : 'default'}
                 className="obsidian-card panel-interactive plans-row-card"
                 style={{
                   padding: 26,
                   display: 'flex',
                   flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: 22,
                   borderColor: i === 1 ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
                   boxShadow: i === 1 ? '0 0 0 1px var(--accent), var(--shadow-elevated)' : undefined,
                 }}
@@ -1044,7 +1044,7 @@ export default function LandingPage() {
                 >
                   Start {plan.name}
                 </Link>
-              </div>
+              </PixelCard>
             ))}
           </div>
         </div>
