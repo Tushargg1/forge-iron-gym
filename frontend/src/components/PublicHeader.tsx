@@ -237,31 +237,47 @@ export default function PublicHeader({
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 12,
-            padding: 14,
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
+            gap: 14,
+            paddingTop: 14,
+            borderTop: '1px solid var(--border-subtle)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Theme
-            </span>
-            <ThemeToggle />
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <ThemeToggle />
+              <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Theme
+              </span>
+            </div>
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearAuth();
+                  setDrawerOpen(false);
+                  navigate('/login');
+                }}
+                className="expand-pill-btn expand-pill-logout"
+                aria-label="Logout"
+                title="Logout"
+              >
+                <span className="expand-pill-btn__icon">
+                  <LogOut size={16} />
+                </span>
+                <span className="expand-pill-btn__text">Logout</span>
+              </button>
+            )}
           </div>
 
-          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {user ? (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 2 }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {user.name}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
-                      {user.role} Account
-                    </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {user.name}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
+                    {user.role} Account
                   </div>
                 </div>
                 <Link
@@ -273,27 +289,6 @@ export default function PublicHeader({
                   Open Dashboard
                   <ArrowRight size={14} />
                 </Link>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                    Sign out
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearAuth();
-                      setDrawerOpen(false);
-                      navigate('/login');
-                    }}
-                    className="expand-pill-btn expand-pill-logout"
-                    aria-label="Logout"
-                    title="Logout"
-                  >
-                    <span className="expand-pill-btn__icon">
-                      <LogOut size={16} />
-                    </span>
-                    <span className="expand-pill-btn__text">Logout</span>
-                  </button>
-                </div>
               </>
             ) : (
               <>

@@ -628,24 +628,18 @@ export default function MemberPortal() {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
-              padding: 12,
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
+              gap: 14,
+              paddingTop: 14,
+              borderTop: '1px solid var(--border-subtle)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Theme
-              </span>
-              <ThemeToggle />
-            </div>
-            <InstallAppButton />
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Sign out of portal
-              </span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                <ThemeToggle />
+                <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  Theme
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -659,6 +653,7 @@ export default function MemberPortal() {
                 <span className="expand-pill-btn__text">Logout</span>
               </button>
             </div>
+            <InstallAppButton />
             {user.role === 'admin' && (
               <Link to="/admin" className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
                 Switch to Admin Panel
