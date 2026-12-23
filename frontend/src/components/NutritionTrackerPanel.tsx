@@ -122,7 +122,7 @@ export default function NutritionTrackerPanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Targets & Water Card */}
-      <div className="kpi-grid">
+      <div className="kpi-grid-3-bottom">
         <div className="panel kpi-card">
           <div className="kpi-head">
             <span>Daily Protein</span>
@@ -154,10 +154,10 @@ export default function NutritionTrackerPanel() {
             {(summary.waterMl / 1000).toFixed(2)}L <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 400 }}>/ {(targets.waterTargetMl / 1000).toFixed(1)}L</span>
           </div>
           <div className="capacity-track"><div className="capacity-fill" style={{ width: `${waterPct}%`, backgroundColor: '#3b82f6' }} /></div>
-          <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-            <button type="button" onClick={() => handleWater(250)} className="btn btn-secondary btn-sm">+250ml</button>
-            <button type="button" onClick={() => handleWater(500)} className="btn btn-secondary btn-sm">+500ml</button>
-            <button type="button" onClick={() => handleWater(-250)} className="btn btn-ghost btn-sm">-250ml</button>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, marginTop: 4 }}>
+            <button type="button" onClick={() => handleWater(250)} className="btn btn-secondary btn-sm" style={{ padding: '0 6px', whiteSpace: 'nowrap' }}>+250ml</button>
+            <button type="button" onClick={() => handleWater(500)} className="btn btn-secondary btn-sm" style={{ padding: '0 6px', whiteSpace: 'nowrap' }}>+500ml</button>
+            <button type="button" onClick={() => handleWater(-250)} className="btn btn-secondary btn-sm" style={{ padding: '0 6px', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>-250ml</button>
           </div>
         </div>
       </div>
@@ -169,19 +169,40 @@ export default function NutritionTrackerPanel() {
           <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Quick-Log Indian Meals</h2>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {INDIAN_MEAL_PRESETS.map((p) => (
             <button
               key={p.name}
               type="button"
               disabled={saving}
               onClick={() => handleAddMeal(p.name, p.proteinG, p.calories)}
-              className="btn btn-secondary btn-sm"
-              style={{ height: 'auto', padding: '7px 11px', fontSize: '0.8rem' }}
+              className="btn btn-secondary"
+              style={{
+                width: '100%',
+                minHeight: 44,
+                height: 'auto',
+                padding: '10px 12px',
+                fontSize: '0.84rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                textAlign: 'left',
+              }}
             >
-              <Plus size={13} color="var(--accent)" />
-              <span>{p.name}</span>
-              <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
+                <Plus size={14} color="var(--accent)" style={{ flexShrink: 0 }} />
+                <span style={{ lineHeight: 1.3 }}>{p.name}</span>
+              </span>
+              <span
+                className="mono tabular"
+                style={{
+                  color: 'var(--text-secondary)',
+                  fontSize: '0.72rem',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
                 {p.proteinG}g P · {p.calories} kcal
               </span>
             </button>
