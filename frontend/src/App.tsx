@@ -9,6 +9,7 @@ import TeamPage from './pages/TeamPage';
 import GalleryPage from './pages/GalleryPage';
 import ErrorPage from './pages/ErrorPage';
 import BrandLoader from './components/BrandLoader';
+import OfflineOverlay from './components/OfflineOverlay';
 import { getStoredUser, getToken } from './api';
 
 function lazyWithRetry<T extends ComponentType<any>>(
@@ -136,6 +137,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </AppErrorBoundary>
+      <OfflineOverlay />
     </BrowserRouter>
   );
 }
