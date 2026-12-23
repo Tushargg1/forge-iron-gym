@@ -408,31 +408,31 @@ export default function WorkoutPlanner({
 
       {/* TODAY-ONLY KPIs */}
       {mode === 'today' && (
-        <div className="kpi-grid">
-          <div className="panel" style={{ padding: 20 }}>
+        <div className="kpi-grid-3">
+          <div className="panel kpi-card">
             <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Current Date</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: 6 }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: 2 }}>
               {todayLabel}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Goal: {biometrics.goal}
             </div>
           </div>
-          <div className="panel" style={{ padding: 20 }}>
+          <div className="panel kpi-card">
             <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Today&apos;s Burnt Calories</div>
-            <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+            <div className="mono tabular kpi-value" style={{ color: 'var(--accent)' }}>
               {progress.todayCalories} kcal
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {progress.todayCompletedCount} / {dayObj?.exercises?.length ?? 0} exercises done today
             </div>
           </div>
-          <div className="panel" style={{ padding: 20 }}>
+          <div className="panel kpi-card">
             <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Body Mass Index</div>
-            <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
+            <div className="mono tabular kpi-value">
               {biometrics.bmi}
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {biometrics.weightKg} kg · {biometrics.heightCm} cm
             </div>
           </div>
