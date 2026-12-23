@@ -21,6 +21,7 @@ import PublicHeader from '../components/PublicHeader';
 import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import ReviewsCarousel from '../components/ReviewsCarousel';
+import FlickeringGrid from '../components/FlickeringGrid';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 
 interface PublicOverview {
@@ -211,10 +212,24 @@ export default function LandingPage() {
       )}
 
       {/* Full-Bleed Washed Editorial Hero Section */}
-      <section className="hero-editorial" style={{ padding: '72px 0 68px', borderBottom: '1px solid var(--border-subtle)' }}>
+      <section className="hero-editorial" style={{ position: 'relative', overflow: 'hidden', padding: '72px 0 68px', borderBottom: '1px solid var(--border-subtle)' }}>
+        <FlickeringGrid
+          squareSize={4}
+          gridGap={7}
+          color="#ea0029"
+          maxOpacity={0.14}
+          flickerChance={0.28}
+          style={{
+            zIndex: 0,
+            maskImage: 'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%)',
+          }}
+        />
         <div
           className="container"
           style={{
+            position: 'relative',
+            zIndex: 1,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))',
             gap: 44,
