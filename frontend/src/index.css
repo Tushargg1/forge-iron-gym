@@ -1812,6 +1812,112 @@ button {
   mix-blend-mode: normal;
 }
 
+/* Exact Uiverse preet_7613/new-cougar-63 Animated 404 Face */
+.my-custom-face-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 270px;
+  background: #ffffff00;
+  color: var(--text-primary);
+}
+
+.my-custom-face-container .face {
+  width: 200px;
+  max-width: 60vw;
+}
+
+.my-custom-face-container .face__eyes,
+.my-custom-face-container .face__eye-lid,
+.my-custom-face-container .face__mouth-left,
+.my-custom-face-container .face__mouth-right,
+.my-custom-face-container .face__nose,
+.my-custom-face-container .face__pupil {
+  animation: uiverse-eyes 1s 0.3s forwards;
+}
+
+.my-custom-face-container .face__eye-lid,
+.my-custom-face-container .face__pupil {
+  animation-duration: 4s;
+  animation-delay: 1.3s;
+  animation-iteration-count: infinite;
+}
+
+.my-custom-face-container .face__eye-lid {
+  animation-name: uiverse-eye-lid;
+}
+.my-custom-face-container .face__mouth-left {
+  animation-name: uiverse-mouth-left;
+}
+.my-custom-face-container .face__mouth-right {
+  animation-name: uiverse-mouth-right;
+}
+.my-custom-face-container .face__nose {
+  animation-name: uiverse-nose;
+}
+.my-custom-face-container .face__pupil {
+  animation-name: uiverse-pupil;
+}
+
+@keyframes uiverse-eye-lid {
+  0%, 40%, 45%, 100% {
+    transform: translateY(0);
+  }
+  42.5% {
+    transform: translateY(17.5px);
+  }
+}
+
+@keyframes uiverse-eyes {
+  from {
+    transform: translateY(112.5px);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+
+@keyframes uiverse-pupil {
+  0%, 37.5%, 40%, 45%, 87.5%, 100% {
+    stroke-dashoffset: 0;
+    transform: translate(0, 0);
+  }
+  12.5%, 25%, 62.5%, 75% {
+    transform: translate(-35px, 0);
+  }
+  42.5% {
+    stroke-dashoffset: 35;
+    transform: translate(0, 17.5px);
+  }
+}
+
+@keyframes uiverse-mouth-left {
+  from, 50% {
+    stroke-dashoffset: -102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes uiverse-mouth-right {
+  from, 50% {
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes uiverse-nose {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(0, 22.5px);
+  }
+}
+
 @media print {
   body * {
     visibility: hidden !important;

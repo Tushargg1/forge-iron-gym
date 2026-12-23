@@ -7,6 +7,7 @@ import ClassesDirectoryPage from './pages/ClassesDirectoryPage';
 import AboutPage from './pages/AboutPage';
 import TeamPage from './pages/TeamPage';
 import GalleryPage from './pages/GalleryPage';
+import ErrorPage from './pages/ErrorPage';
 import BrandLoader from './components/BrandLoader';
 import { getStoredUser, getToken } from './api';
 
@@ -51,33 +52,15 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          style={{
-            minHeight: '100vh',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 24,
-            backgroundColor: 'var(--bg-canvas)',
-            color: 'var(--text-primary)',
+        <ErrorPage
+          title="Something Went Wrong"
+          message="A fresh update is ready or an unexpected error occurred. Reload to load the latest version of FORGE & IRON."
+          showReload
+          onReload={() => {
+            sessionStorage.removeItem('chunk-retry-reloaded');
+            window.location.reload();
           }}
-        >
-          <div className="panel" style={{ padding: 28, maxWidth: 400, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>A fresh update is ready</h2>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-              Reload the page to load the latest version of FORGE &amp; IRON.
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                sessionStorage.removeItem('chunk-retry-reloaded');
-                window.location.reload();
-              }}
-            >
-              Reload Page
-            </button>
-          </div>
-        </div>
+        />
       );
     }
     return this.props.children;
@@ -149,7 +132,7 @@ export default function App() {
                 </RequireAuth>
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<ErrorPage />} />
           </Routes>
         </Suspense>
       </AppErrorBoundary>
