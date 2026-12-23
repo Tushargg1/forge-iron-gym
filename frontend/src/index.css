@@ -1521,6 +1521,154 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+/* React Bits-style Drift Wall (6-Column Photo Gallery) */
+@keyframes drift-wall-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.drift-wall {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 74vh, 760px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-obsidian);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+.drift-wall__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--drift-cols, 6), minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 12px;
+  height: 100%;
+}
+
+.drift-wall__col {
+  overflow: hidden;
+  height: 100%;
+}
+
+.drift-wall__track {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: drift-wall-up var(--drift-duration, 34s) linear infinite;
+  will-change: transform;
+}
+
+.drift-wall__col--reverse .drift-wall__track {
+  animation-direction: reverse;
+}
+
+.drift-wall:hover .drift-wall__track,
+.drift-wall:active .drift-wall__track {
+  animation-play-state: paused;
+}
+
+.drift-wall__tile {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: #16161a;
+  cursor: zoom-in;
+  display: block;
+  transition: transform 240ms var(--ease-out), border-color 220ms var(--ease-out);
+}
+
+.drift-wall__tile:hover {
+  transform: scale(1.03);
+  border-color: var(--accent);
+  z-index: 2;
+}
+
+.drift-wall__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms var(--ease-out);
+}
+
+.drift-wall__tile:hover .drift-wall__img {
+  transform: scale(1.06);
+}
+
+.drift-wall__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 8px 7px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  pointer-events: none;
+}
+
+.drift-wall__tile:hover .drift-wall__label,
+.drift-wall__tile:focus-visible .drift-wall__label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1024px) {
+  .drift-wall__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .drift-wall__col:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .drift-wall {
+    height: 520px;
+  }
+
+  .drift-wall__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .drift-wall__track {
+    gap: 8px;
+  }
+
+  .drift-wall__col:nth-child(n + 3) {
+    display: none;
+  }
+}
+
 /* Magic UI Animated Theme Toggler (View Transitions API) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

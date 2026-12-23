@@ -4,6 +4,7 @@ import { apiFetch } from '../api';
 import PublicHeader from '../components/PublicHeader';
 import BrandLoader from '../components/BrandLoader';
 import BlurFade from '../components/BlurFade';
+import DriftWall from '../components/DriftWall';
 
 export default function GalleryPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -37,38 +38,14 @@ export default function GalleryPage() {
         {loading ? (
           <BrandLoader label="Loading Gym Gallery" sublabel="Preparing high-resolution facility photos..." />
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
-              gap: 18,
-            }}
-          >
-            {images.map((img: any, idx: number) => (
-              <BlurFade key={img.id} delay={0.05 + idx * 0.07} offset={16}>
-                <button
-                  type="button"
-                  onClick={() => setSelected(img)}
-                  className="panel panel-interactive"
-                  style={{ width: '100%', height: '100%', overflow: 'hidden', textAlign: 'left', padding: 0, display: 'flex', flexDirection: 'column' }}
-                >
-                  <img
-                    src={img.url}
-                    alt={img.title}
-                    style={{ width: '100%', height: 230, objectFit: 'cover', display: 'block' }}
-                  />
-                  <div style={{ padding: 18 }}>
-                    <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{img.title}</h2>
-                    {img.caption && (
-                      <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                        {img.caption}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              </BlurFade>
-            ))}
-          </div>
+          <BlurFade delay={0.05} duration={0.6} offset={16}>
+            <DriftWall
+              images={images}
+              columns={6}
+              speedSeconds={32}
+              onSelect={(img) => setSelected(img)}
+            />
+          </BlurFade>
         )}
       </main>
 
