@@ -606,39 +606,36 @@ button {
 
   .portal-leaderboard-table th:nth-child(1),
   .portal-leaderboard-table td:nth-child(1) {
-    width: 10%;
+    width: 12%;
+    white-space: nowrap;
   }
 
   .portal-leaderboard-table th:nth-child(2),
   .portal-leaderboard-table td:nth-child(2) {
-    width: 31%;
+    width: 44%;
   }
 
   .portal-leaderboard-table th:nth-child(3),
   .portal-leaderboard-table td:nth-child(3) {
-    width: 21%;
+    width: 18%;
+    text-align: center;
   }
 
   .portal-leaderboard-table th:nth-child(4),
   .portal-leaderboard-table td:nth-child(4) {
-    width: 17%;
+    width: 14%;
+    text-align: center;
   }
 
   .portal-leaderboard-table th:nth-child(5),
   .portal-leaderboard-table td:nth-child(5) {
-    width: 11%;
-    text-align: center;
-  }
-
-  .portal-leaderboard-table th:nth-child(6),
-  .portal-leaderboard-table td:nth-child(6) {
-    width: 10%;
+    width: 12%;
     text-align: center;
   }
 
   .portal-leaderboard-table .badge {
-    padding: 2px 5px;
-    font-size: 0.66rem;
+    padding: 2px 6px;
+    font-size: 0.68rem;
     gap: 2px;
     white-space: nowrap;
   }
@@ -652,11 +649,11 @@ button {
   }
 
   .lb-label-full {
-    display: none;
+    display: none !important;
   }
 
   .lb-label-short {
-    display: inline;
+    display: inline !important;
   }
 }
 

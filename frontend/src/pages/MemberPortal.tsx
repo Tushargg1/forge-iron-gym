@@ -1349,7 +1349,6 @@ export default function MemberPortal() {
                     <span className="lb-label-short">#</span>
                   </th>
                   <th>Member</th>
-                  <th>Plan</th>
                   <th>
                     <span className="lb-label-full">Current Streak</span>
                     <span className="lb-label-short">Streak</span>
@@ -1374,49 +1373,52 @@ export default function MemberPortal() {
                         backgroundColor: isMe ? 'var(--accent-soft)' : undefined,
                       }}
                     >
-                      <td className="mono tabular" style={{ fontWeight: 700, color: idx === 0 ? 'var(--accent)' : undefined }}>
+                      <td className="mono tabular" style={{ fontWeight: 700, whiteSpace: 'nowrap', color: idx === 0 ? 'var(--accent)' : undefined }}>
                         #{idx + 1}
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedAthleteBadges(m)}
-                            style={{
-                              fontWeight: 600,
-                              background: 'none',
-                              border: 'none',
-                              padding: 0,
-                              textAlign: 'left',
-                              textDecoration: 'underline',
-                              textDecorationColor: 'var(--border-strong)',
-                              textUnderlineOffset: 3,
-                            }}
-                          >
-                            {m.name}
-                          </button>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedAthleteBadges(m)}
+                              style={{
+                                fontWeight: 600,
+                                background: 'none',
+                                border: 'none',
+                                padding: 0,
+                                textAlign: 'left',
+                                textDecoration: 'underline',
+                                textDecorationColor: 'var(--border-strong)',
+                                textUnderlineOffset: 3,
+                              }}
+                            >
+                              {m.name}
+                            </button>
+                            {(m.badges?.length ?? 0) > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedAthleteBadges(m)}
+                                className="badge badge-neutral lb-compact-badge"
+                                style={{
+                                  border: '1px solid var(--border-subtle)',
+                                  cursor: 'pointer',
+                                  fontSize: '0.64rem',
+                                  padding: '1px 5px',
+                                  gap: 2,
+                                  flexShrink: 0,
+                                }}
+                                title="Tap to view all badges"
+                              >
+                                <Award size={10} color="var(--accent)" />
+                                {m.badges.length}
+                              </button>
+                            )}
+                          </span>
                           {isMe && (
                             <span className="badge badge-accent" style={{ fontSize: '0.64rem', padding: '1px 6px' }}>
                               You
                             </span>
-                          )}
-                          {(m.badges?.length ?? 0) > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedAthleteBadges(m)}
-                              className="badge badge-neutral lb-compact-badge"
-                              style={{
-                                border: '1px solid var(--border-subtle)',
-                                cursor: 'pointer',
-                                fontSize: '0.64rem',
-                                padding: '1px 5px',
-                                gap: 2,
-                              }}
-                              title="Tap to view all badges"
-                            >
-                              <Award size={10} color="var(--accent)" />
-                              {m.badges.length}
-                            </button>
                           )}
                         </div>
                         {(m.badges?.length ?? 0) > 0 && (
@@ -1429,7 +1431,6 @@ export default function MemberPortal() {
                           </div>
                         )}
                       </td>
-                      <td style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{m.membershipPlan}</td>
                       <td>
                         <span className="badge badge-accent mono tabular">
                           <Flame size={12} />
