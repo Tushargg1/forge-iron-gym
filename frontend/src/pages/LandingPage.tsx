@@ -160,7 +160,7 @@ export default function LandingPage() {
       <PublicHeader gymName={data?.settings.gymName} openHours={data?.settings.openHours} />
 
       {/* Full-Bleed Official 3D Barbell Loader Hero */}
-      <BarbellLoaderHero lines={['Add', 'weight']} brand="FORGE" defaultLoad={[25, 20]} autoPlay />
+      <BarbellLoaderHero lines={['Start', 'your', 'journey']} brand="FORGE" defaultLoad={[25, 20]} autoPlay />
 
       {/* Full-Bleed Washed Editorial Hero Section */}
       <section className="hero-editorial" style={{ position: 'relative', overflow: 'hidden', padding: '72px 0 68px', borderBottom: '1px solid var(--border-subtle)' }}>

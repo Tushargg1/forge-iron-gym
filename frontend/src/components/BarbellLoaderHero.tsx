@@ -188,7 +188,7 @@ export function BarbellLoader({
       <h2
         className="bbl-headline"
         style={{
-          fontSize: tall ? 'min(18.4cqw, 17cqh)' : 'min(15cqw, 27cqh)',
+          fontSize: tall ? 'min(14.5cqw, 12cqh)' : 'min(10.5cqw, 18cqh)',
         }}
       >
         {lines.map((l) => (
