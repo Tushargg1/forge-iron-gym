@@ -7,6 +7,7 @@ import ClassesDirectoryPage from './pages/ClassesDirectoryPage';
 import AboutPage from './pages/AboutPage';
 import TeamPage from './pages/TeamPage';
 import GalleryPage from './pages/GalleryPage';
+import PlansPage from './pages/PlansPage';
 import ErrorPage from './pages/ErrorPage';
 import BrandLoader from './components/BrandLoader';
 import OfflineOverlay from './components/OfflineOverlay';
@@ -107,6 +108,7 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/team" element={<TeamPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/plans" element={<PlansPage />} />
             <Route path="/reviews" element={<Navigate to="/#reviews" replace />} />
             <Route path="/checkin" element={<CheckInPage />} />
             <Route

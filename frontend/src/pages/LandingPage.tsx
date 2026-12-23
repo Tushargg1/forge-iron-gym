@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Flame,
   Clock,
   ArrowRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Mail,
   MapPin,
@@ -22,7 +19,7 @@ import TrainerShowcase from '../components/TrainerShowcase';
 import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import ReviewsCarousel from '../components/ReviewsCarousel';
 import FlickeringGrid from '../components/FlickeringGrid';
-import PixelCard from '../components/PixelCard';
+import MembershipPlansFolder from '../components/MembershipPlansFolder';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 
 interface PublicOverview {
@@ -96,12 +93,6 @@ export default function LandingPage() {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewError, setReviewError] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState('');
-  const plansRef = useRef<HTMLDivElement | null>(null);
-  const [planScroll, setPlanScroll] = useState({ left: false, right: true });
-  const [activePlanIdx, setActivePlanIdx] = useState(0);
-  const [isMobilePlans, setIsMobilePlans] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
-  );
   const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
   const location = useLocation();
   const user = getStoredUser();
@@ -118,36 +109,6 @@ export default function LandingPage() {
     }, 120);
     return () => clearTimeout(t);
   }, [location.hash, loading]);
-
-  function updatePlanScroll() {
-    const el = plansRef.current;
-    const mobile = window.innerWidth < 1024;
-    setIsMobilePlans(mobile);
-    if (!el) return;
-    setPlanScroll({
-      left: el.scrollLeft > 8,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8,
-    });
-    if (mobile && el.children.length > 0) {
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      Array.from(el.children).forEach((child, idx) => {
-        const htmlChild = child as HTMLElement;
-        const dist = Math.abs(htmlChild.offsetLeft - el.scrollLeft);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-      setActivePlanIdx(bestIdx);
-    }
-  }
-
-  useEffect(() => {
-    updatePlanScroll();
-    window.addEventListener('resize', updatePlanScroll);
-    return () => window.removeEventListener('resize', updatePlanScroll);
-  }, [loading, data?.settings?.plans?.length]);
 
   async function handleReviewSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -921,159 +882,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Membership Plans — Obsidian Dark Contrast Band */}
+      {/* Membership Plans — Obsidian Dark Contrast Band with React Bits Folder */}
       <section id="memberships" className="obsidian-band" style={{ padding: '72px 0' }}>
         <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 28 }}>
             <div>
               <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
                 Membership Tiers
               </h2>
               <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 6 }}>
-                Automated fee due reminders, transparent INR renewals, and full member portal access.
+                Open the folder to explore every tier — automated fee reminders, transparent INR renewals, and full member portal access.
               </p>
             </div>
-            {(planScroll.left || planScroll.right) && (
-              <div className="plans-nav-arrows">
-                <button
-                  type="button"
-                  aria-label="Scroll membership plans left"
-                  disabled={!planScroll.left}
-                  onClick={() => plansRef.current?.scrollBy({ left: -280, behavior: 'smooth' })}
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: '50%',
-                    display: 'grid',
-                    placeItems: 'center',
-                    padding: 0,
-                    backgroundColor: planScroll.left ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                    border: `1px solid ${planScroll.left ? 'var(--accent)' : 'rgba(255, 255, 255, 0.14)'}`,
-                    color: planScroll.left ? '#ffffff' : 'rgba(255, 255, 255, 0.3)',
-                    boxShadow: planScroll.left ? '0 4px 14px rgba(234, 0, 41, 0.38)' : 'none',
-                    opacity: planScroll.left ? 1 : 0.55,
-                    transition: 'all 180ms ease',
-                  }}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Scroll membership plans right"
-                  disabled={!planScroll.right}
-                  onClick={() => plansRef.current?.scrollBy({ left: 280, behavior: 'smooth' })}
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: '50%',
-                    display: 'grid',
-                    placeItems: 'center',
-                    padding: 0,
-                    backgroundColor: planScroll.right ? 'var(--accent)' : 'rgba(255, 255, 255, 0.06)',
-                    border: `1px solid ${planScroll.right ? 'var(--accent)' : 'rgba(255, 255, 255, 0.14)'}`,
-                    color: planScroll.right ? '#ffffff' : 'rgba(255, 255, 255, 0.3)',
-                    boxShadow: planScroll.right ? '0 4px 14px rgba(234, 0, 41, 0.38)' : 'none',
-                    opacity: planScroll.right ? 1 : 0.55,
-                    transition: 'all 180ms ease',
-                  }}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-            )}
+            <Link
+              to="/plans"
+              className="btn btn-secondary btn-sm"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.07)',
+                borderColor: 'rgba(255,255,255,0.18)',
+                color: 'var(--text-on-obsidian)',
+              }}
+            >
+              Compare All Plans
+              <ArrowRight size={14} />
+            </Link>
           </div>
 
-          <div ref={plansRef} onScroll={updatePlanScroll} className="plans-row">
-            {loading &&
-              [1, 2, 3, 4].map((n) => (
-                <div key={n} className="obsidian-card plans-row-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div className="skeleton" style={{ height: 22, width: '60%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
-                  <div className="skeleton" style={{ height: 34, width: '45%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
-                  <div className="skeleton" style={{ height: 70, width: '100%', backgroundColor: 'rgba(255,255,255,0.08)' }} />
-                </div>
-              ))}
-            {!loading &&
-              (data?.settings.plans || []).map((plan, i) => {
-              const isHighlighted = isMobilePlans ? i === activePlanIdx : i === 1;
-              return (
-              <PixelCard
-                key={plan.name}
-                variant={isHighlighted ? 'crimson' : 'default'}
-                active={isHighlighted}
-                className="obsidian-card panel-interactive plans-row-card"
-                style={{
-                  padding: 26,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  borderColor: isHighlighted ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
-                  boxShadow: isHighlighted
-                    ? '0 0 0 1px var(--accent), 0 0 28px rgba(234, 0, 41, 0.25), var(--shadow-elevated)'
-                    : undefined,
-                  opacity: isMobilePlans && !isHighlighted ? 0.72 : 1,
-                  transition: 'border-color 220ms ease, box-shadow 220ms ease, opacity 220ms ease',
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-on-obsidian)' }}>{plan.name}</h3>
-                    {i === 1 && <span className="badge badge-accent">Popular</span>}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                    <span className="mono tabular" style={{ fontSize: '2.1rem', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
-                      ₹{plan.price.toLocaleString('en-IN')}
-                    </span>
-                    <span style={{ color: 'var(--text-muted-on-obsidian)', fontSize: '0.875rem' }}>
-                      / {plan.durationDays} days
-                    </span>
-                  </div>
-                  <ul
-                    style={{
-                      listStyle: 'none',
-                      padding: 0,
-                      margin: '8px 0 0',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 8,
-                    }}
-                  >
-                    {plan.perks.map((perk) => (
-                      <li
-                        key={perk}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          fontSize: '0.875rem',
-                          color: 'var(--text-muted-on-obsidian)',
-                        }}
-                      >
-                        <Check size={15} color="#34d399" />
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  to={`/login?mode=register&plan=${encodeURIComponent(plan.name)}`}
-                  className={`btn ${i === 1 ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{
-                    width: '100%',
-                    ...(i !== 1
-                      ? {
-                          backgroundColor: 'rgba(255,255,255,0.07)',
-                          borderColor: 'rgba(255,255,255,0.18)',
-                          color: 'var(--text-on-obsidian)',
-                        }
-                      : {}),
-                  }}
-                >
-                  Start {plan.name}
-                </Link>
-              </PixelCard>
-              );
-            })}
-          </div>
+          <MembershipPlansFolder plans={data?.settings.plans || []} loading={loading} darkSurface />
         </div>
       </section>
 
