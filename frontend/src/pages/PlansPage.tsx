@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api';
 import PublicHeader from '../components/PublicHeader';
@@ -9,6 +9,7 @@ import type { GymPlan } from '../components/MembershipPlansFolder';
 export default function PlansPage() {
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     apiFetch<{ settings: any }>('/public/overview')
@@ -18,6 +19,25 @@ export default function PlansPage() {
   }, []);
 
   const plans: GymPlan[] = settings?.plans || [];
+  const requestedPlan = searchParams.get('plan');
+
+  // Highlight whichever plan was passed via ?plan=..., or default to Popular (index 1)
+  const activePlanName =
+    plans.find((p) => p.name.toLowerCase() === String(requestedPlan || '').toLowerCase())?.name ??
+    plans[1]?.name ??
+    plans[0]?.name ??
+    '';
+
+  useEffect(() => {
+    if (!loading && requestedPlan && activePlanName) {
+      const el = document.getElementById(`plan-card-${activePlanName.replace(/\s+/g, '-').toLowerCase()}`);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
+    }
+  }, [loading, requestedPlan, activePlanName]);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -43,8 +63,8 @@ export default function PlansPage() {
                 Fees &amp; Membership Plans
               </h1>
               <p style={{ color: 'var(--text-muted-on-obsidian)', marginTop: 10, fontSize: '1rem', lineHeight: 1.6 }}>
-                Zero hidden joining fees, automated due reminders, and instant GST tax invoices inside the member
-                portal.
+                Tap any plan to highlight it. Zero hidden joining fees, automated due reminders, and instant GST tax
+                invoices inside the member portal.
               </p>
             </div>
 
@@ -73,31 +93,20 @@ export default function PlansPage() {
                 }}
               >
                 {plans.map((plan, i) => {
-                  const isPopular = i === 1;
-                  return (
-                    <PixelCard
-                      key={plan.name}
-                      variant={isPopular ? 'crimson' : 'default'}
-                      active={isPopular}
-                      className="obsidian-card panel-interactive"
-                      style={{
-                        padding: 24,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        gap: 18,
-                        borderColor: isPopular ? 'var(--accent)' : 'rgba(245, 242, 235, 0.12)',
-                        boxShadow: isPopular
-                          ? '0 0 0 1px var(--accent), 0 0 28px rgba(234, 0, 41, 0.25), var(--shadow-elevated)'
-                          : undefined,
-                      }}
-                    >
+                  const isActive = plan.name === activePlanName;
+                  const cardId = `plan-card-${plan.name.replace(/\s+/g, '-').toLowerCase()}`;
+                  const cardInner = (
+                    <>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
+                          <h3 style={{ fontSize: '1.18rem', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
                             {plan.name}
                           </h3>
-                          {isPopular && <span className="badge badge-accent">Popular</span>}
+                          {isActive ? (
+                            <span className="badge badge-accent">Selected</span>
+                          ) : i === 1 ? (
+                            <span className="badge badge-neutral">Popular</span>
+                          ) : null}
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -139,10 +148,11 @@ export default function PlansPage() {
 
                       <Link
                         to={`/login?mode=register&plan=${encodeURIComponent(plan.name)}`}
-                        className={`btn ${isPopular ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className={`btn ${isActive ? 'btn-primary' : 'btn-secondary'}`}
                         style={{
                           width: '100%',
-                          ...(!isPopular
+                          ...(!isActive
                             ? {
                                 backgroundColor: 'rgba(255,255,255,0.07)',
                                 borderColor: 'rgba(255,255,255,0.18)',
@@ -154,7 +164,51 @@ export default function PlansPage() {
                         Start {plan.name}
                         <ArrowRight size={15} />
                       </Link>
-                    </PixelCard>
+                    </>
+                  );
+
+                  if (isActive) {
+                    return (
+                      <div key={plan.name} id={cardId} onClick={() => setSearchParams({ plan: plan.name })} style={{ cursor: 'pointer' }}>
+                        <PixelCard
+                          variant="crimson"
+                          active
+                          className="obsidian-card panel-interactive"
+                          style={{
+                            height: '100%',
+                            padding: 24,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: 18,
+                            borderColor: 'var(--accent)',
+                            boxShadow: '0 0 0 1px var(--accent), 0 0 28px rgba(234, 0, 41, 0.25), var(--shadow-elevated)',
+                          }}
+                        >
+                          {cardInner}
+                        </PixelCard>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={plan.name}
+                      id={cardId}
+                      onClick={() => setSearchParams({ plan: plan.name })}
+                      className="obsidian-card panel-interactive"
+                      style={{
+                        padding: 24,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: 18,
+                        border: '1px solid rgba(245, 242, 235, 0.12)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {cardInner}
+                    </div>
                   );
                 })}
               </div>
