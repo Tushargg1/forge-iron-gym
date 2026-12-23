@@ -36,7 +36,6 @@ import WorkoutPlanner from '../components/WorkoutPlanner';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
 import TrainerShowcase from '../components/TrainerShowcase';
-import GymGalleryCarousel from '../components/GymGalleryCarousel';
 import TrainerChatPanel from '../components/TrainerChatPanel';
 import AdminQueryPanel from '../components/AdminQueryPanel';
 import PtBookingPanel from '../components/PtBookingPanel';
@@ -1124,45 +1123,6 @@ export default function MemberPortal() {
                 </div>
               </div>
             )}
-
-            {/* Club Training Zones Scrolling Carousel */}
-            <GymGalleryCarousel
-              compact
-              images={
-                dashboard.settings?.galleryImages || [
-                  {
-                    id: 'def_1',
-                    title: 'Main Lifting Platform',
-                    caption: 'Calibrated competition plates, Olympic racks, and powerlifting bays.',
-                    url: '/images/gym-floor.jpg',
-                  },
-                  {
-                    id: 'def_2',
-                    title: 'Turf Conditioning Zone',
-                    caption: 'Sleds, Concept2 rowers, kettlebells, and metabolic HIIT lanes.',
-                    url: '/images/training-zone.jpg',
-                  },
-                  {
-                    id: 'def_3',
-                    title: 'Combat & Boxing Studio',
-                    caption: 'Heavy leather bags, footwork turf lanes, and rotational core conditioning.',
-                    url: '/images/combat-studio.jpg',
-                  },
-                  {
-                    id: 'def_4',
-                    title: 'Free Weights & Dumbbell Wall',
-                    caption: 'Full knurled urethane dumbbell run from 2.5 kg to 60 kg with competition benches.',
-                    url: '/images/dumbbell-zone.jpg',
-                  },
-                  {
-                    id: 'def_5',
-                    title: 'Mobility & Recovery Loft',
-                    caption: 'Sunlit stretching loft with stall bars, mobility bands, and breathwork zones.',
-                    url: '/images/recovery-lounge.jpg',
-                  },
-                ]
-              }
-            />
 
             {/* Leaderboard & Upcoming Classes on Member Home */}
             <div
