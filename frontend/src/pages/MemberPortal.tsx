@@ -427,7 +427,12 @@ export default function MemberPortal() {
   if (!dashboard) return null;
 
   const { user, streaks, feeInfo, todayAttendance, attendanceDates, recentAttendance, reminders } = dashboard;
-  const unreadReminders = (reminders || []).filter((r: any) => !r.read);
+  const showingFeeBanner = feeInfo.status === 'due_soon' || feeInfo.status === 'overdue';
+  const unreadReminders = (reminders || []).filter((r: any) => {
+    if (r.read) return false;
+    if (showingFeeBanner && (r.type === 'fee_due' || r.type === 'fee_overdue')) return false;
+    return true;
+  });
   const last30 = buildLast30Days();
   const dateSet = new Set<string>(attendanceDates || []);
 
