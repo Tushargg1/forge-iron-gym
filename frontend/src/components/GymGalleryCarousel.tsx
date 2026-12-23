@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import BlurFade from './BlurFade';
 
 export interface GalleryImageItem {
   id: string;
@@ -168,50 +169,59 @@ export default function GymGalleryCarousel({
           }}
         >
           {items.map((img, i) => (
-            <div
+            <BlurFade
               key={img.id}
-              className="panel panel-interactive gallery-scroll-card"
-              onClick={() => setExpandedIndex(i)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setExpandedIndex(i);
-                }
-              }}
-              aria-label={`Expand ${img.title}`}
+              delay={0.04 + Math.min(i, 4) * 0.06}
+              offset={12}
               style={{
                 flex: compact ? '0 0 min(82vw, 340px)' : '0 0 min(85vw, 390px)',
                 scrollSnapAlign: 'start',
-                overflow: 'hidden',
                 display: 'flex',
-                flexDirection: 'column',
-                cursor: 'zoom-in',
               }}
             >
-              <img
-                src={img.url}
-                alt={img.title}
-                loading="lazy"
+              <div
+                className="panel panel-interactive gallery-scroll-card"
+                onClick={() => setExpandedIndex(i)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setExpandedIndex(i);
+                  }
+                }}
+                aria-label={`Expand ${img.title}`}
                 style={{
                   width: '100%',
-                  height: compact ? 185 : 225,
-                  objectFit: 'cover',
-                  display: 'block',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  cursor: 'zoom-in',
                 }}
-              />
-              <div style={{ padding: compact ? 16 : 18 }}>
-                <h3 style={{ fontSize: compact ? '1.02rem' : '1.12rem', fontWeight: 700 }}>
-                  {img.title}
-                </h3>
-                {img.caption && (
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    {img.caption}
-                  </p>
-                )}
+              >
+                <img
+                  src={img.url}
+                  alt={img.title}
+                  loading="lazy"
+                  style={{
+                    width: '100%',
+                    height: compact ? 185 : 225,
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                />
+                <div style={{ padding: compact ? 16 : 18 }}>
+                  <h3 style={{ fontSize: compact ? '1.02rem' : '1.12rem', fontWeight: 700 }}>
+                    {img.title}
+                  </h3>
+                  {img.caption && (
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                      {img.caption}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            </BlurFade>
           ))}
         </div>
       </div>

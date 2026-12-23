@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { apiFetch } from '../api';
 import PublicHeader from '../components/PublicHeader';
 import BrandLoader from '../components/BrandLoader';
+import BlurFade from '../components/BlurFade';
 
 export default function GalleryPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -43,28 +44,29 @@ export default function GalleryPage() {
               gap: 18,
             }}
           >
-            {images.map((img: any) => (
-              <button
-                key={img.id}
-                type="button"
-                onClick={() => setSelected(img)}
-                className="panel panel-interactive"
-                style={{ overflow: 'hidden', textAlign: 'left', padding: 0, display: 'flex', flexDirection: 'column' }}
-              >
-                <img
-                  src={img.url}
-                  alt={img.title}
-                  style={{ width: '100%', height: 230, objectFit: 'cover', display: 'block' }}
-                />
-                <div style={{ padding: 18 }}>
-                  <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{img.title}</h2>
-                  {img.caption && (
-                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                      {img.caption}
-                    </p>
-                  )}
-                </div>
-              </button>
+            {images.map((img: any, idx: number) => (
+              <BlurFade key={img.id} delay={0.05 + idx * 0.07} offset={16}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(img)}
+                  className="panel panel-interactive"
+                  style={{ width: '100%', height: '100%', overflow: 'hidden', textAlign: 'left', padding: 0, display: 'flex', flexDirection: 'column' }}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.title}
+                    style={{ width: '100%', height: 230, objectFit: 'cover', display: 'block' }}
+                  />
+                  <div style={{ padding: 18 }}>
+                    <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{img.title}</h2>
+                    {img.caption && (
+                      <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                        {img.caption}
+                      </p>
+                    )}
+                  </div>
+                </button>
+              </BlurFade>
             ))}
           </div>
         )}
