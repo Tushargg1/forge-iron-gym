@@ -16,15 +16,19 @@ const INDIAN_MEAL_PRESETS = [
 export default function NutritionTrackerPanel() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [mealName, setMealName] = useState('');
   const [proteinG, setProteinG] = useState(20);
   const [calories, setCalories] = useState(300);
   const [saving, setSaving] = useState(false);
 
   async function loadNutrition() {
+    setError('');
     try {
       const res = await apiFetch('/member/nutrition');
       setData(res);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load diet & water tracker right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -36,6 +40,7 @@ export default function NutritionTrackerPanel() {
 
   async function handleAddMeal(name: string, p: number, c: number) {
     setSaving(true);
+    setError('');
     try {
       await apiFetch('/member/nutrition/meal', {
         method: 'POST',
@@ -43,6 +48,8 @@ export default function NutritionTrackerPanel() {
       });
       setMealName('');
       await loadNutrition();
+    } catch (err: any) {
+      setError(err?.message || 'Could not log meal. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -84,7 +91,28 @@ export default function NutritionTrackerPanel() {
     );
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+        <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--status-danger)' }}>
+          Could not load Diet &amp; Water Tracker
+        </div>
+        <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+          {error || 'Please refresh or sign in again to continue tracking your meals and water intake.'}
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => {
+            setLoading(true);
+            loadNutrition();
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   const { targets, summary, log } = data;
   const proteinPct = Math.min(100, Math.round((summary.proteinConsumedG / Math.max(1, targets.proteinTargetG)) * 100));
