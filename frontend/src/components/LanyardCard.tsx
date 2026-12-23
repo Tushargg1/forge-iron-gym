@@ -39,7 +39,7 @@ export default function LanyardCard({
         style={{
           position: 'relative',
           width: '100%',
-          height: 500,
+          height: 520,
           background:
             'radial-gradient(ellipse 80% 70% at 50% 45%, rgba(234, 0, 41, 0.12), rgba(14, 14, 18, 0.06) 75%)',
           borderBottom: '1px solid var(--border-subtle)',
@@ -54,8 +54,8 @@ export default function LanyardCard({
           metal="silver"
           finish="glossy"
           orientation="portrait"
-          size={0.96}
-          strapLength={0.32}
+          size={0.8}
+          strapLength={0.26}
           gravity={1.1}
           breeze={0.35}
           interactive
