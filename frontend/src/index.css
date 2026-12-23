@@ -1779,31 +1779,87 @@ button {
   }
 }
 
-/* Magic UI Animated Theme Toggler (View Transitions API) */
-.animated-theme-toggler {
+/* Exact Uiverse witer33/young-dingo-21 Light/Dark Pill Toggle Button + Magic UI View Transitions API */
+.uiverse-theme-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 122px;
+  height: 36px;
   padding: 0;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-elevated);
-  color: var(--text-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: border-color 180ms ease, transform 160ms ease, background-color 180ms ease, color 180ms ease;
+  border: 0;
+  border-radius: 100px;
+  background-color: rgba(0, 0, 0, 0.1);
+  cursor: pointer;
   flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.3s ease;
 }
 
-.animated-theme-toggler:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: scale(1.06);
+.uiverse-theme-switch.is-dark {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
-.animated-theme-toggler:active {
-  transform: scale(0.94);
+.uiverse-theme-toggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  border-radius: 100px;
+  background-color: #fff;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    background-color 0.3s ease;
+}
+
+.uiverse-theme-switch.is-dark .uiverse-theme-toggle {
+  transform: translateX(100%);
+  background-color: #34323d;
+}
+
+.uiverse-theme-names {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #000;
+  pointer-events: none;
+}
+
+.uiverse-theme-light,
+.uiverse-theme-dark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.uiverse-theme-dark {
+  opacity: 0.5;
+}
+
+.uiverse-theme-switch.is-dark .uiverse-theme-light {
+  opacity: 0.6;
+  color: #fff;
+}
+
+.uiverse-theme-switch.is-dark .uiverse-theme-dark {
+  opacity: 1;
+  color: #fff;
+}
+
+.uiverse-theme-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 ::view-transition-old(root),

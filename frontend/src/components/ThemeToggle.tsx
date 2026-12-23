@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Moon, Sun } from 'lucide-react';
 
 export type Theme = 'light' | 'dark';
 
@@ -84,15 +83,23 @@ export default function ThemeToggle({ variant: _variant }: { variant?: 'button' 
     runAnimatedThemeTransition(nextTheme, e.currentTarget, setTheme);
   };
 
+  const isDark = theme === 'dark';
+
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={isDark}
       onClick={handleToggle}
       aria-label={`Switch to ${nextTheme} theme`}
       title={`Switch to ${nextTheme} theme`}
-      className="animated-theme-toggler"
+      className={`uiverse-theme-switch${isDark ? ' is-dark' : ''}`}
     >
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      <span className="uiverse-theme-toggle" aria-hidden="true" />
+      <span className="uiverse-theme-names" aria-hidden="true">
+        <span className="uiverse-theme-light">Light</span>
+        <span className="uiverse-theme-dark">Dark</span>
+      </span>
     </button>
   );
 }
