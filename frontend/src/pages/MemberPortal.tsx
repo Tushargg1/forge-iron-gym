@@ -1993,6 +1993,13 @@ export default function MemberPortal() {
                 </tbody>
               </table>
             </div>
+
+            {/* Body Metrics & Smart Goal (moved from History to Profile) */}
+            <WorkoutPlanner
+              mode="biometrics"
+              initialData={workoutData}
+              onDataUpdate={setWorkoutData}
+            />
           </div>
         )}
 

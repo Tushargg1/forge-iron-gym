@@ -57,7 +57,7 @@ export default function WorkoutPlanner({
 }: {
   initialData?: any;
   onDataUpdate?: (next: any) => void;
-  mode?: 'today' | 'history';
+  mode?: 'today' | 'history' | 'biometrics';
   streaks?: any;
 }) {
   const [data, setData] = useState<any>(initialData || null);
@@ -439,52 +439,8 @@ export default function WorkoutPlanner({
         </div>
       )}
 
-      {/* HISTORY & PROGRESS KPIs + CHARTS + BIOMETRICS */}
-      {mode === 'history' && (
-        <>
-          <div className="kpi-grid">
-            <div className="panel" style={{ padding: 20 }}>
-              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Weekly Progress (7d)</div>
-              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
-                {progress.weeklyCalories.toLocaleString('en-IN')} kcal
-              </div>
-            </div>
-            <div className="panel" style={{ padding: 20 }}>
-              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Monthly Progress (30d)</div>
-              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--status-ok)', marginTop: 4 }}>
-                {progress.monthlyCalories.toLocaleString('en-IN')} kcal
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                {progress.monthlyExercisesDone} exercises logged
-              </div>
-            </div>
-            <div className="panel" style={{ padding: 20 }}>
-              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Overall Check-Ins</div>
-              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
-                {streaks?.totalCheckIns ?? 0}
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                Best streak: {streaks?.longestStreak ?? 0} days
-              </div>
-            </div>
-            <div className="panel" style={{ padding: 20 }}>
-              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Body Mass Index</div>
-              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
-                {biometrics.bmi}
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                {biometrics.weightKg} kg · {biometrics.heightCm} cm
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
-              gap: 18,
-            }}
-          >
+      {/* BODY METRICS & SMART GOAL (PROFILE MODE) */}
+      {mode === 'biometrics' && (
         <form onSubmit={handleSaveBiometrics} className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Sparkles size={17} color="var(--accent)" />
@@ -570,6 +526,46 @@ export default function WorkoutPlanner({
             {savingBio ? 'Updating...' : 'Save Metrics & Refresh Recommendations'}
           </button>
         </form>
+      )}
+
+      {/* HISTORY & PROGRESS KPIs + CHARTS */}
+      {mode === 'history' && (
+        <>
+          <div className="kpi-grid">
+            <div className="panel" style={{ padding: 20 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Weekly Progress (7d)</div>
+              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--accent)', marginTop: 4 }}>
+                {progress.weeklyCalories.toLocaleString('en-IN')} kcal
+              </div>
+            </div>
+            <div className="panel" style={{ padding: 20 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Monthly Progress (30d)</div>
+              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--status-ok)', marginTop: 4 }}>
+                {progress.monthlyCalories.toLocaleString('en-IN')} kcal
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                {progress.monthlyExercisesDone} exercises logged
+              </div>
+            </div>
+            <div className="panel" style={{ padding: 20 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Overall Check-Ins</div>
+              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
+                {streaks?.totalCheckIns ?? 0}
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                Best streak: {streaks?.longestStreak ?? 0} days
+              </div>
+            </div>
+            <div className="panel" style={{ padding: 20 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>Body Mass Index</div>
+              <div className="mono tabular" style={{ fontSize: '1.85rem', fontWeight: 700, marginTop: 4 }}>
+                {biometrics.bmi}
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                {biometrics.weightKg} kg · {biometrics.heightCm} cm
+              </div>
+            </div>
+          </div>
 
         {/* 7-Day Calorie Burn + Weight History */}
         <div className="panel" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}>
@@ -618,7 +614,6 @@ export default function WorkoutPlanner({
               .join(' → ')}
           </div>
         </div>
-      </div>
         </>
       )}
 
