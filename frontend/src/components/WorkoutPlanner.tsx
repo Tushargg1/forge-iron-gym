@@ -16,6 +16,7 @@ import { apiFetch } from '../api';
 import ExerciseVisual, { getExerciseGuide } from './ExerciseVisual';
 import BrandLoader from './BrandLoader';
 import AnimatedSelect from './official/AnimatedSelect';
+import FocusCity, { type FocusDay } from './official/FocusCity';
 
 const PLAN_OPTIONS = [
   { value: 'Push Pull Legs', label: 'Push Pull Legs', subtitle: '6-day hypertrophy split' },
@@ -567,6 +568,28 @@ export default function WorkoutPlanner({
               </div>
             </div>
           </div>
+
+          <FocusCity
+            days={
+              (data?.dailyHistory && data.dailyHistory.length > 0
+                ? data.dailyHistory
+                : (progress.last7Days || []).map((d: any) => ({
+                    date: d.date,
+                    sessions:
+                      Number(d.calories || 0) > 0
+                        ? [
+                            {
+                              id: d.date,
+                              title: `${Number(d.count || 0)} exercise${Number(d.count || 0) === 1 ? '' : 's'} completed`,
+                              value: Number(d.calories || 0),
+                            },
+                          ]
+                        : [],
+                  }))) as FocusDay[]
+            }
+            title="Workout Consistency"
+            description="2D daily heatmap · click any square to inspect burned calories & exercises."
+          />
 
         {/* Calorie Burn (Weekly / Monthly / Overall) + Weight History */}
         {(() => {

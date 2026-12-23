@@ -570,6 +570,25 @@ router.get('/workout', (req, res) => {
   const overallCalories = logs.reduce((s, l) => s + Number(l.calories || 0), 0);
   const overallExercisesDone = logs.length;
 
+  // Daily session breakdown (last 84 days) for the 2D Focus City heatmap
+  const dailyMap = new Map();
+  const eightyFourDaysAgo = addDays(today, -83);
+  for (const l of logs) {
+    if (!l.date || l.date < eightyFourDaysAgo || l.date > today) continue;
+    const list = dailyMap.get(l.date) || [];
+    list.push({
+      id: l.id || `${l.date}-${l.exerciseId || list.length}`,
+      title: l.name || l.exerciseName || 'Exercise',
+      value: Number(l.calories || 0),
+      startedAt: l.completedAt ? String(l.completedAt).slice(11, 16) : undefined,
+    });
+    dailyMap.set(l.date, list);
+  }
+  const dailyHistory = Array.from(dailyMap.entries()).map(([date, sessions]) => ({
+    date,
+    sessions,
+  }));
+
   return res.json({
     activeMembership: user.status === 'active',
     membershipStatus: user.status,
@@ -579,6 +598,7 @@ router.get('/workout', (req, res) => {
     weeklySchedule,
     recommendedExercises,
     todayCompletedIds,
+    dailyHistory,
     progress: {
       todayCalories,
       todayCompletedCount: todayLogs.length,
