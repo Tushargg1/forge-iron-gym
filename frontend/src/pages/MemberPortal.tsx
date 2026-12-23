@@ -488,22 +488,18 @@ export default function MemberPortal() {
         </div>
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="expand-pill-btn"
           onClick={() => setTab('profile')}
           aria-label="Open profile"
-          style={{ padding: '0 10px', gap: 6, flexShrink: 0 }}
+          title="Profile"
+          style={{ backgroundColor: user.avatarColor || 'var(--accent)' }}
         >
           <span
+            className="expand-pill-btn__icon"
             style={{
-              width: 20,
-              height: 20,
-              borderRadius: '50%',
-              backgroundColor: user.avatarColor || 'var(--accent)',
-              color: '#fff',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '0.62rem',
-              fontWeight: 700,
+              fontSize: '0.82rem',
+              fontWeight: 800,
+              letterSpacing: '0.02em',
             }}
           >
             {user.name
@@ -512,7 +508,7 @@ export default function MemberPortal() {
               .join('')
               .slice(0, 2)}
           </span>
-          <span style={{ fontSize: '0.78rem' }}>Profile</span>
+          <span className="expand-pill-btn__text">Profile</span>
         </button>
       </header>
 
