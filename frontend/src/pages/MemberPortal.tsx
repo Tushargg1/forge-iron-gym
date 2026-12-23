@@ -850,75 +850,75 @@ export default function MemberPortal() {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            {/* Visual Member Home Hero Banner */}
+            {/* Member Home Welcome Header */}
             <div
               className="panel"
               style={{
-                position: 'relative',
-                overflow: 'hidden',
-                minHeight: 210,
+                padding: '20px 22px',
                 display: 'flex',
-                alignItems: 'flex-end',
-                padding: 26,
-                backgroundImage:
-                  'linear-gradient(180deg, rgba(11,11,13,0.22) 0%, rgba(11,11,13,0.88) 100%), url(/images/gym-floor.jpg)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                color: '#f4f1ea',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 16,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, width: '100%' }}>
-                <div>
-                  <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', fontWeight: 700, color: '#f4f1ea' }}>
-                    Welcome back, {user.name.split(' ')[0]}
-                  </h1>
-                  <p style={{ color: 'rgba(244, 241, 234, 0.82)', fontSize: '0.95rem', marginTop: 4 }}>
-                    {user.goal} ·{' '}
-                    {!streaks.checkedInToday
-                      ? 'Scan the reception QR when you arrive.'
-                      : !todayAttendance?.checkOutTime
-                      ? `Entered at ${formatClockTime(todayAttendance?.checkInTime)} — Scan QR when leaving to mark Exit.`
-                      : `Completed (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
-                          todayAttendance.checkOutTime
-                        )}).`}
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  {!streaks.checkedInToday && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        setQrScanMode('checkin');
-                        setShowQrScanner(true);
-                      }}
-                    >
-                      <QrCode size={15} />
-                      Scan QR: Mark Entry
-                    </button>
-                  )}
-                  {streaks.checkedInToday && !todayAttendance?.checkOutTime && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        setQrScanMode('checkout');
-                        setShowQrScanner(true);
-                      }}
-                    >
-                      <LogOut size={15} />
-                      Scan QR: Mark Exit
-                    </button>
-                  )}
+              <div style={{ minWidth: 0 }}>
+                <h1
+                  style={{
+                    fontSize: 'clamp(1.45rem, 3vw, 2rem)',
+                    fontWeight: 700,
+                    color: 'var(--text-primary)',
+                    lineHeight: 1.15,
+                  }}
+                >
+                  Welcome back, {user.name.split(' ')[0]}
+                </h1>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: 6 }}>
+                  {user.goal} ·{' '}
+                  {!streaks.checkedInToday
+                    ? 'Scan the reception QR when you arrive.'
+                    : !todayAttendance?.checkOutTime
+                    ? `Entered at ${formatClockTime(todayAttendance?.checkInTime)} — Scan QR when leaving to mark Exit.`
+                    : `Completed (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
+                        todayAttendance.checkOutTime
+                      )}).`}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', width: 'auto' }}>
+                {!streaks.checkedInToday && (
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setTab('workouts')}
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setQrScanMode('checkin');
+                      setShowQrScanner(true);
+                    }}
                   >
-                    <Activity size={15} />
-                    Today&apos;s Workout
+                    <QrCode size={15} />
+                    Scan QR: Mark Entry
                   </button>
-                </div>
+                )}
+                {streaks.checkedInToday && !todayAttendance?.checkOutTime && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setQrScanMode('checkout');
+                      setShowQrScanner(true);
+                    }}
+                  >
+                    <LogOut size={15} />
+                    Scan QR: Mark Exit
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setTab('workouts')}
+                >
+                  <Activity size={15} />
+                  Today&apos;s Workout
+                </button>
               </div>
             </div>
 
