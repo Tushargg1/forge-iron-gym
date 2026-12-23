@@ -16,7 +16,6 @@ import {
   User,
   QrCode,
   Activity,
-  Menu,
   TrendingUp,
   MessageCircle,
   MessageSquareWarning,
@@ -31,6 +30,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import SidebarToggleButton from '../components/SidebarToggleButton';
 import AthleteBadgesModal, { type AthleteBadgesModalSubject } from '../components/AthleteBadgesModal';
 import GstInvoiceModal from '../components/GstInvoiceModal';
 import WorkoutPlanner from '../components/WorkoutPlanner';
@@ -470,15 +470,11 @@ export default function MemberPortal() {
       {/* Mobile Header */}
       <header className="portal-mobile-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-            style={{ padding: '0 10px', flexShrink: 0 }}
-          >
-            <Menu size={17} />
-          </button>
+          <SidebarToggleButton
+            open={sidebarOpen}
+            onToggle={() => setSidebarOpen((v) => !v)}
+            ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
+          />
           <Link to="/" className="brand-mark" style={{ fontSize: '1rem', whiteSpace: 'nowrap' }}>
             <span className="brand-icon" style={{ width: 28, height: 28, flexShrink: 0 }}>
               <Dumbbell size={15} />

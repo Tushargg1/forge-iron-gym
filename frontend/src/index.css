@@ -1880,6 +1880,94 @@ button {
   transform: translateX(30px);
 }
 
+/* Exact Uiverse risabbir/slippery-squid-60 Rounded Corner Creative Checkbox (Side Navbar Toggle) */
+.uiverse-flip-nav-container {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.uiverse-flip-nav-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.uiverse-flip-nav-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.uiverse-flip-nav-flip {
+  width: 38px;
+  height: 38px;
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  transition: transform 0.4s ease;
+  border-radius: 10px;
+}
+
+.uiverse-flip-nav-front,
+.uiverse-flip-nav-back {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.3s ease;
+}
+
+.uiverse-flip-nav-front {
+  background: linear-gradient(135deg, #ff6347, #f76c6c);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: rotateY(0deg);
+}
+
+.uiverse-flip-nav-back {
+  background: linear-gradient(135deg, #36b54a, #00c1d4);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-nav-wrapper:hover .uiverse-flip-nav-flip {
+  transform: scale(1.08);
+  transition: transform 0.3s ease-out;
+}
+
+.uiverse-flip-nav-checkbox:checked + .uiverse-flip-nav-label .uiverse-flip-nav-front {
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-nav-checkbox:checked + .uiverse-flip-nav-label .uiverse-flip-nav-back {
+  transform: rotateY(0deg);
+}
+
+.uiverse-flip-nav-checkbox:focus-visible + .uiverse-flip-nav-label .uiverse-flip-nav-flip {
+  box-shadow:
+    0 0 12px rgba(54, 181, 73, 0.7),
+    0 0 18px rgba(0, 193, 212, 0.4);
+  transition: box-shadow 0.3s ease;
+}
+
+.uiverse-flip-nav-icon {
+  stroke: white;
+  stroke-width: 2;
+  fill: transparent;
+}
+
 /* 21st.dev Great UI Animated Select (adapted to theme tokens) */
 .aselect-root {
   position: relative;

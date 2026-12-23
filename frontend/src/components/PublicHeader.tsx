@@ -13,7 +13,6 @@ import {
   LogIn,
   LogOut,
   MapPin,
-  Menu,
   QrCode,
   Trophy,
   UserPlus,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { clearAuth, getStoredUser } from '../api';
 import ThemeToggle from './ThemeToggle';
+import SidebarToggleButton from './SidebarToggleButton';
 
 interface PublicHeaderProps {
   gymName?: string;
@@ -95,15 +95,11 @@ export default function PublicHeader({
       <header className="topbar">
         <div className="container topbar-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="btn btn-secondary btn-sm"
-              aria-label="Open side navigation"
-              style={{ padding: '0 10px', flexShrink: 0 }}
-            >
-              <Menu size={17} />
-            </button>
+            <SidebarToggleButton
+              open={drawerOpen}
+              onToggle={() => setDrawerOpen((v) => !v)}
+              ariaLabel={drawerOpen ? 'Close side navigation' : 'Open side navigation'}
+            />
             <Link
               to="/"
               className="brand-mark"

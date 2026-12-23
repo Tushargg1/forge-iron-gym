@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Copy,
   MessageCircle,
-  Menu,
   Eye,
   MessageSquareWarning,
   Award,
@@ -33,6 +32,7 @@ import {
 import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import SidebarToggleButton from '../components/SidebarToggleButton';
 import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
@@ -608,14 +608,11 @@ export default function AdminPanel() {
       {/* Mobile Header */}
       <header className="portal-mobile-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={17} />
-          </button>
+          <SidebarToggleButton
+            open={sidebarOpen}
+            onToggle={() => setSidebarOpen((v) => !v)}
+            ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
+          />
           <Link to="/" className="brand-mark">
             <span className="brand-icon">
               <Dumbbell size={16} />

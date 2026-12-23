@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import SidebarToggleButton from '../components/SidebarToggleButton';
 import TrainerShowcase from '../components/TrainerShowcase';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
@@ -220,14 +221,11 @@ export default function StaffPortal() {
       {/* Mobile Header */}
       <header className="portal-mobile-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={17} />
-          </button>
+          <SidebarToggleButton
+            open={sidebarOpen}
+            onToggle={() => setSidebarOpen((v) => !v)}
+            ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
+          />
           <Link to="/" className="brand-mark">
             <span className="brand-icon">
               <Dumbbell size={16} />
