@@ -614,9 +614,6 @@ export default function AdminPanel() {
             ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
           />
           <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={16} />
-            </span>
             <span>FORGE &amp; IRON · ADMIN</span>
           </Link>
         </div>

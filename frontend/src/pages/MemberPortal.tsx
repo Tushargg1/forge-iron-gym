@@ -476,9 +476,6 @@ export default function MemberPortal() {
             ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
           />
           <Link to="/" className="brand-mark" style={{ fontSize: '1rem', whiteSpace: 'nowrap' }}>
-            <span className="brand-icon" style={{ width: 28, height: 28, flexShrink: 0 }}>
-              <Dumbbell size={15} />
-            </span>
             <span>FORGE &amp; IRON</span>
           </Link>
         </div>

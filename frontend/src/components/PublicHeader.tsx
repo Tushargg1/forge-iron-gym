@@ -110,9 +110,6 @@ export default function PublicHeader({
                 minWidth: 0,
               }}
             >
-              <span className="brand-icon" style={{ flexShrink: 0 }}>
-                <Dumbbell size={18} />
-              </span>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{gymName}</span>
             </Link>
           </div>

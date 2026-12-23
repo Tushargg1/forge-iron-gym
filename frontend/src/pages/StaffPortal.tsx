@@ -227,9 +227,6 @@ export default function StaffPortal() {
             ariaLabel={sidebarOpen ? 'Close menu' : 'Open menu'}
           />
           <Link to="/" className="brand-mark">
-            <span className="brand-icon">
-              <Dumbbell size={16} />
-            </span>
             <span>FORGE &amp; IRON · {isTrainer ? 'TRAINER' : 'STAFF'}</span>
           </Link>
         </div>
