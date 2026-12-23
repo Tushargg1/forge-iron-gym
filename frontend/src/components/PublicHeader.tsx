@@ -282,19 +282,27 @@ export default function PublicHeader({
                   Open Dashboard
                   <ArrowRight size={14} />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearAuth();
-                    setDrawerOpen(false);
-                    navigate('/login');
-                  }}
-                  className="btn btn-secondary btn-sm"
-                  style={{ width: '100%' }}
-                >
-                  <LogOut size={14} />
-                  Sign Out
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                    Sign out
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearAuth();
+                      setDrawerOpen(false);
+                      navigate('/login');
+                    }}
+                    className="expand-pill-btn expand-pill-logout"
+                    aria-label="Logout"
+                    title="Logout"
+                  >
+                    <span className="expand-pill-btn__icon">
+                      <LogOut size={16} />
+                    </span>
+                    <span className="expand-pill-btn__text">Logout</span>
+                  </button>
+                </div>
               </>
             ) : (
               <>

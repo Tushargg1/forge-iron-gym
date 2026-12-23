@@ -1170,16 +1170,24 @@ export default function LandingPage() {
                   data?.settings.youtubeUrl ||
                   data?.settings.facebookUrl ||
                   data?.settings.xUrl) && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
                     {data?.settings.instagramUrl && (
                       <a
                         href={data.settings.instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="badge badge-neutral"
-                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
+                        className="expand-pill-btn expand-pill-instagram"
+                        aria-label="Instagram"
+                        title="Instagram"
                       >
-                        Instagram
+                        <span className="expand-pill-btn__icon">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                          </svg>
+                        </span>
+                        <span className="expand-pill-btn__text">Instagram</span>
                       </a>
                     )}
                     {data?.settings.youtubeUrl && (
@@ -1187,10 +1195,16 @@ export default function LandingPage() {
                         href={data.settings.youtubeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="badge badge-neutral"
-                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
+                        className="expand-pill-btn expand-pill-youtube"
+                        aria-label="YouTube"
+                        title="YouTube"
                       >
-                        YouTube
+                        <span className="expand-pill-btn__icon">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                          </svg>
+                        </span>
+                        <span className="expand-pill-btn__text">YouTube</span>
                       </a>
                     )}
                     {data?.settings.facebookUrl && (
@@ -1198,10 +1212,16 @@ export default function LandingPage() {
                         href={data.settings.facebookUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="badge badge-neutral"
-                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
+                        className="expand-pill-btn expand-pill-facebook"
+                        aria-label="Facebook"
+                        title="Facebook"
                       >
-                        Facebook
+                        <span className="expand-pill-btn__icon">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                          </svg>
+                        </span>
+                        <span className="expand-pill-btn__text">Facebook</span>
                       </a>
                     )}
                     {data?.settings.xUrl && (
@@ -1209,10 +1229,16 @@ export default function LandingPage() {
                         href={data.settings.xUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="badge badge-neutral"
-                        style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}
+                        className="expand-pill-btn expand-pill-x"
+                        aria-label="X / Twitter"
+                        title="X / Twitter"
                       >
-                        X / Twitter
+                        <span className="expand-pill-btn__icon">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                          </svg>
+                        </span>
+                        <span className="expand-pill-btn__text">Twitter</span>
                       </a>
                     )}
                   </div>

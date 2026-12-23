@@ -649,10 +649,23 @@ export default function MemberPortal() {
               <ThemeToggle variant="segmented" />
             </div>
             <InstallAppButton />
-            <button type="button" onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
-              <LogOut size={15} />
-              Sign Out
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Sign out of portal
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="expand-pill-btn expand-pill-logout"
+                aria-label="Logout"
+                title="Logout"
+              >
+                <span className="expand-pill-btn__icon">
+                  <LogOut size={16} />
+                </span>
+                <span className="expand-pill-btn__text">Logout</span>
+              </button>
+            </div>
             {user.role === 'admin' && (
               <Link to="/admin" className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
                 Switch to Admin Panel

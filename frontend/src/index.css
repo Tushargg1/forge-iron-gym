@@ -1367,6 +1367,105 @@ button {
   }
 }
 
+/* Expanding Circular Pill Button (Uiverse vinodjangid07 style) */
+.expand-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.14s ease,
+    box-shadow 0.24s ease;
+}
+
+.expand-pill-btn__icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expand-pill-btn__icon svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.expand-pill-btn__text {
+  position: absolute;
+  right: 0;
+  width: 0;
+  opacity: 0;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+  transition: opacity 0.22s ease, width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expand-pill-btn:hover,
+.expand-pill-btn:focus-visible {
+  width: 122px;
+  border-radius: 40px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+
+.expand-pill-btn:hover .expand-pill-btn__icon,
+.expand-pill-btn:focus-visible .expand-pill-btn__icon {
+  width: 34%;
+  padding-left: 10px;
+}
+
+.expand-pill-btn:hover .expand-pill-btn__text,
+.expand-pill-btn:focus-visible .expand-pill-btn__text {
+  opacity: 1;
+  width: 66%;
+  padding-right: 10px;
+}
+
+.expand-pill-btn:active {
+  transform: translate(1px, 1px);
+}
+
+.expand-pill-logout {
+  background-color: var(--accent);
+}
+
+.expand-pill-instagram {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.expand-pill-youtube {
+  background-color: #ff0000;
+}
+
+.expand-pill-facebook {
+  background-color: #1877f2;
+}
+
+.expand-pill-x {
+  background-color: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
 @media print {
   body * {
     visibility: hidden !important;

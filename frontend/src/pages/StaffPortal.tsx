@@ -351,10 +351,14 @@ export default function StaffPortal() {
                   clearAuth();
                   navigate('/login');
                 }}
-                className="btn btn-ghost btn-sm"
+                className="expand-pill-btn expand-pill-logout"
+                aria-label="Logout"
+                title="Logout"
               >
-                <LogOut size={15} />
-                Sign Out
+                <span className="expand-pill-btn__icon">
+                  <LogOut size={16} />
+                </span>
+                <span className="expand-pill-btn__text">Logout</span>
               </button>
             </div>
           </div>
