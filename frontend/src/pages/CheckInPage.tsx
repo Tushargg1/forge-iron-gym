@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Dumbbell, Flame, QrCode, AlertTriangle, LogOut } from 'lucide-react';
 import { apiFetch, getStoredUser, getToken } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
+import CheckInTicketOverlay, { type CheckInTicketData } from '../components/CheckInTicketOverlay';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 
 export default function CheckInPage() {
@@ -18,6 +19,8 @@ export default function CheckInPage() {
   const [status, setStatus] = useState<'ready' | 'submitting' | 'done' | 'error'>('ready');
   const [message, setMessage] = useState('');
   const [streak, setStreak] = useState<number | null>(null);
+  const [ticket, setTicket] = useState<CheckInTicketData | null>(null);
+  const [nextRoute, setNextRoute] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const portalHome =
@@ -59,24 +62,34 @@ export default function CheckInPage() {
       setStreak(res.streaks.currentStreak);
       setTodayRecord(res.record);
       setStatus('done');
+      const target =
+        res.action === 'checkout'
+          ? portalHome
+          : isStaff || storedUser?.role === 'admin'
+          ? portalHome
+          : '/portal?tab=workouts';
+      setNextRoute(target);
+      setTicket({
+        action: res.action,
+        userName: storedUser?.name || 'Member',
+        date: res.record?.date || new Date().toISOString().slice(0, 10),
+        timeIso: res.action === 'checkout' ? res.record?.checkOutTime : res.record?.checkInTime,
+        workoutType: res.record?.workoutType || workoutType,
+        streakDays: res.streaks?.currentStreak ?? null,
+        durationMinutes: res.record?.durationMinutes ?? null,
+      });
       if (res.action === 'checkout') {
         setMessage(
           `Exit marked at ${formatClockTime(res.record.checkOutTime)} (${formatDuration(
             res.record.durationMinutes
-          )}). Redirecting...`
+          )}).`
         );
-        setTimeout(() => navigate(portalHome, { replace: true }), 1000);
       } else {
         setMessage(
           isStaff
-            ? `Entry attendance marked at ${formatClockTime(res.record.checkInTime)}! Redirecting to Staff Portal...`
-            : 'QR verified and entry marked! Redirecting to your Workout Plan...'
+            ? `Entry attendance marked at ${formatClockTime(res.record.checkInTime)}!`
+            : 'QR verified and entry marked!'
         );
-        setTimeout(() => {
-          navigate(isStaff || storedUser?.role === 'admin' ? portalHome : '/portal?tab=workouts', {
-            replace: true,
-          });
-        }, 900);
       }
     } catch (err: any) {
       setStatus('error');
@@ -252,6 +265,16 @@ export default function CheckInPage() {
           )}
         </div>
       </main>
+
+      {ticket && (
+        <CheckInTicketOverlay
+          ticket={ticket}
+          onClose={() => {
+            setTicket(null);
+            if (nextRoute) navigate(nextRoute, { replace: true });
+          }}
+        />
+      )}
     </div>
   );
 }

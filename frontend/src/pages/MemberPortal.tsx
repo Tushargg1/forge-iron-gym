@@ -45,6 +45,7 @@ import InstallAppButton from '../components/InstallAppButton';
 import BrandLoader from '../components/BrandLoader';
 import MonthlyGoalMeter from '../components/MonthlyGoalMeter';
 import GlassSurface from '../components/official/GlassSurface';
+import CheckInTicketOverlay, { type CheckInTicketData } from '../components/CheckInTicketOverlay';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { formatClockTime, formatDuration } from '../utils/timeFormat';
 import { useTabParam } from '../utils/useTabParam';
@@ -108,6 +109,7 @@ export default function MemberPortal() {
   const [ratingTrainer, setRatingTrainer] = useState<any>(null);
   const [selectedAthleteBadges, setSelectedAthleteBadges] = useState<AthleteBadgesModalSubject | null>(null);
   const [showAllCoaches, setShowAllCoaches] = useState(false);
+  const [checkInTicket, setCheckInTicket] = useState<CheckInTicketData | null>(null);
   const [ratingStars, setRatingStars] = useState(5);
   const [ratingComment, setRatingComment] = useState('');
   const [savingRating, setSavingRating] = useState(false);
@@ -198,12 +200,26 @@ export default function MemberPortal() {
     setCheckingIn(true);
     setFeedback(null);
     try {
-      const res = await apiFetch<{ action?: 'checkin' | 'checkout'; record?: any }>('/member/checkin', {
+      const res = await apiFetch<{
+        action?: 'checkin' | 'checkout';
+        record?: any;
+        streaks?: { currentStreak?: number };
+      }>('/member/checkin', {
         method: 'POST',
         body: JSON.stringify({ workoutType, note, qrCode, action: qrScanMode }),
       });
       setNote('');
-      if (res.action === 'checkout') {
+      const act = res.action === 'checkout' ? 'checkout' : 'checkin';
+      setCheckInTicket({
+        action: act,
+        userName: dashboard?.user?.name || 'Member',
+        date: res.record?.date || new Date().toISOString().slice(0, 10),
+        timeIso: act === 'checkout' ? res.record?.checkOutTime : res.record?.checkInTime,
+        workoutType: res.record?.workoutType || workoutType,
+        streakDays: res.streaks?.currentStreak ?? dashboard?.streaks?.currentStreak ?? 1,
+        durationMinutes: res.record?.durationMinutes ?? null,
+      });
+      if (act === 'checkout') {
         setFeedback({
           type: 'ok',
           text: `Exit marked at ${formatClockTime(res.record?.checkOutTime)} (${formatDuration(
@@ -2341,6 +2357,13 @@ export default function MemberPortal() {
         athlete={selectedAthleteBadges}
         onClose={() => setSelectedAthleteBadges(null)}
       />
+
+      {checkInTicket && (
+        <CheckInTicketOverlay
+          ticket={checkInTicket}
+          onClose={() => setCheckInTicket(null)}
+        />
+      )}
     </div>
   );
 }
