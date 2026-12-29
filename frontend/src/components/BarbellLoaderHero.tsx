@@ -164,8 +164,6 @@ export function BarbellLoader({
 
   return (
     <section
-      onPointerDownCapture={() => setTouched(true)}
-      onKeyDownCapture={() => setTouched(true)}
       className={`bbl-root ${className}`.trim()}
       style={{
         backgroundColor: base,
@@ -205,7 +203,13 @@ export function BarbellLoader({
           <span className="bbl-weight-kg">{total} kg</span>
           <span className="bbl-weight-lb">{Math.round(total * 2.2046)} lb</span>
         </p>
-        <div className="bbl-buttons" role="group" aria-label="Load the bar">
+        <div
+          className="bbl-buttons"
+          role="group"
+          aria-label="Load the bar"
+          onPointerDownCapture={() => setTouched(true)}
+          onKeyDownCapture={() => setTouched(true)}
+        >
           {plates.map((p) => (
             <button
               key={p.kg}
