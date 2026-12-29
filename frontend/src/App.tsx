@@ -11,6 +11,7 @@ import PlansPage from './pages/PlansPage';
 import ErrorPage from './pages/ErrorPage';
 import BrandLoader from './components/BrandLoader';
 import OfflineOverlay from './components/OfflineOverlay';
+import FlickeringGrid from './components/FlickeringGrid';
 import { getStoredUser, getToken } from './api';
 
 function lazyWithRetry<T extends ComponentType<any>>(
@@ -97,6 +98,22 @@ function RequireAuth({
 export default function App() {
   return (
     <BrowserRouter>
+      <FlickeringGrid
+        squareSize={4}
+        gridGap={7}
+        color="#ea0029"
+        maxOpacity={0.11}
+        flickerChance={0.22}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          maskImage: 'radial-gradient(ellipse 95% 95% at 50% 45%, #000 45%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 95% 95% at 50% 45%, #000 45%, transparent 100%)',
+        }}
+      />
+      <div style={{ position: 'relative', zIndex: 1 }}>
       <AppErrorBoundary>
         <Suspense fallback={<RouteLoader />}>
           <Routes>
@@ -139,6 +156,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </AppErrorBoundary>
+      </div>
       <OfflineOverlay />
     </BrowserRouter>
   );
