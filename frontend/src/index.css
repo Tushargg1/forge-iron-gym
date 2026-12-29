@@ -1884,9 +1884,9 @@ button {
 .bbl-root {
   position: relative;
   isolation: isolate;
-  height: 100vh;
-  max-height: 760px;
-  min-height: 540px;
+  height: 90vh;
+  max-height: 684px;
+  min-height: 486px;
   width: 100%;
   user-select: none;
   -webkit-user-select: none;
