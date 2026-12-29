@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Dumbbell,
   LayoutDashboard,
   Users,
   CheckSquare,
@@ -34,6 +33,7 @@ import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import SidebarToggleButton from '../components/SidebarToggleButton';
 import GlassSurface from '../components/official/GlassSurface';
+import FlickeringGrid from '../components/FlickeringGrid';
 import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
@@ -637,9 +637,6 @@ export default function AdminPanel() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Link to="/" className="brand-mark">
-                <span className="brand-icon">
-                  <Dumbbell size={18} />
-                </span>
                 <span>FORGE &amp; IRON</span>
               </Link>
               <button
@@ -758,8 +755,130 @@ export default function AdminPanel() {
         {/* OVERVIEW */}
         {tab === 'overview' && overview && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {/* Obsidian Command Center Hero Banner (inspired by Home Page + Member Portal) */}
+            <div
+              className="obsidian-card"
+              style={{
+                position: 'relative',
+                overflow: 'hidden',
+                padding: '22px 24px',
+                borderRadius: 'var(--radius-lg)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                boxShadow: 'var(--shadow-elevated)',
+              }}
+            >
+              <FlickeringGrid
+                squareSize={4}
+                gridGap={7}
+                color="#ea0029"
+                maxOpacity={0.18}
+                flickerChance={0.22}
+                style={{
+                  zIndex: 0,
+                  maskImage: 'radial-gradient(ellipse 90% 90% at 85% 30%, #000 30%, transparent 100%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at 85% 30%, #000 30%, transparent 100%)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 16,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+                  <div>
+                    <span
+                      className="mono"
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: '#ff6b85',
+                      }}
+                    >
+                      Admin Command Center
+                    </span>
+                    <h1
+                      style={{
+                        fontFamily: 'var(--font-slab)',
+                        fontSize: 'clamp(1.45rem, 3vw, 2rem)',
+                        fontWeight: 400,
+                        textTransform: 'uppercase',
+                        color: '#f5f2eb',
+                        marginTop: 4,
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      Welcome back, {(currentUser?.name || 'Admin').split(' ')[0]}
+                    </h1>
+                    <p style={{ fontSize: '0.86rem', color: 'rgba(245, 242, 235, 0.72)', marginTop: 6 }}>
+                      {overview.kpis.membersOnFloorToday ?? 0} members &amp; {overview.kpis.staffOnFloorToday ?? 0} staff on floor ·{' '}
+                      {overview.kpis.overdueCount} overdue fee{overview.kpis.overdueCount === 1 ? '' : 's'}
+                    </p>
+                  </div>
+                  <span className="badge badge-accent mono tabular">
+                    {overview.kpis.activeMembers} Active
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => setTab('attendance')}
+                    className="btn btn-primary btn-sm"
+                  >
+                    <CheckSquare size={14} />
+                    QR &amp; Attendance
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('members')}
+                    className="btn btn-secondary btn-sm"
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.08)',
+                      borderColor: 'rgba(255,255,255,0.18)',
+                      color: '#f5f2eb',
+                    }}
+                  >
+                    <Users size={14} />
+                    Members
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('fees')}
+                    className="btn btn-secondary btn-sm"
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.08)',
+                      borderColor: 'rgba(255,255,255,0.18)',
+                      color: '#f5f2eb',
+                    }}
+                  >
+                    <CreditCard size={14} />
+                    Fees
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSendReminders()}
+                    className="btn btn-secondary btn-sm"
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.08)',
+                      borderColor: 'rgba(255,255,255,0.18)',
+                      color: '#f5f2eb',
+                    }}
+                  >
+                    <Send size={14} />
+                    Notify Due
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div className="kpi-grid">
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('members')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Active Members</span>
                   <span className="stat-icon-chip"><Users size={16} /></span>
@@ -768,7 +887,7 @@ export default function AdminPanel() {
                   {overview.kpis.activeMembers}
                 </div>
               </div>
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('attendance')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Checked In Today</span>
                   <span className="stat-icon-chip"><CheckCircle2 size={16} /></span>
@@ -777,10 +896,10 @@ export default function AdminPanel() {
                   {overview.kpis.checkedInToday}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                  On Floor: {overview.kpis.membersOnFloorToday ?? 0} members · {overview.kpis.staffOnFloorToday ?? 0} staff
+                  {overview.kpis.membersOnFloorToday ?? 0} members · {overview.kpis.staffOnFloorToday ?? 0} staff
                 </div>
               </div>
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('staff')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Trainers &amp; Staff</span>
                   <span className="stat-icon-chip"><Award size={16} /></span>
@@ -789,26 +908,19 @@ export default function AdminPanel() {
                   {overview.kpis.totalStaff ?? staff.length}
                 </div>
                 {(overview.kpis.trainerAlertCount ?? 0) > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setTab('staff')}
+                  <span
                     style={{
                       marginTop: 4,
                       fontSize: '0.75rem',
                       color: 'var(--status-warn)',
                       fontWeight: 600,
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      textAlign: 'left',
-                      cursor: 'pointer',
                     }}
                   >
-                    {overview.kpis.trainerAlertCount} active timing alert(s) →
-                  </button>
+                    {overview.kpis.trainerAlertCount} timing alert(s) →
+                  </span>
                 )}
               </div>
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('fees')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Overdue Fees</span>
                   <span className="stat-icon-chip"><CreditCard size={16} /></span>
@@ -817,7 +929,7 @@ export default function AdminPanel() {
                   {overview.kpis.overdueCount}
                 </div>
               </div>
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('fees')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Due Within 7 Days</span>
                   <span className="stat-icon-chip"><Calendar size={16} /></span>
@@ -826,7 +938,7 @@ export default function AdminPanel() {
                   {overview.kpis.dueSoonCount}
                 </div>
               </div>
-              <div className="panel kpi-card">
+              <div className="panel panel-interactive kpi-card" onClick={() => setTab('fees')} style={{ cursor: 'pointer' }}>
                 <div className="kpi-head">
                   <span>Recorded Revenue</span>
                   <span className="stat-icon-chip"><CreditCard size={16} /></span>
