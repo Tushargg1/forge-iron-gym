@@ -230,7 +230,6 @@ export default function StaffPortal() {
             <span>FORGE &amp; IRON · {isTrainer ? 'TRAINER' : 'STAFF'}</span>
           </Link>
         </div>
-        <ThemeToggle />
       </header>
 
       {sidebarOpen && (

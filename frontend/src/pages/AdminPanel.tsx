@@ -617,7 +617,6 @@ export default function AdminPanel() {
             <span>FORGE &amp; IRON · ADMIN</span>
           </Link>
         </div>
-        <ThemeToggle />
       </header>
 
       {sidebarOpen && (
