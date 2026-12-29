@@ -519,8 +519,20 @@ export default function LandingPage() {
 
       {/* Coaching Team & Trainers Preview — Charcoal Contrast Band */}
       {((data?.settings as any)?.trainers?.length ?? 0) > 0 && (
-        <section id="trainers" className="band-charcoal" style={{ padding: '64px 0' }}>
-          <div className="container">
+        <section id="trainers" className="band-charcoal" style={{ position: 'relative', overflow: 'hidden', padding: '64px 0' }}>
+          <FlickeringGrid
+            squareSize={4}
+            gridGap={7}
+            color="#ea0029"
+            maxOpacity={0.14}
+            flickerChance={0.25}
+            style={{
+              zIndex: 0,
+              maskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+              WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+            }}
+          />
+          <div className="container" style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ marginBottom: 24 }}>
               <h2
                 style={{
@@ -574,8 +586,20 @@ export default function LandingPage() {
 
       {/* People Reviews Preview Section */}
       {(data?.reviews?.length ?? 0) > 0 && (
-        <section id="reviews" style={{ padding: '60px 0', borderTop: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
-          <div className="container">
+        <section id="reviews" style={{ position: 'relative', overflow: 'hidden', padding: '60px 0', borderTop: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+          <FlickeringGrid
+            squareSize={4}
+            gridGap={7}
+            color="#ea0029"
+            maxOpacity={0.1}
+            flickerChance={0.22}
+            style={{
+              zIndex: 0,
+              maskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+              WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+            }}
+          />
+          <div className="container" style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
               <div>
                 <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 700 }}>
@@ -780,8 +804,20 @@ export default function LandingPage() {
       </section>
 
       {/* Leaderboard Section */}
-      <section id="leaderboard" style={{ padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
-        <div className="container">
+      <section id="leaderboard" style={{ position: 'relative', overflow: 'hidden', padding: '64px 0', borderTop: '1px solid var(--border-subtle)' }}>
+        <FlickeringGrid
+          squareSize={4}
+          gridGap={7}
+          color="#ea0029"
+          maxOpacity={0.11}
+          flickerChance={0.22}
+          style={{
+            zIndex: 0,
+            maskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+          }}
+        />
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ marginBottom: 24 }}>
             <h2 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.25rem)', fontWeight: 700 }}>
               Consistency Leaderboard
@@ -853,8 +889,20 @@ export default function LandingPage() {
       </section>
 
       {/* Membership Plans — Obsidian Dark Contrast Band with React Bits Folder */}
-      <section id="memberships" className="obsidian-band" style={{ padding: '72px 0' }}>
-        <div className="container">
+      <section id="memberships" className="obsidian-band" style={{ position: 'relative', overflow: 'hidden', padding: '72px 0' }}>
+        <FlickeringGrid
+          squareSize={4}
+          gridGap={7}
+          color="#ea0029"
+          maxOpacity={0.16}
+          flickerChance={0.26}
+          style={{
+            zIndex: 0,
+            maskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, #000 35%, transparent 100%)',
+          }}
+        />
+        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 28 }}>
             <div>
               <h2 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)', fontWeight: 700, color: 'var(--text-on-obsidian)' }}>
