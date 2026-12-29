@@ -1997,8 +1997,8 @@ button {
   top: 7%;
   margin: 0;
   padding: 0 3.4cqw;
-  line-height: 0.82;
-  letter-spacing: -0.045em;
+  line-height: 0.98;
+  letter-spacing: 0.015em;
   z-index: 2;
 }
 
