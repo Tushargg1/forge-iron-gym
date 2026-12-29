@@ -33,6 +33,7 @@ import QRCode from 'qrcode';
 import { apiFetch, clearAuth, getStoredUser } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import SidebarToggleButton from '../components/SidebarToggleButton';
+import GlassSurface from '../components/official/GlassSurface';
 import GymCalendarManager from '../components/GymCalendarManager';
 import GymGalleryManager from '../components/GymGalleryManager';
 import TrainerManager from '../components/TrainerManager';
@@ -837,7 +838,7 @@ export default function AdminPanel() {
             </div>
 
             <div className="panel" style={{ padding: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
                 <div>
                   <h2 style={{ fontSize: '1.15rem', fontWeight: 600 }}>7-Day Daily Check-In Volume</h2>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -848,9 +849,10 @@ export default function AdminPanel() {
                   type="button"
                   onClick={() => handleSendReminders()}
                   className="btn btn-secondary btn-sm"
+                  style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                 >
                   <Send size={14} />
-                  Notify Due &amp; Overdue Members
+                  Notify Due Members
                 </button>
               </div>
 
@@ -3576,25 +3578,39 @@ export default function AdminPanel() {
       )}
       {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-nav" aria-label="Admin Mobile Navigation">
-        {(
-          [
-            ['overview', 'Home', LayoutDashboard],
-            ['members', 'Members', Users],
-            ['staff', 'Staff', Award],
-            ['attendance', 'QR/Att', CheckSquare],
-            ['fees', 'Fees', CreditCard],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
+        <GlassSurface
+          width="100%"
+          height="100%"
+          borderRadius={22}
+          frost={18}
+          refraction={0.75}
+          dispersion={0.35}
+          saturation={1.4}
+          shadow={0.45}
+          style={{ width: '100%' }}
+        >
+          <div className="mobile-bottom-nav__inner">
+            {(
+              [
+                ['overview', 'Home', LayoutDashboard],
+                ['members', 'Members', Users],
+                ['staff', 'Staff', Award],
+                ['attendance', 'QR/Att', CheckSquare],
+                ['fees', 'Fees', CreditCard],
+              ] as const
+            ).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </GlassSurface>
       </nav>
     </div>
   );

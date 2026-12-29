@@ -24,6 +24,7 @@ import {
 import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import SidebarToggleButton from '../components/SidebarToggleButton';
+import GlassSurface from '../components/official/GlassSurface';
 import TrainerShowcase from '../components/TrainerShowcase';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
@@ -1103,39 +1104,53 @@ export default function StaffPortal() {
       )}
       {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-nav" aria-label="Staff Mobile Navigation">
-        {(
-          [
-            ['attendance', 'QR', QrCode],
-            ['floor', 'Floor', Users],
-            ...(isTrainer
-              ? ([
-                  ['badges', 'Badges', Award],
-                  ['chats', 'Chats', MessageSquare],
-                ] as const)
-              : ([
-                  ['classes', 'Classes', Calendar],
-                  ['queries', 'Query', HelpCircle],
-                ] as const)),
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(true)}
-          className="mobile-bottom-btn"
+        <GlassSurface
+          width="100%"
+          height="100%"
+          borderRadius={22}
+          frost={18}
+          refraction={0.75}
+          dispersion={0.35}
+          saturation={1.4}
+          shadow={0.45}
+          style={{ width: '100%' }}
         >
-          <Menu size={18} />
-          <span>Menu</span>
-        </button>
+          <div className="mobile-bottom-nav__inner">
+            {(
+              [
+                ['attendance', 'QR', QrCode],
+                ['floor', 'Floor', Users],
+                ...(isTrainer
+                  ? ([
+                      ['badges', 'Badges', Award],
+                      ['chats', 'Chats', MessageSquare],
+                    ] as const)
+                  : ([
+                      ['classes', 'Classes', Calendar],
+                      ['queries', 'Query', HelpCircle],
+                    ] as const)),
+              ] as const
+            ).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`mobile-bottom-btn ${tab === key ? 'is-active' : ''}`}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="mobile-bottom-btn"
+            >
+              <Menu size={18} />
+              <span>Menu</span>
+            </button>
+          </div>
+        </GlassSurface>
       </nav>
     </div>
   );
