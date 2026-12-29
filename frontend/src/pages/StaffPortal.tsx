@@ -7,7 +7,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Dumbbell,
   Flame,
   LogIn,
   LogOut,
@@ -25,6 +24,7 @@ import { apiFetch, clearAuth } from '../api';
 import ThemeToggle from '../components/ThemeToggle';
 import SidebarToggleButton from '../components/SidebarToggleButton';
 import GlassSurface from '../components/official/GlassSurface';
+import FlickeringGrid from '../components/FlickeringGrid';
 import TrainerShowcase from '../components/TrainerShowcase';
 
 const QrScannerModal = lazy(() => import('../components/QrScannerModal'));
@@ -250,9 +250,6 @@ export default function StaffPortal() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Link to="/" className="brand-mark">
-                <span className="brand-icon">
-                  <Dumbbell size={18} />
-                </span>
                 <span>FORGE &amp; IRON</span>
               </Link>
               <button
@@ -458,50 +455,91 @@ export default function StaffPortal() {
                 </div>
               )}
 
-              {/* Hero Banner */}
+              {/* Obsidian Trainer / Staff Command Hero Banner */}
               <div
-                className="panel"
+                className="obsidian-card"
                 style={{
                   position: 'relative',
                   overflow: 'hidden',
-                  minHeight: 190,
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  padding: 24,
-                  backgroundImage:
-                    'linear-gradient(180deg, rgba(11,11,13,0.28) 0%, rgba(11,11,13,0.9) 100%), url(/images/training-zone.jpg)',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  color: '#f4f1ea',
+                  padding: '22px 24px',
+                  borderRadius: 'var(--radius-lg)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  boxShadow: 'var(--shadow-elevated)',
                 }}
               >
+                <FlickeringGrid
+                  squareSize={4}
+                  gridGap={7}
+                  color="#ea0029"
+                  maxOpacity={0.18}
+                  flickerChance={0.22}
+                  style={{
+                    zIndex: 0,
+                    maskImage: 'radial-gradient(ellipse 90% 90% at 85% 30%, #000 30%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at 85% 30%, #000 30%, transparent 100%)',
+                  }}
+                />
                 <div
                   style={{
+                    position: 'relative',
+                    zIndex: 1,
                     display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-end',
-                    flexWrap: 'wrap',
+                    flexDirection: 'column',
                     gap: 16,
-                    width: '100%',
                   }}
                 >
-                  <div>
-                    <h1 style={{ fontSize: 'clamp(1.45rem, 3vw, 2rem)', fontWeight: 700, color: '#f4f1ea' }}>
-                      {user.name}
-                    </h1>
-                    <p style={{ color: 'rgba(244, 241, 234, 0.84)', fontSize: '0.92rem', marginTop: 4 }}>
-                      {user.designation || user.role} ·{' '}
-                      {!hasEntry
-                        ? 'Scan reception QR to mark Entry Attendance'
-                        : !hasExit
-                        ? `On Duty since ${formatClockTime(todayAttendance.checkInTime)} — Scan QR to mark Exit`
-                        : `Shift complete (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
-                            todayAttendance.checkOutTime
-                          )})`}
-                    </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      flexWrap: 'wrap',
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <span
+                        className="mono"
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.12em',
+                          textTransform: 'uppercase',
+                          color: '#ff6b85',
+                        }}
+                      >
+                        {isTrainer ? 'Coach Command Center' : 'Operations Command Center'}
+                      </span>
+                      <h1
+                        style={{
+                          fontFamily: 'var(--font-slab)',
+                          fontSize: 'clamp(1.45rem, 3vw, 2rem)',
+                          fontWeight: 400,
+                          textTransform: 'uppercase',
+                          color: '#f5f2eb',
+                          marginTop: 4,
+                          lineHeight: 1.1,
+                        }}
+                      >
+                        {user.name}
+                      </h1>
+                      <p style={{ color: 'rgba(245, 242, 235, 0.74)', fontSize: '0.88rem', marginTop: 6 }}>
+                        {user.designation || user.role} ·{' '}
+                        {!hasEntry
+                          ? 'Scan reception QR to mark Entry Attendance'
+                          : !hasExit
+                          ? `On Duty since ${formatClockTime(todayAttendance.checkInTime)} — Scan QR to mark Exit`
+                          : `Shift complete (${formatClockTime(todayAttendance.checkInTime)} – ${formatClockTime(
+                              todayAttendance.checkOutTime
+                            )})`}
+                      </p>
+                    </div>
+                    <span className="badge badge-accent mono tabular">
+                      {streaks.currentStreak}d streak
+                    </span>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {!hasEntry && (
                       <button
                         type="button"
@@ -524,13 +562,55 @@ export default function StaffPortal() {
                         Scan QR: Mark Exit
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setTab('floor')}
+                      style={{
+                        backgroundColor: 'rgba(255,255,255,0.08)',
+                        borderColor: 'rgba(255,255,255,0.18)',
+                        color: '#f5f2eb',
+                      }}
+                    >
+                      <Users size={14} />
+                      Floor Log
+                    </button>
+                    {isTrainer ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setTab('badges')}
+                        style={{
+                          backgroundColor: 'rgba(255,255,255,0.08)',
+                          borderColor: 'rgba(255,255,255,0.18)',
+                          color: '#f5f2eb',
+                        }}
+                      >
+                        <Award size={14} />
+                        Award Badges
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setTab('classes')}
+                        style={{
+                          backgroundColor: 'rgba(255,255,255,0.08)',
+                          borderColor: 'rgba(255,255,255,0.18)',
+                          color: '#f5f2eb',
+                        }}
+                      >
+                        <Calendar size={14} />
+                        Classes
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* KPI Strip */}
               <div className="kpi-grid">
-                <div className="panel kpi-card">
+                <div className="panel panel-interactive kpi-card">
                   <div className="kpi-head">
                     <span>Entry Time Today</span>
                     <span className="stat-icon-chip"><LogIn size={16} /></span>
